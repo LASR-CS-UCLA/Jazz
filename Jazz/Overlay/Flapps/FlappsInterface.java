@@ -15,6 +15,8 @@ package Jazz.Overlay.Flapps;
 import java.io.UnsupportedEncodingException;
 import java.io.FileNotFoundException;
 
+import java.util.LinkedList;
+
 //Import FLAPPS classes
 import org.aero.JFLAPPS.Layer;
 import org.aero.JFLAPPS.Inet.FrameInetLayer;
@@ -97,6 +99,12 @@ public class FlappsInterface extends FrameInetLayer
 
   /// Currently selected forwarding and reforwarding directive
   int			selected_directive = 0;
+
+  /// Queries waiting to be propagated
+  LinkedList		prop_queries_ = null;
+
+  /// Propagated queries worker thread
+  PropQueryWorker	prop_q_worker_ = null;
 
   /// The constructor
   public FlappsInterface(Jazz.LocalArea.MessageHandler msgHandler)
@@ -209,6 +217,13 @@ public class FlappsInterface extends FrameInetLayer
     int forwDirectiveType = Utilities.getIntProperty("ForwardingDirective",0);
     setForwardingDirective(forwDirectiveType);
 
+    // Start the query propagation worker thread:
+
+    prop_queries_ = new LinkedList();
+    prop_q_worker_ = new PropQueryWorker();
+
+    prop_q_worker_.setName("PropagateQuery worker thread");
+    prop_q_worker_.start();
   }
 
   /// Finalize method
@@ -334,72 +349,11 @@ public class FlappsInterface extends FrameInetLayer
   }
   
   // Send request
-  public void propogateQuery(String request, byte []msg)
+  public void propogateQuery(String request, byte[] msg)
   {
-    NSpaceChain		decomp_name = null;
-    AbsForwardToken	forw_token;
-    DemoAppData		message = new DemoAppData(msg);
-    ForwDirective	directive = getForwardingDirective();
-    String		directive_name = getForwardingDirectiveName();
-    String		req_id_str = message.getRequestId().toString();
-
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // This is where the application sends a request. First, the resource
-    // name is decomposed. Then, a forwarding token is generated via the
-    // Service's get_forwardtoken() method. The token's send_appdata() method
-    // actually figures out which interfaces over which the request gets sent
-    // and calls the interface's send_appdata() method on our behalf.
-    //
-    // Should probably make sure that the token isn't null, but it should
-    // be sufficient to catch the exception that'll get raised instead.
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-    try {
-      decomp_name = fService.decompose(request);
-
-      //++DEBUG++
-      // System.out.println("forwarding using decomposed name " + decomp_name);
-      // fService.dump();
-      //++DEBUG++
-
-      timeval	svc_prop_start, svc_prop_end;
-      timeval	svc_app_start, svc_app_end;
-
-      svc_prop_start = new timeval();
-      svc_prop_end = new timeval();
-      svc_app_start = new timeval();
-      svc_app_end = new timeval();
-
-      svc_prop_start.getTimeOfDay();
-      forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
-      svc_prop_end.getTimeOfDay();
-
-      svc_app_start.getTimeOfDay();
-      forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
-      svc_app_end.getTimeOfDay();
-
-      Instrumenter.message(svc_prop_start, "service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
-      Instrumenter.message(svc_prop_end, "service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
-      Instrumenter.message(svc_app_start, "service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
-      Instrumenter.message(svc_app_end, "service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
-    }
-
-    catch (forward_exception forw_exc) {
-      System.out.println("Cannot send request coz " + forw_exc.toString());
-    }
-
-    catch (missing_forw_behavior behav_exc) {
-      System.out.println("Cannot send request coz " + behav_exc.toString());
-    }
-
-    catch (Throwable java_exc) {
-      System.out.println("Cannot send request coz " + java_exc.toString());
-    }
-
-    finally {
-      if (decomp_name != null)
-	decomp_name.delete();
-    }
+    prop_queries_.addLast(new PropQueryRequest(request, msg));
+    if (prop_queries_.size() == 1)
+      prop_queries_.notify();		// Kick the thread
   }
 
   /// Return forwading directive object specified by selected_directive
@@ -481,7 +435,8 @@ public class FlappsInterface extends FrameInetLayer
  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
  // Static topology construction
  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- private void enableStaticTopo() { 
+ private void enableStaticTopo()
+ { 
     Utilities.debug("Enablng Static Topology Construction");
     try { 
 	static_topo_ = enableStaticTopoCon("__jazz__",logger_,intf_factory_,fService);
@@ -501,5 +456,126 @@ public class FlappsInterface extends FrameInetLayer
 	 int defaultPort = Utilities.getIntProperty("StaticTopoPort",10542);
 	 connectPeer(hostname,defaultPort);
      }
- }
+  }
+
+  //----------------------------------------------------------------------
+
+  class PropQueryRequest
+  {
+    public String	req_;
+    public byte[]	msg_;
+
+    public PropQueryRequest(String request, byte[] msg)
+    {
+      req_ = request;
+      msg_ = msg;
+    }
+  }
+
+  //----------------------------------------------------------------------
+
+  class PropQueryWorker
+    extends Thread
+  {
+    public PropQueryWorker()
+    {
+    }
+
+    public void run()
+    {
+      while (!interrupted()) {
+	if (prop_queries_.size() == 0) {
+	  synchronized(prop_queries_) {
+	    try {
+	      prop_queries_.wait();
+	    }
+
+	    catch (InterruptedException irq) { /* ignored */ }
+	  }
+	}
+
+	while (prop_queries_.size() > 0) {
+	  String	request;
+	  byte[]	msg;
+
+	  synchronized(prop_queries_) {
+	    PropQueryRequest	pq_req;
+
+	    pq_req = (PropQueryRequest) prop_queries_.removeFirst();
+
+	    request = pq_req.req_;
+	    msg = pq_req.msg_;
+	  }
+
+	  NSpaceChain		decomp_name = null;
+	  AbsForwardToken	forw_token = null;
+	  DemoAppData		message = new DemoAppData(msg);
+	  ForwDirective		directive = getForwardingDirective();
+	  String		directive_name = getForwardingDirectiveName();
+	  String		req_id_str = message.getRequestId().toString();
+
+	  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	  // This is where the application sends a request. First, the resource
+	  // name is decomposed. Then, a forwarding token is generated via the
+	  // Service's get_forwardtoken() method. The token's send_appdata() method
+	  // actually figures out which interfaces over which the request gets sent
+	  // and calls the interface's send_appdata() method on our behalf.
+	  //
+	  // Should probably make sure that the token isn't null, but it should
+	  // be sufficient to catch the exception that'll get raised instead.
+	  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+	  try {
+	    decomp_name = fService.decompose(request);
+
+	    //++DEBUG++
+	    // System.out.println("forwarding using decomposed name " + decomp_name);
+	    // fService.dump();
+	    //++DEBUG++
+
+	    timeval	svc_prop_start, svc_prop_end;
+	    timeval	svc_app_start, svc_app_end;
+
+	    svc_prop_start = new timeval();
+	    svc_prop_end = new timeval();
+	    svc_app_start = new timeval();
+	    svc_app_end = new timeval();
+
+	    svc_prop_start.getTimeOfDay();
+	    forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
+	    svc_prop_end.getTimeOfDay();
+
+	    svc_app_start.getTimeOfDay();
+	    forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
+	    svc_app_end.getTimeOfDay();
+
+	    Instrumenter.message(svc_prop_start, "service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	    Instrumenter.message(svc_prop_end, "service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	    Instrumenter.message(svc_app_start, "service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	    Instrumenter.message(svc_app_end, "service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	  }
+
+	  catch (forward_exception forw_exc) {
+	    System.out.println("Cannot send request coz " + forw_exc.toString());
+	  }
+
+	  catch (missing_forw_behavior behav_exc) {
+	    System.out.println("Cannot send request coz " + behav_exc.toString());
+	  }
+
+	  catch (Throwable java_exc) {
+	    System.out.println("Cannot send request coz " + java_exc.toString());
+	  }
+
+	  finally {
+	    if (forw_token != null)
+	      forw_token.delete();
+
+	    if (decomp_name != null)
+	      decomp_name.delete();
+	  }
+	}
+      }
+    }
+  }
 }

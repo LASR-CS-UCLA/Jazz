@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.9 2003/01/19 23:53:59 scottm Exp $
+ * $Id: Instrumenter.java,v 1.10 2003/02/17 01:24:19 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -202,10 +202,8 @@ public class Instrumenter
   {
 
     synchronized(log_msgs_) {
-      boolean		notify_thread = (log_msgs_.size() == 0);
       log_msgs_.addLast(new LogMessage(time, type, msg));
-
-      if (notify_thread)
+      if (log_msgs_.size() == 1)
 	log_msgs_.notify();	// Wakeup the log_writer_ thread
     }
   }
@@ -216,10 +214,8 @@ public class Instrumenter
   {
 
     synchronized(log_msgs_) {
-      boolean		notify_thread = (log_msgs_.size() == 0);
       log_msgs_.addLast(new LogMessage(type, msg));
-
-      if (notify_thread)
+      if (log_msgs_.size() == 1)
 	log_msgs_.notify();	// Wakeup the log_writer_ thread
     }
   }
