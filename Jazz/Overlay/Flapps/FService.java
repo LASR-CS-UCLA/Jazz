@@ -1094,15 +1094,29 @@ public class FService extends Service
     /// The Thread run method
     public void run()
     {
+      double		now = timeval.getTimeOfDayDouble();
+      double		end_epoch;
+      long		sleep_intvl;
+
+      sleep_intvl = sleep_time_;
       while (true) {
 	try {
-	  sleep(sleep_time_);
+	  sleep(sleep_intvl);
 	}
 
 	catch (InterruptedException irq) { /* ignored */ }
 
-	if (!interrupted())
+	/* All of this silliness is due to the crappy clocks on PCs,
+	   where ntp corrects the clock but the time interval appears
+	   to be less than one second. */
+
+	end_epoch = timeval.getTimeOfDayDouble();
+	if (end_epoch - now >= 1.0) {
+	  end_epoch = now;
+	  now = timeval.getTimeOfDayDouble();
 	  update_load_factors();
+	} else
+	  sleep_intvl = Math.ceil((end_epoch - now) * 1000.0);
       }
     }
   }
@@ -1208,7 +1222,7 @@ class LoadFactorState
   double		epoch_;
 
   /// EWMA multiplier (w[t] = (1-alpha) w[t-1] + alpha W)
-  static final double 	alpha = 0.05;
+  static final double 	alpha = 0.075;
   static final double	one_alpha = (1.0 - alpha);
   static final double	alpha_decay = Math.log(one_alpha);
 
@@ -1233,6 +1247,8 @@ class LoadFactorState
       double		decay_time, query_time;
 
       // Compute load factor decay first
+      // w_n = ((1 - alpha)^(t)) w_{n-1}, where t is the time spent
+      // idle.
       decay_time =  now - epoch_ + first_query_;
       if (decay_time > 1.0) {
 	load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
@@ -1241,7 +1257,8 @@ class LoadFactorState
       }
 
       // Add new queries to load factor
-      if (first_query_ > 0.0) {
+      // w_n = (1 - alpha) w_{n-1} + w(t)
+      if (n_queries > 0) {
 	query_time = n_queries / (now - first_query_);
 	load_factor_ = one_alpha*load_factor_ + alpha * query_time;
       }
