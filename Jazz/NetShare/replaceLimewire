@@ -1,2 +1,0 @@
-
-perl -pi -e 's/Constants/NetShareConstants/g' *.java

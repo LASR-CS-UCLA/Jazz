@@ -49,7 +49,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.1.1.1 $
  */
 
 public final class Debug {

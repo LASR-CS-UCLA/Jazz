@@ -1,2 +1,0 @@
-
-perl -pi -e 's/"www.limewire.com"/"www.cs.ucla.edu//~jaideep//NetShare"/g' HelpMenu.java

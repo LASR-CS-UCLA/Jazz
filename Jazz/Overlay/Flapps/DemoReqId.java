@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoReqId.java,v 1.1 2003/01/09 22:51:11 scottm Exp $
+ * $Id: DemoReqId.java,v 1.1.1.1 2003/01/09 22:51:11 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoReqId.java
