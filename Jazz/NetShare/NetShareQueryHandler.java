@@ -117,10 +117,11 @@ public class NetShareQueryHandler extends Thread{
   public void run() {
      while(true){
           try {
-             sleep(1000);
+             sleep(10000);
           }
-          catch (Exception e) {}
-
+          catch(Exception e){
+             System.out.println("NetShareQueryHanlder : Thread exception in run");
+          }
           if(payload != null) {
              query();
              receiveReply();
@@ -128,6 +129,7 @@ public class NetShareQueryHandler extends Thread{
                i++;
                receiveResponse();
                payload = null;
+               break;
              }
           }
      }
