@@ -1097,10 +1097,12 @@ public class FService extends Service
       while (true) {
 	try {
 	  sleep(sleep_time_);
-	  update_load_factors();
 	}
 
 	catch (InterruptedException irq) { /* ignored */ }
+
+	if (!interrupted())
+	  update_load_factors();
       }
     }
   }
@@ -1232,7 +1234,7 @@ class LoadFactorState
 
       // Compute load factor decay first
       decay_time =  now - epoch_ + first_query_;
-      if (decay_time > 0.0) {
+      if (decay_time > 1.0) {
 	load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
 	if (load_factor_ < 1.0e-4)
 	  load_factor_ = 0.0;
