@@ -60,6 +60,19 @@ public abstract class RRMessage {
       return(Integer.toString(__level));
     }
 
+    public String toPrettyString() {
+      switch(__level) {
+      case 0:
+        return("not vetted");
+      case 1:
+        return("kinda like it");
+      case 2:
+        return("love it");
+      default:
+        return("n/a");
+      }
+    }
+
   }//end class "PrefLevel"
 
 
