@@ -100,7 +100,8 @@
       <include name="Jazz/NetShare/**/*.java"/>
       <exclude name="Jazz/NetShare/Chat/*.java"/>
       <include name="Jazz/Network/**/*.java"/>
-      <include name="Jazz/Overlay/**/*.java"/>
+      <include name="Jazz/Network/Bluetooth/**/*.java"/>
+      <exclude name="Jazz/Overlay/**/*.java"/>
       <include name="Jazz/Registry/**/*.java"/>
       <include name="Jazz/Resource/**/*.java"/>
       <include name="Jazz/Util/**/*.java"/>
@@ -141,16 +142,16 @@
       <include name="Jazz/NetShare/**/*.java"/>
       <exclude name="Jazz/NetShare/Chat/*.java"/>
       <include name="Jazz/Network/**/*.java"/>
+      <include name="Jazz/Network/Bluetooth/**/*.java"/>
       <include name="Jazz/Registry/**/*.java"/>
       <include name="Jazz/Resource/**/*.java"/>
       <include name="Jazz/Util/**/*.java"/>
 
       <!-- Files that should be excluded for PersonalClusters -->
       <exclude name="Jazz/Overlay/**/*.java"/>
-      <exclude name="Jazz/Util/Instrumenter.java" />
 
       <!-- Files that should be included for PersonalClusters -->
-      <include name="Jazz/PersonalClusters/**/*.java" />
+      <exclude name="Jazz/PersonalClusters/**/*.java" />
     </javac>
   </target>
 
