@@ -135,10 +135,10 @@ public class Message {
   public void writeDstAddress(byte []dst ){
        destinationAddress = new byte[Constants.addressLength]; 
        if(dst != null) {
-           System.arraycopy(dst,0,destinationAddress,Constants.addressLength-dst.length,dst.length);
+         System.arraycopy(dst,0,destinationAddress,Constants.addressLength-dst.length,dst.length);
        } 
        else {
-          try {
+         try {
              String server = Utilities.getProperty("Server");
              byte []dstAddress = InetAddress.getByName(server).getAddress();
              System.arraycopy(dstAddress,0,destinationAddress,0,dstAddress.length);
