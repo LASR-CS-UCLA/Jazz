@@ -16,44 +16,47 @@ import org.xml.sax.InputSource;
 
 
 public class XMLHelper {
-   static DOMParser parser = new DOMParser();
-   static final String DEFAULT_PROPERTIES_FILE =
-                                          "Jazz.properties";
+   static final String DEFAULT_PROPERTIES_FILE = "Jazz.properties";
    //static String tagNames[] = {"TYPE","LOGICAL","GROUP1"};
    //static String tagNames[] = {"TYPE"};
    //static String tagNames[] = {"NAME","TYPE"};
 
    static String tagNames[] = {"TYPE","NAME","SPECIALTY"};
 
-   // method call for converting XML descriptor to a route
-   // compatible with underlying Routing Infrastructure
-   // Convert XML descriptor to FLAPPS Routable Name
-   public static String formatXML(String xmlString){
-      String outputString = "Jazz";
-      if (xmlString == null) {
-          Utilities.error("Null string input");
-          return null; 
-      }
-      Document d = null;
-      try {
-          parser.reset();
-          ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
-          parser.parse(new InputSource(bais));
-          d = parser.getDocument();
-      } 
-      catch (Exception e) {
-          Utilities.error("XMLHelper error: " + e);
-          return null;
-      }
+  // method call for converting XML descriptor to a route
+  // compatible with underlying Routing Infrastructure
+  // Convert XML descriptor to FLAPPS Routable Name
+  public static String formatXML(String xmlString)
+  {
+    String outputString = "Jazz";
 
-      int temp=0;
-      for(int i=0; i < tagNames.length; i++) {
-          NodeList nl = d.getElementsByTagName(tagNames[i]);
-          String tempString =  new String("." + getText(nl.item(0)));
-          if(!tempString.equals(".*"))
-             outputString = outputString.concat(tempString);
-      } //for
-      return outputString;   
+    if (xmlString == null) {
+      Utilities.error("Null string input");
+      return null; 
+    }
+
+    Document d = null;
+
+    try {
+      DOMParser parser = new DOMParser();
+      ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
+      parser.parse(new InputSource(bais));
+      d = parser.getDocument();
+    } 
+
+    catch (Exception e) {
+      Utilities.error("XMLHelper error: " + e);
+      return null;
+    }
+
+    for(int i=0; i < tagNames.length; i++) {
+      NodeList nl = d.getElementsByTagName(tagNames[i]);
+      String tempString =  new String("." + getText(nl.item(0)));
+      if(!tempString.equals(".*"))
+	outputString = outputString.concat(tempString);
+    } //for
+
+    return outputString;   
    }
 
    // method call for converting XML descriptor to a route
@@ -67,17 +70,17 @@ public class XMLHelper {
       }
       Document d = null;
       try {
-          parser.reset();
-          ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
-          parser.parse(new InputSource(bais));
-          d = parser.getDocument();
+	DOMParser parser = new DOMParser();
+	ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
+	parser.parse(new InputSource(bais));
+	d = parser.getDocument();
       } 
+
       catch (Exception e) {
-          Utilities.error("XMLHelper error: " + e);
+          Utilities.error("Util.XMLHelper.formatXML error: " + e);
           return null;
       }
 
-      int temp=0;
       for(int i=0; i < tagNames.length && i < index ; i++) {
           Utilities.debug("Retrieving tagName " + tagNames[i]);
           NodeList nl = d.getElementsByTagName(tagNames[i]);
@@ -85,50 +88,58 @@ public class XMLHelper {
           if(!tempString.equals(".*"))
              outputString = outputString.concat(tempString);
       } //for
+
       return outputString;   
    }
 
 
 
    // method call for retrieving attribute from an xml string 
-   public static String getAttribute(String xmlString,String attribute){
-      if (xmlString == null) { 
-          Utilities.error("Null string input for SETregister");
-          return null; 
-      }
+  public static String getAttribute(String xmlString,String attribute)
+  {
+    if (xmlString == null) { 
+      Utilities.error("Null string input for SETregister");
+      return null; 
+    }
 
-      Document d = null;
-      try {
-          parser.reset();
-          ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
-          parser.parse(new InputSource(bais));
-          d = parser.getDocument();
-      } 
-      catch (Exception e) {
-           Utilities.error("XMLHelper error: " + e);
-           return null;
-      }
+    Document d = null;
 
-      int temp=0;
-      NodeList nl = d.getElementsByTagName(attribute);
+    try {
+      DOMParser parser = new DOMParser();
+      ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
+      parser.parse(new InputSource(bais));
+      d = parser.getDocument();
+    } 
+
+    catch (Exception e) {
+      Utilities.error("Util.XMLHelper error: " + e);
+      Utilities.error("xmlString = " + xmlString);
+      return null;
+    }
+
+    int temp=0;
+    NodeList nl = d.getElementsByTagName(attribute);
       
-      // FOR each tag found of this tagname, DO:
-      String outString =  new String(getText(nl.item(0)));
-      return outString;   
-   }
+    // FOR each tag found of this tagname, DO:
+    String outString =  new String(getText(nl.item(0)));
+    return outString;   
+  }
 
  
-   private static String getText(Node n) {
-     Node child;
-     if (n == null)
-         return "*";
-     if (n.getNodeType() == Node.ELEMENT_NODE) {
-        if ((child = n.getFirstChild()) != null) {
-           return child.getNodeValue();
-        }
-     } else if (n.getNodeType() == Node.TEXT_NODE)
+  private static String getText(Node n)
+  {
+    Node child;
+    if (n == null)
+      return "*";
+
+    if (n.getNodeType() == Node.ELEMENT_NODE) {
+      if ((child = n.getFirstChild()) != null) {
+	return child.getNodeValue();
+      }
+    } else if (n.getNodeType() == Node.TEXT_NODE)
       return n.getNodeValue();
-     return null;
+
+    return null;
   } 
 
   public static void main(String []args) {

@@ -9,7 +9,8 @@ import Jazz.Network.NetworkInterface;
 import Jazz.Message.*;
 
 
-public class NetShareQueryHandler extends Thread{
+public class NetShareQueryHandler extends Thread
+{
   NetworkInterface clientChannel = null;
   String myName = "NetShareQueryHandler";
   int sleepInterval = 100000000;
@@ -89,18 +90,26 @@ public class NetShareQueryHandler extends Thread{
     Message reply = new Message(msgBytes);
 
     if (reply != null) {
-      String xmlReply = new String(reply.getPayload());
+      String xmlReply;
+
+      xmlReply = new String(reply.getPayload());
       xmlReply = xmlReply.substring(1,xmlReply.length()-1);
+
       String resourceHost = XMLHelper.getAttribute(xmlReply,"ADDRESS");
       String resourcePort = XMLHelper.getAttribute(xmlReply,"PORT");
-      Utilities.status("Sending request to resource at : " + resourceHost + ":" + resourcePort + "\n");
-      Utilities.logMessage("Jazz.NetShareClient","Reply|" + queryList.getQUID(0) +
-                           "HostName=" + resourceHost + ":" + resourcePort);
-       Query q = new Query(query,sourceAddress,null);
-       q.addPayload(payload.getBytes());
-       clientChannel.sendMessage(q.getBytes(),resourceHost,resourcePort);     
+
+      if (resourceHost != null && resourcePort != null) {
+	Utilities.status("Sending request to resource at : " + resourceHost + ":" + resourcePort + "\n");
+	Utilities.logMessage("Jazz.NetShareClient","Reply|" + queryList.getQUID(0) +
+			     "HostName=" + resourceHost + ":" + resourcePort);
+	 Query q = new Query(query,sourceAddress,null);
+	 q.addPayload(payload.getBytes());
+	 clientChannel.sendMessage(q.getBytes(),resourceHost,resourcePort);     
+      } else {
+	Utilities.debug("NetShareQueryHandler got XML parse exception, xmlReply = '" + xmlReply + "'");
+      }
     } else
-      Utilities.logMessage("Jazz.NetShareClient", "NetShareQueryHandler: got null reply");
+      Utilities.debug("NetShareQueryHandler: got null reply");
   }
 
   public void receiveResponse() {
@@ -114,25 +123,11 @@ public class NetShareQueryHandler extends Thread{
      //Utilities.debug(responseStr);
   }
   
-  public void run() {
-     while(true){
-          try {
-             sleep(10000);
-          }
-          catch(Exception e){
-             System.out.println("NetShareQueryHanlder : Thread exception in run");
-          }
-          if(payload != null) {
-             query();
-             receiveReply();
-             for (int i=0;i<20;i++) {
-               i++;
-               receiveResponse();
-               payload = null;
-               break;
-             }
-          }
-     }
+  public void run()
+  {
+    query();
+    receiveReply();
+    receiveResponse();
   }
 
   

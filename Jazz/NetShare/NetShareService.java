@@ -51,8 +51,8 @@ public class NetShareService extends Thread{
      Utilities.debug("Instantiating a queryHandler for " + title);
      NetShareQueryHandler queryHandler;
      queryHandler = new NetShareQueryHandler(vcc);
-     queryHandler.start(); 
      queryHandler.triggerSearch(quid,title,contentType); 
+     queryHandler.start(); 
      //localQuery(title); 
   }
 

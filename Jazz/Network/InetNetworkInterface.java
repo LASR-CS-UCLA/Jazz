@@ -13,7 +13,8 @@ import java.net.*;
 import Jazz.Util.*;
 import Jazz.Message.Message;
 
-public class InetNetworkInterface extends NetworkInterface{
+public class InetNetworkInterface extends NetworkInterface
+{
   DatagramSocket socket;
   int channelPort;
   int defaultPortValue=7000; // JAI - default Port Value for now,change later  

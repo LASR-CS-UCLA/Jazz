@@ -40,15 +40,29 @@ public class NetShareTester
   }
  
   public void run() {
-     Utilities.debug("Starting loop");
-     while(true){
-          triggerSearch();
-          try {
-             sleep(delay_time);
-          }
-          catch (Exception e) {
-          }
-     }
+    int		loop_count = 0;
+
+    while (true) {
+      try {
+	triggerSearch();
+      }
+
+      catch (Exception exc) {
+	System.out.println("Exception caught after triggerSearch" + exc);
+	exc.printStackTrace();
+      }
+
+      if (++loop_count == 200) {
+	Runtime.getRuntime().gc();
+	loop_count = 0;
+      }
+
+      try {
+	sleep(delay_time);
+      }
+
+      catch (InterruptedException e) { /* ignored */ }
+    }
   }
 
 
@@ -87,7 +101,7 @@ public class NetShareTester
 
   public static void main(String args[])
   {
-    long	delay_time = 100;
+    long	delay_time = 150;
     long	runtime = 360 * 1000;
 
     if (args.length != 0) {

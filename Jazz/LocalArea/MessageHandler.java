@@ -14,7 +14,8 @@ import Jazz.Message.*;
 import Jazz.Overlay.OverlayConnect;
 
 
-public class MessageHandler extends Thread{
+public class MessageHandler extends Thread
+{
   NetworkInterface messageChannel = null;
   int registrationPort;
   String myName = "MessageHandler";
@@ -40,9 +41,15 @@ public class MessageHandler extends Thread{
   }
 
   public void run() {
-     while(true){
-             receiveMessage(); // wait for message 
-     }
+    int		gc_count = 0;
+
+    while(true) {
+      receiveMessage(); // wait for message 
+      if (++gc_count >= 200) {
+	Runtime.getRuntime().gc();
+	gc_count = 0;
+      }
+    }
   }
  
   public void receiveMessage(){
