@@ -111,7 +111,7 @@ public class Utilities
       System.out.println(msg);
    }
 
-   // Create Instrumenter Messages
+   /* Create Instrumenter Messages
    public static void createLogger(){
     if (Instrumenter.instrumenter() == null) {
       String            instrument_file = Utilities.getProperty("InstrumentLog");
@@ -130,7 +130,7 @@ public class Utilities
     if (Instrumenter.instrumenter() != null) 
         Instrumenter.message(sender,msg);
    }
-
+*/
 
    // Bit conversion and short <-> byte methods
 
