@@ -159,6 +159,7 @@ public class MuStateMachine implements Runnable, RecoListener {
     // FIX: What is the proper way to know my nym?
     RRQuery q = new RRQuery(_nym, DOMAIN);
     q.addPrefLevel(RRMessage.PrefLevel.LOVE_IT);
+    q.addPrefLevel(RRMessage.PrefLevel.KINDA_LIKE_IT);
 
 
     //
