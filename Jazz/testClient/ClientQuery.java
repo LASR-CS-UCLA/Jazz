@@ -8,7 +8,7 @@ import Jazz.Message.*;
 
 
 public class ClientQuery extends Thread{
-  NetworkInterface clientChannel = null;
+  Jazz.Network.NetworkInterface clientChannel = null;
   String myName = "Client";
   int sleepInterval = 100000000;
   short defaultPortValue = 5000;
@@ -59,8 +59,8 @@ public class ClientQuery extends Thread{
 
   public void run() {
       
-             //Utilities.debug("Client sending registration with clientChannel =" + clientChannel);
-             //sendRegistration(); // send registration
+             Utilities.debug("Client sending registration with clientChannel =" + clientChannel);
+             sendRegistration(); // send registration
              sendQuery(); //send query
              receiveReply();
   }
