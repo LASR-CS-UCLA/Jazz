@@ -19,7 +19,7 @@ public class ClusterHead extends Thread{
     Utilities.debug("In ClusterHead constructor" );
     netIntf = netInterface;
     myJazzAgent = jazzAgent;
-    messageHandler = new MessageHandler(jazzAgent.getRegistry());
+    //messageHandler = new MessageHandler(jazzAgent.getRegistry());
   }
 
   public boolean detectExternalClusters(){
@@ -36,6 +36,12 @@ public class ClusterHead extends Thread{
       boolean found = detectExternalClusters();
       if(found) {
            myJazzAgent.detectedExternalCluster();
+           try{
+               sleep(100000);
+           }
+           catch (java.lang.InterruptedException e){
+              Utilities.error("ClusterHead thread interrupted " + e );
+           }
       }
     }
   }
