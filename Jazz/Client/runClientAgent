@@ -1,17 +1,31 @@
 #!/bin/sh
-unset CLASSPATH
 
-META_CLASSPATH=../../build
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/collections.jar
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/freenet-ext.jar
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/freenet.jar
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/jl011.jar
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/lax.jar
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/LimeWire.jar
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/QTJava.zip
-#META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/RunLime.jar
-META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/xmlParserAPIs.jar
-META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/xerces.jar
-META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/xercesImpl.jar
+# Locate the build and needed-jars directories:
 
-java ${DEBUG_FLAG} -cp ${META_CLASSPATH} Jazz.Client.ClientAgent
+SUBDIR=
+for path in ../ ../..; do
+  if [ -d ${path}/build -a -d ${path}/needed-jars ] ; then
+    SUBDIR=${path}
+    break
+  fi
+done
+
+if [ x$SUBDIR = x ] ; then
+  echo "Unable to locate build and needed-jars subdirectories"
+  exit 1
+fi
+
+META_CLASSPATH=${SUBDIR}/build
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/collections.jar
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/freenet-ext.jar
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/freenet.jar
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/jl011.jar
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/lax.jar
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/LimeWire.jar
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/QTJava.zip
+#META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/RunLime.jar
+META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xmlParserAPIs.jar
+META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xerces.jar
+META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xercesImpl.jar
+
+java ${DEBUG_FLAG} -cp ${META_CLASSPATH}:${CLASSPATH} Jazz.Client.ClientAgent
