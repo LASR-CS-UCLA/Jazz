@@ -43,9 +43,7 @@ public class InetNetworkInterface extends NetworkInterface
   public void finalize()
   {
     if (socket != null) {
-      if (socket.isConnected())
-	socket.disconnect();
-
+      socket.disconnect();
       socket.close();
     }
 
