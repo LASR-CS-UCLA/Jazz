@@ -177,7 +177,9 @@ public class FlappsInterface extends FrameInetLayer
         enableStaticTopo();
     if(topoConProtocol.equalsIgnoreCase("PasvClusteringTopoCon"))  
         enablePassiveClustering();
-    
+    int forwDirectiveType = Utilities.getIntProperty("ForwardingDirective",0);
+    setForwardingDirective(forwDirectiveType);
+
   }
 
   /// Finalize method
@@ -396,6 +398,9 @@ public class FlappsInterface extends FrameInetLayer
         return directive;
   }
 
+  public void setForwardingDirective(int type){
+        selected_directive = type;
+  }
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
   // Passive cluster topology construction
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
