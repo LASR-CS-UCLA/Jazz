@@ -320,7 +320,8 @@ public class RecoAgent {
     throws RecoException
   {
     reply.setQueryID(query.getQueryID());
-    Envelope e = Envelope.enclose(query.getSourceAddress(), reply);
+    //    Envelope e = Envelope.enclose(query.getSourceAddress(), reply);
+    Envelope e = Envelope.enclose(AddressImpl.BCAST_ADDR, reply);
     RecoReceipt r = queueForOutput(e);
     return(r);
   }
