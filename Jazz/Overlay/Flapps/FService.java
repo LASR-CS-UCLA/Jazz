@@ -103,7 +103,8 @@ public class FService extends Service
    
     jazzHandler = msgHandler;
     
-    lastQueryTime = (double) System.currentTimeMillis() / 1000;
+    //lastQueryTime = (double) System.currentTimeMillis() / 1000;
+    lastQueryTime = timeval.getTimeOfDayDouble();
 
   }
 
@@ -545,7 +546,8 @@ public class FService extends Service
       jazzHandler.overlayUpCall(app_data.getMessage());
       System.out.println("Returned from UPCALL");
     
-      newQueryTime = (long ) System.currentTimeMillis() /1000;
+      //newQueryTime = (long ) System.currentTimeMillis() /1000;
+      newQueryTime = timeval.getTimeOfDayDouble();
       load_factor = ( 1 - alpha) * load_factor + alpha * ( 1 / (lastQueryTime - newQueryTime)); 
       lastQueryTime = newQueryTime;
       LFactorProtoCustom.update_load_factor(layer(),this,decomp_name,Service.default_context,load_factor);
