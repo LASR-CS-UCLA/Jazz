@@ -568,6 +568,7 @@ public class FService extends Service
       // Send the reply to original sender
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+      /*
       try {
 	timeval		ev_start, ev_done;
 
@@ -581,12 +582,10 @@ public class FService extends Service
 	Instrumenter.message(ev_start, "service", "send_reply|send_appdata|call|" + req_id_str);
 	Instrumenter.message(ev_done, "service", "send_reply|send_appdata|return|" + req_id_str);
 
-	/*
 	  DemoReqId		req_id = app_data.getRequestId();
 
 	  System.out.println("Sent reply for request ID:");
 	  HexDump.dump(System.out, req_id.getByteArray());
-	*/
       }
 
       catch (null_service_object svc_exc) {
@@ -596,6 +595,7 @@ public class FService extends Service
       catch (null_appdata_object appdata_exc) {
 	System.out.println("Caught unexpected null_appdata_object exception.");
       }
+      */
     } else {
       //++DEBUG++
       // Dump routing and forwarding store before we reforward:
