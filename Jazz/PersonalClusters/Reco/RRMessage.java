@@ -190,16 +190,12 @@ public abstract class RRMessage {
     
     subclassAddXMLBlockEnd(buf);
 
-    if (Utilities.isDebug()) {
-      Utilities.debug("RRMessage: toXML()\n" + buf.toString() + "\n");
-    }
+    //    if (Utilities.isDebug()) {
+    //      Utilities.debug("RRMessage: toXML()\n" + buf.toString() + "\n");
+    //    }
     
     synchronized(_builder) {
       try {
-        System.err.println("\n\nBEGIN-------------------------------\n");
-        System.err.println(buf.toString());
-        System.err.println("\n-------------------------------END\n\n");
-
         Node n = XML.snippetToNode(buf.toString(), _builder);
         return(n);
       }
@@ -284,7 +280,10 @@ public abstract class RRMessage {
   /**
    * Set the query ID.
    */
-  protected void setQueryID(String id) {
+  public void setQueryID(String id) {
+    //
+    // TODO: Hide query id mechanism from other packages.
+    //
     _queryID = id;
   }
 
@@ -292,7 +291,10 @@ public abstract class RRMessage {
   /**
    * Get the query ID.
    */
-  protected String getQueryID() {
+  public String getQueryID() {
+    //
+    // TODO: Hide query id mechanism from other packages.
+    //
     return(_queryID);
   }
 

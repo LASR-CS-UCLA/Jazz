@@ -209,6 +209,7 @@ public class MuStateMachine implements Runnable, RecoListener {
     q.setIncludeXML("<music:genre>" + genre + "</music:genre>\n");
     
     _reco.sendQuery(q, e.getTargetAddress());
+    noteQuerySent(e.getTargetAddress().getPseudonym());
   }
 
 
@@ -223,20 +224,47 @@ public class MuStateMachine implements Runnable, RecoListener {
     // Generate a return message
     // Tell RecoAgent to send return message
     //
-  }
 
+    RRQuery query = e.getQuery();
+
+
+    //
+    // This should be a node we created in sendQuery
+    //
+    Node node = query.getIncludePayload();
+    String genre = XML.getTagValue(node);
+    if (genre == null) {
+      debug("Null genre in query, ignoring query.");
+    }
+    else {
+      List results = getDatabase().searchByGenre(genre);
+      for(Iterator i = results.iterator(); i.hasNext(); ) {
+        MuDBEntry entry = (MuDBEntry) i.next();
+        if (query.isDesiredPrefLevel(entry.getPrefLevel())) {
+          RRData reply = new RRData(_nym, DOMAIN);
+          StringBuffer xml = new StringBuffer();
+          xml.append("<album>\n");
+          xml.append("<name>").append(entry.getAlbumName()).append("</name>\n");
+          xml.append("<genre>").append(entry.getGenre()).append("</genre>\n");
+          xml.append("</album>");
+          reply.addRecommendation(entry.getPrefLevel(), TYPE_ID, xml.toString());
+          debug("Sending reply...");
+          _reco.sendReply(query, reply);        
+        }
+      }
+    }    
+  }
+  
 
   /**
    * This should only be called by our private dispatch thread via the
    * dispatch method in MuEvent.
+   *
+   * <P>
+   *
+   * The user has requested a brodcast to be sent.  
    */
   public void handleSendBcast(MuEventSendBcast e) throws Exception {
-    //
-    // The user has requested a brodcast to be sent.
-    // Extract nym from arg
-    // Extract data to send from database
-    // Ask RecoAgent to send it.
-    //
 
     List pop = getDatabase().searchForPopular(5);
     debug("Got " + pop.size() + " items to broadcast from database");
@@ -265,6 +293,25 @@ public class MuStateMachine implements Runnable, RecoListener {
    *
    * <p>
    *
+   *
+   */
+  public void handleRecvReply(MuEventRecvReply e) throws Exception {
+    //
+    // TODO: did we really send a query?
+    //
+    RRData reply = e.getReply();
+    addToContacts(reply.getNym());
+    consumeData(reply);
+  }
+
+
+
+  /**
+   * This should only be called by our private dispatch thread via the
+   * dispatch method in MuEvent.
+   *
+   * <p>
+   *
    * This deals with a broadcast.  We note the nym of the sender, and
    * if we haven't queried it lately, we will schedule a query to the
    * sender.  We also check the broadcast data, and update or add
@@ -277,17 +324,35 @@ public class MuStateMachine implements Runnable, RecoListener {
     String nym = bcast.getNym();
     addToContacts(nym);
 
-    for(int i=0; i < bcast.getListSize(); ++i) {
-      Recommendation meta = bcast.getRecommendation(i);
+    consumeData(bcast);
+    
+    if (shouldQueryContact(nym)) {
+      //
+      // TODO: Should not send multiple queries.
+      //
+      MuEvent evt = new MuEventSendQuery(nym, 
+                                         bcast.getSourceAddress());
+      fireEvent(evt);
+    }
+  }
+
+
+
+
+  private void consumeData(RRData data) {
+    String nym = data.getNym();
+    for(int i=0; i < data.getListSize(); ++i) {
+      Recommendation meta = data.getRecommendation(i);
       if (isNotVetted(meta.getPrefLevel())) {
         debug("Skipping recommendation since it has not been vetted");
         continue;
       }
       
       //
-      // This is a node that was created above in handleSendBcast.
+      // This is a node that was created above in handleSendData, or
+      // in RecvQuery
       //
-      Node n = bcast.getDomainObjectByID(meta.getObjectID());
+      Node n = data.getDomainObjectByID(meta.getObjectID());
       String albumName = XML.getTagValue(n, "name");
       String genre = XML.getTagValue(n, "genre");
 
@@ -317,13 +382,9 @@ public class MuStateMachine implements Runnable, RecoListener {
         getDatabase().addEntry(albumName, genre, nym, meta.getPrefLevel());
       }
     }
-
-    if (shouldQueryContact(nym)) {
-      MuEvent evt = new MuEventSendQuery(nym, 
-                                         bcast.getSourceAddress());
-      fireEvent(evt);
-    }
   }
+
+
 
 
 
@@ -334,7 +395,8 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Discarding message I sent");
     }
     else {
-      debug("Got a reply, what now?");
+      MuEvent event = new MuEventRecvReply(reply);
+      fireEvent(event);
     }
   }
 
@@ -353,7 +415,8 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Discarding query I sent");
     }
     else {
-      debug("Got a query, what now?");
+      MuEvent event = new MuEventRecvQuery(query);
+      fireEvent(event);
     }
   }
 
@@ -404,6 +467,14 @@ public class MuStateMachine implements Runnable, RecoListener {
     synchronized(_contacts) {
       Long time = (Long) _contacts.get(nym);
       return((now - time.longValue()) > TIMEOUT);
+    }
+  }
+
+  private void noteQuerySent(String nym) {
+    long now = System.currentTimeMillis();
+    synchronized(_contacts) {
+      debug("Updating contact time for " + nym);
+      _contacts.put(nym, new Long(now));
     }
   }
 

@@ -242,10 +242,10 @@ public class RRQuery extends RRMessage {
   /**
    * Get the domain specific include payload as a single XML block.
    *
-   * @return the XML block (the list of nodes in the block, in order).
+   * @return the XML block 
    */
-  public NodeList getIncludePayload() {
-    return null;
+  public Node getIncludePayload() {
+    return _includePayload;
   }
 
 
@@ -309,7 +309,11 @@ public class RRQuery extends RRMessage {
       q.setExcludeType(XML.getTagAttribute(xml, "exclude", "method"));
 
       // TODO: Extract the include and exclude blocks.
-      q._includePayload = null;
+      Node incNode = XML.getTag(xml, "include");
+      if (incNode != null) {        
+        q._includePayload = XML.getChildElement(incNode);
+      }
+
       q._excludePayload = null;
 
       return(q);

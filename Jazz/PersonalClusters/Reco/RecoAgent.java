@@ -313,14 +313,16 @@ public class RecoAgent {
    * Send a reply... UNDER CONSTRUCTION.
    *
    *
-   * @param data the reply?
    * @return A receipt of the operation.
    * @throws RecoException if there is an unexpected error.
    */
-  public RecoReceipt sendReply(RRData data) 
+  public RecoReceipt sendReply(RRQuery query, RRData reply) 
     throws RecoException
   {
-    throw(new RuntimeException("Method not implemented - sendReply()"));
+    reply.setQueryID(query.getQueryID());
+    Envelope e = Envelope.enclose(query.getSourceAddress(), reply);
+    RecoReceipt r = queueForOutput(e);
+    return(r);
   }
 
 

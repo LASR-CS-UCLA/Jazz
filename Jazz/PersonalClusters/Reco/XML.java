@@ -251,6 +251,23 @@ public class XML {
   }
 
 
+  /**
+   * Given a node, return the first child element node found.
+   */
+  public static Node getChildElement(Node n) {
+    if (!n.hasChildNodes()) {
+      return(null);
+    }
+    NodeList list = n.getChildNodes();
+    for(int i=0; i < list.getLength(); ++i) {
+      Node item = list.item(i);
+      if (item.getNodeType() == Node.ELEMENT_NODE) {
+        return(item);
+      }
+    }
+    return(null);
+  }
+
 
   /**
    * @param n a node with children.
@@ -269,6 +286,27 @@ public class XML {
     }
     return(getTagValue(target));
   }
+
+
+  /**
+   * Locate a child node.
+   *
+   * @param n a node with children.
+   * @param name the name of a child node to return.
+   * @return the value of the first occuring child of n named "name", or
+   * null.
+   */
+  public static Node getTag(Node n, String name) { 
+    if (!n.hasChildNodes()) {
+      return(null);
+    }
+    NodeList children = n.getChildNodes();
+    Node target = findNode(children, name);
+    return(target);
+  }
+
+
+
 
 
 

@@ -65,7 +65,7 @@ public class Mu implements MuController {
     _db = (MuDBImpl) MuDBFactory.createSampleDB(albumFile, 25);
     _mach.setDatabaseReference(_db);
 
-    _gui = new MuGui("Mu", this, _db, _nymModel, _statusModel);
+    _gui = new MuGui("Mu:" + _nym, this, _db, _nymModel, _statusModel);
   }
 
 
