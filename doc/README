@@ -20,6 +20,12 @@ In the main directory, the one with "build.xml" in it, type:
   $ unset CLASSPATH
   $ ant
 
+If you want to do a "PersonalClusters" build, then create a file in
+the main directory called ".ant.properties" and place this line in
+there:
+
+  Jazz.pc=true
+
 
 
 
