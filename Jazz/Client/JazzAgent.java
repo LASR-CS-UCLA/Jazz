@@ -102,11 +102,11 @@ public class JazzAgent extends JazzLayer{
   }
  
   public void register(Message registration) {
-     Utilities.debug("Adding registration to local registry....." + localRegistry);
+     //Utilities.debug("Adding registration to local registry....." + localRegistry);
      localRegistry.addRegistration(new String(registration.getDescriptor()));
 
      String reg =  new String(registration.getDescriptor());
-     Utilities.debug("Sending registration to resolver....." + reg);
+     //Utilities.debug("Sending registration to resolver....." + reg);
 
      if (clusterHeadAddress != null) {
        registration.replaceDstAddress(clusterHeadAddress);
