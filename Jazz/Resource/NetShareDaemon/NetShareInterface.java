@@ -89,27 +89,37 @@ public class NetShareInterface{
 
   public void loadSharedDirectories() {
      try {
-        //File addFile = new File("/h/users/jaideep/Shared/music");
-        String directory = Utilities.getProperty("ShareDir"); 
-        //File addFile = new File("/h/users/jaideep/Shared/documents");
-        File addFile = new File(directory);
-        SettingsManager.instance().addDirectory(addFile);
-        Utilities.debug("Loading shared direrctory " + addFile.toString());
+        int numberDirs= Utilities.getIntProperty("SharedDirectories",0); 
+        for(int i=0;i<numberDirs;i++){
+            String dirNumber= new String("Directory" + new Integer(i+1).toString());
+            String directory = Utilities.getProperty(dirNumber); 
+            Utilities.debug("Loading shared direrctory " + directory);
+            File addFile = new File(directory);
+            SettingsManager.instance().addDirectory(addFile);
         }
-        catch(Exception e) {
+     }
+     catch(Exception e) {
             System.out.println("Error in loading shared files" + e);
-    }
+     }
   }
 
   public String localQuery(String query) {
         Set reqUrns = new HashSet();
+        String tempResults;
         try { 
              //fileManager.loadSettings(true);
+             tempResults = fileManager.query(query);
         }
         catch(Exception e) {
-            System.out.println("Exception in localQuery" +e ); 
+            System.out.println("No results found"); 
+            String results = new String( 
+                             netShareMessageHandler.getAddressString() 
+                             + " Speed:"  
+                             +  netShareMessageHandler.getSpeed() 
+                             + ":");
+            results = results.concat("No Results");
+        return results;
         }
-        String tempResults = fileManager.query(query);
         String results = new String( netShareMessageHandler.getAddressString() 
                                     + " Speed:"  
                                     +  netShareMessageHandler.getSpeed() 
