@@ -58,8 +58,12 @@ $(NAME)-all.tgz :  ${ALL}
 	gtar -cvzf $(NAME)-all.tgz ${ALL}
 
 
+# This does not seem to work
+#$(NAME).bbl : $(NAME).bib $(NAME).cites.uptodate
+#	touch $(NAME).aux ; bibtex $(NAME)
+
 $(NAME).bbl : $(NAME).bib $(NAME).cites.uptodate
-	touch $(NAME).aux ; bibtex $(NAME)
+	${LATEX} $(SRC); bibtex $(NAME)
 
 
 clean: always
