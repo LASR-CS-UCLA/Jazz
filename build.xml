@@ -291,7 +291,7 @@
     <java  classname="junit.swingui.TestRunner" fork="true">
       <classpath>
         <pathelement path="${classpath}"/>
-	<pathelement path="build/Jazz.jar"/>
+	<pathelement path="build/"/>
 	<pathelement path="build/xset.jar"/>
         <fileset dir="needed-jars">
           <include name="**/*.jar"/>
