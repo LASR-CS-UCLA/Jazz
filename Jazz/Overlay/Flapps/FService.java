@@ -182,6 +182,84 @@ public class FService extends Service
 
     return retval;
   }
+  /// Add the load factors
+  /**
+   * This method is similar to addStaticRoutes(), except LFactor
+   * routing customization protocol notes are added instead of static
+   * resource names and prefixes.
+   */
+
+  public boolean addLoadFactors()
+  {
+    boolean		retval = true;
+    String		prop_list = DemoProperties.getStringProperty(DemoProperties.DEMOSERVICE_LOAD_FACTORS);
+
+    // No interfaces to build? Ok...
+    if (prop_list == null) {
+      // System.out.println("no " + DemoProperties.DEMOSERVICE_ALIASES + " property.");
+      return retval;
+    }
+
+    StringTokenizer	spec_list = new StringTokenizer(prop_list);
+
+    // Property name but no names? Ok...
+    if (spec_list.countTokens() == 0) {
+      String		msg = "Empty " + DemoProperties.DEMOSERVICE_LOAD_FACTORS + " property.";
+
+      System.out.println(msg);
+      return retval;
+    }
+
+    while (spec_list.hasMoreTokens()) {
+      String		prop = DemoProperties.DEMOSERVICE_LOAD_FACTOR + "." + spec_list.nextToken();
+      String		spec = DemoProperties.getStringProperty(prop);
+
+      // System.out.println("wfactor prop = " + prop);
+      // System.out.println("wfactor spec = " + spec);
+
+      if (spec != null) {
+	StringTokenizer	toks = new StringTokenizer(spec);
+
+	if (toks.countTokens() != 2) {
+	  String	msg;
+
+	  msg = "Invalid load factor specification: " + spec;
+	  System.out.println(msg);
+	} else {
+	  try {
+	    Layer		layer = layer();
+	    NSpaceChain		decomp_name;
+	    double		lfactor;
+
+	    decomp_name = decompose(toks.nextToken());
+	    lfactor = Double.parseDouble(toks.nextToken());
+
+	    if (LFactorProtoCustom.add_load_factor(layer, this, decomp_name, Service.default_context, lfactor)) {
+	      logger_.logmsg("Load factor " + lfactor + " associated with " + decomp_name);
+	    } else {
+	      logger_.logmsg("FAILED: Load factor " + lfactor + " for name " + decomp_name);
+	    }
+	  }
+
+	  catch (NumberFormatException num_exc) {
+	    String		msg = "Load factor constant should be a valid double precision value";
+
+	    System.out.println(msg);
+	  }
+
+	  catch (Exception generic_exc) {
+	    String		msg;
+
+	    msg = "Caught exception processing load factor spec " + prop + "\n" + generic_exc;
+
+	    System.out.println(msg);
+	  }
+	}
+      }
+    }
+
+    return retval;
+  }
 
   /// Name decomposition function
   /**
