@@ -344,8 +344,9 @@ public class FlappsInterface extends FrameInetLayer
 
     try {
       //++DEBUG++
-      System.out.println("forwarding using decomposed name " + decomp_name);
-      fService.dump();
+      // System.out.println("forwarding using decomposed name " + decomp_name);
+      // fService.dump();
+      //++DEBUG++
 
       forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
       forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
