@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.7 2003/01/16 18:13:05 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.8 2003/01/17 01:06:07 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -77,16 +77,16 @@ public class FInetNetIntf
   public synchronized void send_routechunk(byte[] chunk)
   {
     super.send_routechunk(chunk);
-    Instrumenter.message("intf_route", "sent|" + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+    Instrumenter.message("intf_route", "sent|" + "|" + chunk.length + "|" + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
   }
 
   /// Instrument when a routing update was received
   public synchronized void recv_routechunk(PeerAddress addr, byte[] chunk)
   {
     String	desthost = getDestHostDotQuad() + "/" + Integer.toString(getRoutePort());
-    Instrumenter.message("intf_route", "recv|start|" + desthost);
+    Instrumenter.message("intf_route", "recv|start|" + chunk.length + "|" + desthost);
     super.recv_routechunk(addr, chunk);
-    Instrumenter.message("intf_route", "recv|done|" + desthost);
+    Instrumenter.message("intf_route", "recv|done|" + chunk.length + "|" + desthost);
   }
 
   /// Instrument when application data was sent
