@@ -1160,6 +1160,7 @@ class LoadFactorState
   public String		context_;
   public double		load_factor_;
   public double		last_updated_;
+  public double		last_decay_;
 
   /// EWMA multiplier (w[t] = (1-alpha) w[t-1] + alpha W)
   static final double 	alpha = 0.05;
@@ -1170,33 +1171,33 @@ class LoadFactorState
   {
     context_ = context;
     load_factor_ = 0.0;
-    last_updated_ = timeval.getTimeOfDayDouble();
+    last_decay_ = last_updated_ = timeval.getTimeOfDayDouble();
   }
 
   public boolean need_decay(double now)
   {
-    return (load_factor_ > 0.0 && now - last_updated_ > 1.0);
+    return (load_factor_ > 0.0 && now - last_decay_ > 1.0);
   }
 
   public synchronized double update(double now)
   {
     load_factor_ = one_alpha*load_factor_ + alpha * (1.0 / (now - last_updated_)); 
-    last_updated_ = now;
+    last_decay_ = last_updated_ = now;
 
     return load_factor_;
   }
 
   public synchronized double decay(double now)
   {
-    if (now - last_updated_ > 1.0) {
+    if (now - last_decay_ > 1.0) {
       double		decay_factor;
 
-      decay_factor = Math.exp((now - last_updated_) * alpha_decay);
+      decay_factor = Math.exp((now - last_decay_) * alpha_decay);
       load_factor_ = decay_factor * load_factor_;
       if (load_factor_ < 1.0e-6)
 	load_factor_ = 0.0;
 
-      last_updated_ = now;
+      last_decay_ = now;
     }
 
     return load_factor_;
