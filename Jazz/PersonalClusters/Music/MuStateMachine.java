@@ -239,6 +239,9 @@ public class MuStateMachine implements Runnable, RecoListener {
     }
     else {
       List results = getDatabase().searchByGenre(genre);
+      if (results.isEmpty()) {
+        debug("Query returned no results");
+      }        
       for(Iterator i = results.iterator(); i.hasNext(); ) {
         MuDBEntry entry = (MuDBEntry) i.next();
         if (query.isDesiredPrefLevel(entry.getPrefLevel())) {
@@ -300,6 +303,7 @@ public class MuStateMachine implements Runnable, RecoListener {
     //
     // TODO: did we really send a query?
     //
+    debug("Received a reply");
     RRData reply = e.getReply();
     addToContacts(reply.getNym());
     consumeData(reply);
@@ -335,12 +339,16 @@ public class MuStateMachine implements Runnable, RecoListener {
                                          bcast.getSourceAddress());
       fireEvent(evt);
     }
+    else {
+      debug("Already queried " + nym + ", skipping...");
+    }
   }
 
 
 
 
   private void consumeData(RRData data) {
+    debug("Processing data recieved in message");
     String nym = data.getNym();
     for(int i=0; i < data.getListSize(); ++i) {
       Recommendation meta = data.getRecommendation(i);
