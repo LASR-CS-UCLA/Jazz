@@ -67,14 +67,15 @@ public class MessageHandler extends Thread
          return; 
       case 2:
          Utilities.status("Registration packet recieved");
-         receiveRegistration(resourceDescriptor);
-         if(overlayConnect != null)
+          receiveRegistration(resourceDescriptor);
+         if(overlayConnect != null )
            propogateResource(resourceDescriptor);
          return; 
       case 3:
          Utilities.status("Query packet recieved");
-         receiveQuery(msg, resourceDescriptor);
-         if(overlayConnect != null)
+         boolean handled = 
+                receiveQuery(msg, resourceDescriptor);
+         if(overlayConnect != null && !handled)
            propogateQuery(resourceDescriptor,packetBytes);
          return; 
      default:
@@ -88,13 +89,15 @@ public class MessageHandler extends Thread
      registry.addRegistration(resourceDescriptor);
   }
 
-  public void receiveQuery(Message queryMsg,String resourceDescriptor){
+  public boolean receiveQuery(Message queryMsg,String resourceDescriptor){
      //Caching TBD -- registry.addRegistration(query);
      Utilities.debug("Query received = \n" + queryMsg);
      Vector resultsVector = registry.Query(resourceDescriptor);
      if(resultsVector.size() != 0 ) {
         sendReply(queryMsg,resultsVector);
+        return true;
      }
+     return false;
   }
 
   // Overlay interaction methods
