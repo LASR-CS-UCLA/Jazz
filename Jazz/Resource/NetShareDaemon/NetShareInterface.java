@@ -117,8 +117,8 @@ public class NetShareInterface{
                              + " Speed:"  
                              +  netShareMessageHandler.getSpeed() 
                              + ":");
-            results = results.concat("No Results:0:");
-        return results;
+            results = results.concat("File Not Found:0:");
+            return results;
         }
         String results = new String( netShareMessageHandler.getAddressString() 
                                     + " Speed:"  
