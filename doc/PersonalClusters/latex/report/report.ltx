@@ -43,8 +43,9 @@ In the future we will each have a set of network aware devices on or
 near our bodies.  This set of devices has been labeled a ``personal
 area network'' or PAN in the literature.  We prefer the term,
 ``personal cluster'' because the PAN term has a specific technical
-meaning in the bluetooth world.  We define a \emph{cluster} as any
-grouping of devices for any purpose whatsoever.  A 
+meaning in the bluetooth world.\cite{bluetooth} We define a
+\emph{cluster} as any grouping of devices for any purpose whatsoever.
+A
 \emph{personal cluster} is
 a group of devices that is in ones ``personal space''.  We propose to
 examine how a personal cluster might interact in a meaningful way with
@@ -97,7 +98,7 @@ The Bluetooth technologies - piconets and scatternets - offer
 short-range wireless communication that can be used to cluster
 personal devices forming personal area networks [PANs].  Wi-fi or
 802.11 technologies can offer networking across greater distances. We
-will be mainly focusing on bluetooth technologies.
+will be mainly focusing on bluetooth technologies.\cite{bluetooth} \cite{gerla}
 
 \textit{Problems:}
 \begin{enumerate}
@@ -412,8 +413,8 @@ discovery modes available in bluetooth, and this required expanding
 the Jazz notion of a network interface.
 
 \paragraph{Jazz Clustering} The Jazz system was designed as a distributed
-directory service.  Some hacking was necessary to make it perform
-clustering operations for us.
+directory service.  Some enhancement and adaptation was necessary to 
+make it perform clustering operations for us.
 
 \paragraph{Reco} A fairly general purpose recommendation exchange service
 built on top of jazz.
@@ -447,16 +448,17 @@ a fixed API.
 
 Our choice for the networking protocol was bluetooth. Bluetooth
 provides short-range wireless communication. We used the bluez
-bluetooth stack implementation for linux. While bluez provides support
-for configuring the bluetooth interface using configuration files, the
-API provided to higher level application layer is limited. We had to
-make use of configuration files and the Bnep/IP interface over
-bluetooth to perform communication and connections. While we would
-have preferred to have greater control and flexibility in the use of
-bluetooth network, we had to settle for the support provided. The
-other limiting factor of the current implementations for bluetooth
-stack is the lack of API support for java as well as open-source or
-non-proprietary implementations for handheld devices like the iPaq.
+bluetooth stack implementation for linux.\cite{bluez} While bluez
+provides support for configuring the bluetooth interface using
+configuration files, the API provided to higher level application
+layer is limited. We had to make use of configuration files and the
+Bnep/IP interface over bluetooth to perform communication and
+connections. While we would have preferred to have greater control and
+flexibility in the use of bluetooth network, we had to settle for the
+support provided. The other limiting factor of the current
+implementations for bluetooth stack is the lack of API support for
+java as well as open-source or non-proprietary implementations for
+handheld devices like the iPaq.
 
 
 
@@ -612,7 +614,7 @@ other reco-like devices. To get the job done, Mu needs to first
 discover what the music preferences of the owner are. We can glean
 this from ID3 tags in the users existing MP3
 files. \footnote{Although it is possible to get music preference
-information from a number of sources, our current Mu implementation
+information from a number of sources\cite{ddj}, our current Mu implementation
 randomly assigns preference information to a sample set of album
 information.}  Mu (via Reco) is informed whenever another personal
 cluster is detected in the vicinity.  Mu sends a broadcast message to
@@ -624,18 +626,31 @@ clusters have exchanged music preference data.
 
 
 
-
 % --------------------------------------------------------
 % Conclusion
 % --------------------------------------------------------
 \section{Conclusion}
+
+Our study of personal clusters leads us to conclude that there are
+probably three fundamental areas for future exploration: the
+implementation of personal clusters, the existence of a large store of
+personal information, and the notion of subconscious computing.  Our
+project spans all three of these areas: we use a personal cluster
+infrastructure, we suggest one way to use a personal information
+store, and we perform Mu communication at a subconscious level.
+
+
+
+
+
+
 
 
 %
 %  This includes the bibliography
 % 
 \bibliographystyle{alpha}
-\bibliography{../report.bib}
+\bibliography{report.bib}
 
 
 \end{document}
