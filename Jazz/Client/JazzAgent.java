@@ -72,7 +72,7 @@ public class JazzAgent extends JazzLayer{
      Utilities.status("Creating Network Interface.");
      agentChannel = NetworkInterface.create(myName);  // get announcement channel
      Utilities.status("Running Clustering protocol...");
-     cluster();
+     //cluster();
 
      Utilities.status("\n ---------- Jazz Agent : Initialition Complete !! ---------\n\n");
      this.start();
@@ -119,12 +119,14 @@ public class JazzAgent extends JazzLayer{
         if(resultsVector.size() != 0 ) {
            //sendReply(query,resultsVector);
            forwardRequest(query,resultsVector);
+           return;
         }
      }
      propagateQuery(query); 
   }
 
   public void propagateQuery(Message query) {
+     Utilities.debug("Propagting query .................." );
      if(!isClusterHead){
        query.replaceDstAddress(clusterHeadAddress);
        agentChannel.sendMessage(query);     
