@@ -12,8 +12,9 @@ import java.net.*;
 
 public class Utilities
 {
-   public static boolean debug = false;
+   public static boolean debug = true;
    static boolean status = true;
+
    private static String hostname = null;
    private static Properties props;
    private static final String DEFAULT_PROPERTIES_FILE =
@@ -124,20 +125,42 @@ public class Utilities
 
    // Print out Status Message
    public static void status(String msg){
-      if(status)
-      System.out.println(msg);
+     if(status) {
+       print(msg);
+     }
    }
 
    // Print out Debug Message
    public static void debug(String msg){
-      if(debug)
-      System.out.println(msg);
+     if(debug) {
+       print(msg); 
+     }
    }
 
    // Print out Error Message
    public static void error(String msg){
-      System.out.println(msg);
+      print(msg);
    }
+
+
+   public static void logMessage(String sender,String msg){
+     print(sender + ": " + msg);
+   }
+
+
+  /**
+   * All printing in this class should go through this method.
+   * This formats the output and also displays the current thread
+   * name.
+   */
+  private static void print(String msg) {
+    StringBuffer buf = new StringBuffer();
+    buf.append("<").append(Thread.currentThread().getName()).append("> ");
+    buf.append(msg);
+    System.out.println(buf.toString());
+  }
+
+
 
    /* Create Instrumenter Messages
    // Flapps stuff ...move it to Intstrumenter.java in Overlay/Flapps.
@@ -157,12 +180,6 @@ public class Utilities
 
 */
 
-   public static void logMessage(String sender,String msg){
-       System.err.println(sender + ": " + msg);
-
-       //    if (Instrumenter.instrumenter() != null) 
-       //        Instrumenter.message(sender,msg);
-   }
 
 
    // Bit conversion and short <-> byte methods
@@ -351,7 +368,7 @@ public class Utilities
    *         property is not defined, null is returned.
    */
   public static String getProperty(String name) {
-    System.err.println("seeking property: " + name);
+    debug("seeking property: " + name);
     if (props == null) {
       return null;
     }
@@ -386,6 +403,7 @@ public class Utilities
     * @return No return value.
     */
    public static void readPropertiesFile(String filename) {
+     status("Reading properties: " + filename);
       /* if the user specified a null filename, don't read any properties */
       if (filename.length() == 0) {
          props = new Properties();
@@ -397,7 +415,7 @@ public class Utilities
       if (props == null) {
          props = new Properties();
          // Verbosity is not set yet, so just go ahead and warn the user
-         System.err.println("Warning: error reading properties file");
+         error("Warning: error reading properties file");
       }
    }
 
