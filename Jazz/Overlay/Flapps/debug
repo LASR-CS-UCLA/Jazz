@@ -1,0 +1,92 @@
+security properties not found. using defaults.
+FService.java:380: cannot resolve symbol
+symbol  : class DemoReqId  
+location: class Jazz.Overlay.Flapps.FService
+      DemoReqId		req_id = request.getRequestId();
+      ^
+FService.java:380: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+      DemoReqId		req_id = request.getRequestId();
+                                        ^
+FService.java:436: cannot resolve symbol
+symbol  : method setReplyFlag  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+      app_data.setReplyFlag();
+              ^
+FService.java:445: cannot resolve symbol
+symbol  : class DemoReqId  
+location: class Jazz.Overlay.Flapps.FService
+	DemoReqId		req_id = app_data.getRequestId();
+        ^
+FService.java:445: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+	DemoReqId		req_id = app_data.getRequestId();
+                                                 ^
+FService.java:484: cannot resolve symbol
+symbol  : class DemoReqId  
+location: class Jazz.Overlay.Flapps.FService
+	DemoReqId	req_id = app_data.getRequestId();
+        ^
+FService.java:484: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+	DemoReqId	req_id = app_data.getRequestId();
+                                         ^
+FService.java:487: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+	requests_.put(app_data.getRequestId(), new OutstandingRequest(app_data, reply_token));
+                              ^
+FService.java:517: cannot resolve symbol
+symbol  : class DemoErrorData  
+location: class Jazz.Overlay.Flapps.FService
+	DemoErrorData	err_data = new DemoErrorData(forw_exc.reasonCode(), app_data.getRequestId());
+        ^
+FService.java:517: cannot resolve symbol
+symbol  : class DemoErrorData  
+location: class Jazz.Overlay.Flapps.FService
+	DemoErrorData	err_data = new DemoErrorData(forw_exc.reasonCode(), app_data.getRequestId());
+                                       ^
+FService.java:517: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+	DemoErrorData	err_data = new DemoErrorData(forw_exc.reasonCode(), app_data.getRequestId());
+                                                                                    ^
+FService.java:550: cannot resolve symbol
+symbol  : class DemoReqId  
+location: class Jazz.Overlay.Flapps.FService
+    DemoReqId		req_id = request.getRequestId();
+    ^
+FService.java:550: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+    DemoReqId		req_id = request.getRequestId();
+                                        ^
+FService.java:573: cannot resolve symbol
+symbol  : method getRequestId  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+	requests_.remove(request.getRequestId());
+                                ^
+FService.java:584: cannot resolve symbol
+symbol  : method setReplyFlag  ()
+location: class Jazz.Overlay.Flapps.DemoAppData
+	reply_data.setReplyFlag();
+                  ^
+FService.java:623: cannot resolve symbol
+symbol  : class DemoErrorData  
+location: class Jazz.Overlay.Flapps.FService
+    DemoErrorData		derr_data = (DemoErrorData) err_data;
+    ^
+FService.java:623: cannot resolve symbol
+symbol  : class DemoErrorData  
+location: class Jazz.Overlay.Flapps.FService
+    DemoErrorData		derr_data = (DemoErrorData) err_data;
+                                             ^
+FService.java:624: cannot resolve symbol
+symbol  : class DemoReqId  
+location: class Jazz.Overlay.Flapps.FService
+    DemoReqId			req_id = derr_data.getRequestId();
+    ^
+18 errors
