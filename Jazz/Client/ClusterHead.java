@@ -44,7 +44,7 @@ public class ClusterHead extends Thread{
       if(found) {
            Utilities.status("ClusterHead detected external cluster" );
            String interClusterScript = Utilities.getProperty("InterClusterScript");
-           Utilities.debug("Bringing up cluster peer from - " + interClusterScript);
+           Utilities.status("Bringing up cluster peer from - " + interClusterScript);
            if(interClusterScript !=null){   
               try{
                  Runtime.getRuntime().exec(interClusterScript); 
@@ -60,14 +60,6 @@ public class ClusterHead extends Thread{
       }
       // test code --remove --
       else {
-           try{
-               sleep(10000);
-               String clusterPeer = Utilities.getProperty("ClusterPeer");
-               myJazzAgent.detectedExternalCluster(clusterPeer);
-           }
-           catch (java.lang.InterruptedException e){
-              Utilities.error("ClusterHead thread interrupted " + e );
-           }
       }
     }
   }

@@ -206,7 +206,8 @@ public class JazzAgent extends JazzLayer{
 
   public void detectedExternalCluster(String peerAddress) {
 
-    String genericQuery = "<?xml version=\"1.0\"?><!DOCTYPE DOCUMENT SYSTEM \"http://www.cs.ucla.edu/~jaideep/research/resource.dtd\"><RESOURCE><TYPE>reco</TYPE></RESOURCE>";
+    String genericQuery = "<?xml version=\"1.0\"?><RESOURCE><TYPE>reco</TYPE></RESOURCE>";
+    //String genericQuery = "<?xml version=\"1.0\"?><!DOCTYPE DOCUMENT SYSTEM \"http://www.cs.ucla.edu/~jaideep/research/resource.dtd\"><RESOURCE><TYPE>reco</TYPE></RESOURCE>";
 
 
      Utilities.debug("\nClusterHead detected external cluster" + peerAddress);

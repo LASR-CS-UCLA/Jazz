@@ -24,6 +24,7 @@ META_CLASSPATH=${SUBDIR}/build
 #META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/LimeWire.jar
 #META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/QTJava.zip
 #META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/RunLime.jar
+META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/jbluez.jar
 META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xmlParserAPIs.jar
 META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xerces.jar
 META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xercesImpl.jar
