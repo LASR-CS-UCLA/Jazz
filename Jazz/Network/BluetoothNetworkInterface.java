@@ -23,6 +23,11 @@ public class BluetoothNetworkInterface extends NetworkInterface implements Disco
     private DiscoveryAgent agent;
 
     /**
+     * The device for the local Bluetooth device.
+     */
+    LocalDevice local=null;
+
+    /**
      * The max number of service searches that can occur at any one time.
      */
     private int maxServiceSearches = 0;
@@ -51,19 +56,11 @@ public class BluetoothNetworkInterface extends NetworkInterface implements Disco
   // Initializer function 
   // Sets port number on which the channel should be opened 
   public void init(String userClass){
-        LocalDevice local=null;
         Utilities.status("BlueTooth Init : " + userName );
         /*
-         * Retrieve the local Bluetooth device object.
+         * Set up our side of the Peer point
          */
-        try {
-           local = LocalDevice.getLocalDevice();
-        } 
-        catch (BluetoothStateException e){
-           Utilities.error("Bluetooth State Exception " + e );
-           System.exit(0);
-        }
-
+         setupPeerPoint();
         /*
          * Retrieve the DiscoveryAgent object that allows us to perform device
          * and service discovery.
@@ -311,11 +308,11 @@ public class BluetoothNetworkInterface extends NetworkInterface implements Disco
         UUID[] searchList = new UUID[2];
 
         /*
-         * Add the UUID for L2CAP to make sure that the service record
-         * found will support L2CAP.  This value is defined in the
+         * Add the UUID for PAN  to make sure that the service record
+         * found will support PAN.  This value is defined in the
          * Bluetooth Assigned Numbers document.
          */
-        searchList[0] = new UUID(0x0100);
+        searchList[0] = new UUID(0x1115);
 
         /*
          * Add the UUID for the Jazz service that we are going to use to
@@ -393,6 +390,147 @@ public class BluetoothNetworkInterface extends NetworkInterface implements Disco
         }
     }
 
+
+    /**
+     * Finds Jazz Services
+     *
+     * @return the service record of the Jazz Service that was found; null if no
+     * Jazz service was found
+     */
+    public ServiceRecord findJazzService(){
+
+        /*
+         * If there are any devices that have been found by a recent inquiry,
+         * we don't need to spend the time to complete an inquiry.
+         */
+        RemoteDevice[] devList = agent.retrieveDevices(DiscoveryAgent.CACHED);
+        if (devList != null) {
+            if (searchServices(devList)) {
+                return record;
+            }
+        }
+
+        /*
+         * Did not find any Jazz services from the list of cached devices.
+         * Will try to find a jazz service in the list of pre-known
+         * devices.
+         */
+        devList = agent.retrieveDevices(DiscoveryAgent.PREKNOWN);
+        if (devList != null) {
+            if (searchServices(devList)) {
+                return record;
+            }
+        }
+
+        /*
+         * Did not find a jazz service in the list of pre-known or cached
+         * devices.  So start an inquiry to find all devices that could be a
+         * jazz service and do a search on those devices.
+         */
+        /* Start an inquiry to find a jazz service   */
+        try {
+
+            agent.startInquiry(DiscoveryAgent.GIAC, this);
+
+            /*
+             * Wait until all the devices are found before trying to start the
+             * service search.
+             */
+            synchronized (this) {
+                try {
+                    this.wait();
+                } catch (Exception e) {
+                }
+            }
+
+        } catch (BluetoothStateException e) {
+
+            System.out.println("Unable to find devices to search");
+        }
+
+        if (deviceList.size() > 0) {
+        devList = new RemoteDevice[deviceList.size()];
+        deviceList.copyInto(devList);
+            if (searchServices(devList)) {
+                return record;
+            }
+        }
+
+        return null;
+    }
+
+
+    // Set up our side of the peer service.
+    
+    public static void setupPeerPoint(String[] args) {
+        L2CAPConnectionNotifier server = null;
+        String message = "";
+        byte[] data = null;
+        int length;
+
+        try {
+            local = LocalDevice.getLocalDevice();
+            local.setDiscoverable(DiscoveryAgent.GIAC);
+        } catch (BluetoothStateException e) {
+            System.err.println("Failed to start service");
+            System.err.println("BluetoothStateException: " + e.getMessage());
+            return;
+        }
+
+        try {
+            server = (L2CAPConnectionNotifier)Connector.open(
+                "btl2cap://localhost:1020304050d0708093a1b121d1e1f100");
+        } catch (IOException e) {
+            System.err.println("Failed to start service");
+            System.err.println("IOException: " + e.getMessage());
+            return;
+        }
+
+        System.out.println("Starting L2CAP Jazz Cluster Peer");
+
+        while (!(message.equals("Stop Server"))) {
+
+            message = "";
+            L2CAPConnection conn = null;
+
+            try {
+                conn = server.acceptAndOpen();
+
+                length = conn.getReceiveMTU();
+                data = new byte[length];
+
+                length = conn.receive(data);
+
+                while (length != -1) {
+                    message += new String(data, 0, length);
+
+                    try {
+                        length = conn.receive(data);
+                    } catch (IOException e) {
+                        break;
+                    }
+                }
+
+                System.out.println(message);
+
+            } catch (IOException e) {
+                System.out.println("IOException: " + e.getMessage());
+            } finally {
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (IOException e) {
+                    }
+                }
+            }
+        }
+
+        try {
+            server.close();
+        } catch (IOException e) {
+
+        }
+    }
 } 
 
 
