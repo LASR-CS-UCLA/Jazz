@@ -217,7 +217,9 @@ public class Envelope {
         return(dom);
       }
       catch(XML.XMLException e) {
-        throw(new RecoException("XML Parse of Jazz payload failed", e));
+        e.printStackTrace();
+        throw(new RecoException
+              ("XML Parse of Jazz payload failed (Envelope.parseXML)", e));
       }
       finally {
         in = null;

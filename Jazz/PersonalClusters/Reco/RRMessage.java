@@ -56,6 +56,19 @@ public abstract class RRMessage {
              ((PrefLevel)o).__level == __level);
     }      
 
+    /**
+     * Check if this PrefLevel is higher than the given one.
+     */
+    public boolean isHigherThan(RRMessage.PrefLevel level) {
+      if (level == null) {
+        return(true);
+      }
+      if (level == this) {
+        return(false);
+      }
+      return(__level > level.__level);
+    }
+
     public String toString() {
       return(Integer.toString(__level));
     }

@@ -6,11 +6,16 @@ import java.util.LinkedList;
 import java.util.HashSet;
 import Jazz.PersonalClusters.Reco.RecoAgent;
 import Jazz.PersonalClusters.Reco.RRData;
+import Jazz.PersonalClusters.Reco.RRMessage;
+import Jazz.PersonalClusters.Reco.Recommendation;
 import Jazz.PersonalClusters.Reco.RRQuery;
 import Jazz.PersonalClusters.Reco.RecoException;
 import Jazz.PersonalClusters.Reco.RecoHandlerException;
 import Jazz.PersonalClusters.Reco.RecoListener;
+import Jazz.PersonalClusters.Reco.XML;
 import Jazz.Resource.ResourceAgent;
+import org.w3c.dom.Node;
+
 
 
 /**
@@ -107,6 +112,10 @@ public class MuStateMachine implements Runnable, RecoListener {
 
   
 
+  /**
+   * This should only be called by our private dispatch thread via the
+   * dispatch method in MuEvent.
+   */
   public void handleSendQuery(MuEventSendQuery e) throws Exception {
     //
     // Extract nym to send to from param.
@@ -115,6 +124,10 @@ public class MuStateMachine implements Runnable, RecoListener {
   }
 
 
+  /**
+   * This should only be called by our private dispatch thread via the
+   * dispatch method in MuEvent.
+   */
   public void handleRecvQuery(MuEventRecvQuery e) throws Exception {
     //
     // If the nym in 'e' is "ours" (or has this already been checked?)
@@ -125,6 +138,10 @@ public class MuStateMachine implements Runnable, RecoListener {
   }
 
 
+  /**
+   * This should only be called by our private dispatch thread via the
+   * dispatch method in MuEvent.
+   */
   public void handleSendBcast(MuEventSendBcast e) throws Exception {
     //
     // The user has requested a brodcast to be sent.
@@ -155,6 +172,10 @@ public class MuStateMachine implements Runnable, RecoListener {
   }
 
 
+  /**
+   * This should only be called by our private dispatch thread via the
+   * dispatch method in MuEvent.
+   */
   public void handleRecvBcast(MuEventRecvBcast e) throws Exception {
     //
     // Note the nym on the broadcast.
@@ -165,8 +186,62 @@ public class MuStateMachine implements Runnable, RecoListener {
     //   Check data in the broadcast and possibly update our
     //   database.
     // 
+
+    RRData bcast = e.getBroadcast();
+    String nym = bcast.getNym();
+    addToContacts(nym);
+
+    for(int i=0; i < bcast.getListSize(); ++i) {
+      Recommendation meta = bcast.getRecommendation(i);
+      if (isNotVetted(meta.getPrefLevel())) {
+        debug("Skipping recommendation since it has not been vetted");
+        continue;
+      }
+      
+      //
+      // This is a node that was created above in handleSendBcast.
+      //
+      Node n = bcast.getDomainObjectByID(meta.getObjectID());
+      String albumName = XML.getTagValue(n, "name");
+      String genre = XML.getTagValue(n, "genre");
+
+      if ((albumName == null) || (genre == null)) {
+        debug("Malformed domain XML: album or genre is null");
+        continue;
+      }
+
+      MuDBEntry entry = _db.searchForAlbum(albumName);
+      if (entry != null) {
+        //
+        // It is already in our database, update it if the recommendation
+        // is higher than what we have.
+        //
+        if (meta.getPrefLevel().isHigherThan(entry.getPrefLevel())) {
+          debug("Updating db info for: " + albumName);
+          _db.updateRecommendation(entry.getKey(), nym, meta.getPrefLevel());
+        }
+      }
+      else {
+        //
+        // It is not in our database, add it.
+        //
+        debug("Adding entry to db: " + albumName);
+        _db.addEntry(albumName, genre, nym, meta.getPrefLevel());
+      }
+    }
   }
 
+
+  private void addToContacts(String nym) {
+    // 
+    // Add the nym to the contact list, which includes the time
+    // of last contact.
+    //
+  }
+
+  private boolean isNotVetted(RRMessage.PrefLevel level) {
+    return(level.equals(RRMessage.PrefLevel.NOT_VETTED));
+  }
 
 
   /* begin RecoListener interface */
@@ -185,7 +260,8 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Discarding broadcast I sent");
     }
     else {
-      debug("Got a broadcast, what now?");
+      MuEvent event = new MuEventRecvBcast(bcast);
+      fireEvent(event);
     }
   }
 
