@@ -1,21 +1,11 @@
 /*------------------------------------------------------------------------
- * InetNetIntf.java
- *
- * (c) 2000-2002 Scott Michel and The Aerospace Corporation
- * All Rights Reserved.
- *
- * Licensing of this source code is not yet determined. Copying,
- * publication, or redistribution in any form is strictly prohibited.
- *
- * $Id: FInetNetIntf.java,v 1.1 2003/01/09 22:51:11 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.2 2003/01/10 05:34:53 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
- * @file   jni/example/InetNetIntf.java
- * @author Scott Michel <scottm@cs.ucla.edu>
- * @date   Sun May 26 22:57:39 2002
- * @ingroup jni_impl
+ * @file   Overlay/Flapps/FInetNetIntf.java
+ * @author Jaideep Dharap <jaideep@cs.ucla.edu>
  * 
- * @brief  Internet protocol FLAPPS NetIntf class
+ * @brief  Jazz/FLAPPS specialization of JFLAPPS InetNetIntf
  */
 
 package Jazz.Overlay.Flapps;
@@ -38,26 +28,25 @@ import java.util.LinkedList;
 import org.aero.JFLAPPS.Layer;
 import org.aero.JFLAPPS.Service;
 import org.aero.JFLAPPS.ForwardToken;
+import org.aero.JFLAPPS.PeerAddress;
 import org.aero.JFLAPPS.app_data_tag;
-import org.aero.JFLAPPS.input_feed_tag;
-import org.aero.JFLAPPS.output_feed_tag;
-import org.aero.JFLAPPS.Inet.InetNetIntf;
-import org.aero.JFLAPPS.Inet.InetPeerAddress;
-import org.aero.JFLAPPS.Inet.InetPeerAddrFactory;
 import org.aero.JFLAPPS.FrameNetIntfFactory;
 import org.aero.JFLAPPS.ByteArray_input_feed;
-//import org.aero.JFLAPPS.Inet.XApplicationForwTokenFactory;
-import org.aero.JFLAPPS.Inet.XApplicationForwToken;
 import org.aero.JFLAPPS.MsgLogger;
 import org.aero.JFLAPPS.invalid_forw_token;
 import org.aero.JFLAPPS.null_service_object;
 
-/// Internet protocol FLAPPS NetIntf class
-/**
- * @ingroup jni_impl
- */
+import org.aero.JFLAPPS.Inet.InetNetIntf;
+import org.aero.JFLAPPS.Inet.XApplicationForwToken;
 
-public class FInetNetIntf extends InetNetIntf
+import org.aero.JFLAPPS.util.IPDotQuad;
+
+import Jazz.Util.Instrumenter;
+
+/// Jazz specialization of JFLAPPS InetNetIntf
+
+public class FInetNetIntf
+  extends InetNetIntf
 {
   /// Public default constructor
   public FInetNetIntf(Layer layer, FrameNetIntfFactory factory, long affinity, long fmtstyle)
@@ -77,47 +66,76 @@ public class FInetNetIntf extends InetNetIntf
     super(layer, factory, intf_id, affinity, fmtstyle);
   }
 
-  /// Receive application data, demux to appropriate Service object
-  public void recv_appdata(XApplicationForwToken token, ByteArray_input_feed byte_feed) {
-        System.out.println("In FInetIntf recv_appdata : Start");
-	try {
-	  // Read the forwarding header, returning the FLAPPS header type
-	  int	header_type = token.recv_forw_header(byte_feed);
-	  Service service = (Service) token.get_service();
-
-	  if (header_type == ForwardToken.APP_REQUEST) {
-        	// Read the request, hand off to the Service object
-
-		DemoAppData  app_data = new DemoAppData();
-
-         	app_data.unserialize(byte_feed);
-                System.out.println("In FInetIntf recv_appdata : APP_REQUEST");
-		service.recv_request(token, app_data);
-          } else if (header_type == ForwardToken.REPLY_HEADER) {
-          // Read the reply, hand off to the Service object
-
-              DemoAppData		app_data = new DemoAppData();
-
-	      app_data.unserialize(byte_feed);
-              System.out.println("In FInetIntf recv_appdata : APP_REPLY");
-	      service.recv_reply(token, app_data);
-	  } else if (header_type == ForwardToken.ERROR_HEADER) {
-
-              DemoErrorData	err_data = new DemoErrorData();
-
-	      err_data.unserialize(byte_feed);
-              System.out.println("In FInetIntf recv_appdata : APP_ERROR");
-	      service.recv_error(token, err_data);
-	  }
-	}
-
-        catch (null_service_object null_exc) {
-          MsgLogger logger = getLogger();
-          if (logger != null) {
-	    logger.logmsg("Invalid or unknown service name space");
-	    System.out.println("Invalid or unknown service name space");
-	  }
-        }
+  /// Instrument when a routing update started
+  public void start_send_update()
+  {
+    Instrumenter.message("intf_route", "start");
+    super.start_send_update();
   }
 
+  /// Instrument when a routing update was sent
+  public synchronized void send_routechunk(byte[] chunk)
+  {
+    super.send_routechunk(chunk);
+    Instrumenter.message("intf_route", "sent " + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+  }
+
+  /// Instrument when a routing update was received
+  public synchronized void recv_routechunk(PeerAddress addr, byte[] chunk)
+  {
+    Instrumenter.message("intf_route", "recv " + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+    super.recv_routechunk(addr, chunk);
+  }
+
+  /// Instrument when application data was sent
+  public synchronized void send_appdata(Service service, ForwardToken out_token, app_data_tag app_data, int hdr_type)
+  {
+    DemoAppData		our_data = (DemoAppData) app_data;
+  }
+
+  /// Receive application data, demux to appropriate Service object
+  public void recv_appdata(XApplicationForwToken token, ByteArray_input_feed byte_feed)
+  {
+    // System.out.println("In FInetIntf recv_appdata : Start");
+
+    try {
+      // Read the forwarding header, returning the FLAPPS header type
+      int	header_type = token.recv_forw_header(byte_feed);
+      Service	service = (Service) token.get_service();
+
+      if (header_type == ForwardToken.APP_REQUEST) {
+	// Read the request, hand off to the Service object
+
+	// System.out.println("In FInetIntf recv_appdata : APP_REQUEST");
+
+	DemoAppData  app_data = new DemoAppData();
+
+	app_data.unserialize(byte_feed);
+	service.recv_request(token, app_data);
+      } else if (header_type == ForwardToken.REPLY_HEADER) {
+	// Read the reply, hand off to the Service object
+	// System.out.println("In FInetIntf recv_appdata : APP_REPLY");
+
+	DemoAppData		app_data = new DemoAppData();
+
+	app_data.unserialize(byte_feed);
+	service.recv_reply(token, app_data);
+      } else if (header_type == ForwardToken.ERROR_HEADER) {
+	// System.out.println("In FInetIntf recv_appdata : APP_ERROR");
+
+	DemoErrorData	err_data = new DemoErrorData();
+
+	err_data.unserialize(byte_feed);
+	service.recv_error(token, err_data);
+      }
+    }
+
+    catch (null_service_object null_exc) {
+      MsgLogger logger = getLogger();
+      if (logger != null) {
+	logger.logmsg("Invalid or unknown service name space");
+	System.out.println("Invalid or unknown service name space");
+      }
+    }
+  }
 }

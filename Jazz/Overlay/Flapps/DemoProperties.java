@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoProperties.java,v 1.1 2003/01/09 22:51:11 scottm Exp $
+ * $Id: DemoProperties.java,v 1.2 2003/01/10 05:34:53 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoProperties.java
@@ -51,6 +51,8 @@ public class DemoProperties
    * receive routing updates but never send any.
    */
   public static final String	DEMO_LISTEN_ONLY = "Demo.listenOnly";
+  /// The instrumenter's log file
+  public static final String	DEMO_INSTRUMENT_LOG = "Demo.instrumentLog";
   /// Service debug flags property name
   public static final String	SERVICE_DEBUG = "DemoService.debug";
   /// Topology construction manager's debug flags property name

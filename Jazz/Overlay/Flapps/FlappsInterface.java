@@ -13,6 +13,7 @@
 package Jazz.Overlay.Flapps;
 
 import java.io.UnsupportedEncodingException;
+import java.io.FileNotFoundException;
 
 //Import FLAPPS classes
 import org.aero.JFLAPPS.Layer;
@@ -43,9 +44,10 @@ import org.aero.JFLAPPS.PropLoadLatencyForwDirective;
 import org.aero.JFLAPPS.forward_exception;
 import org.aero.JFLAPPS.LFactorProtoCustom;
 
-
 import Jazz.LocalArea.MessageHandler;
 import Jazz.Util.Utilities;
+import Jazz.Util.Instrumenter;
+
 /// FlappsInterface 
 
 public class FlappsInterface extends FrameInetLayer
@@ -106,6 +108,24 @@ public class FlappsInterface extends FrameInetLayer
     jazzHandler = msgHandler;
     fService = new FService(this,jazzHandler);
     fService.logger(logger_);
+
+    // Initialize the instrumenter object
+
+    if (Instrumenter.instrumenter() == null) {
+      String		instrument_file = DemoProperties.getStringProperty(DemoProperties.DEMO_INSTRUMENT_LOG);
+
+      try {
+	Instrumenter.newInstrumenter(instrument_file);
+      }
+
+      catch (FileNotFoundException fnf_exc) {
+	if (instrument_file == null)
+	  instrument_file = Instrumenter.DEF_INSTRUMENT_LOG;
+
+	System.out.println("Could not open " + instrument_file);
+	System.exit(1);
+      }
+    }
 
     // Acquire the layer's topology construction manager, set
     // debugging verbosity
