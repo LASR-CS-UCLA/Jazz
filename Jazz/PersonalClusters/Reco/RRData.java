@@ -84,12 +84,26 @@ public class RRData extends RRMessage {
   }
 
 
+  /**
+   * We are either a broadcast or a reply.  This will figure out which
+   * and notify the given listener appropriately.
+   */
+  public void notifyListener(RecoListener l) throws RecoHandlerException
+  {
+    if (isBroadcast()) {
+      l.handleRecoBroadcast(this);
+    }
+    else {
+      l.handleRecoReply(this);
+    }
+  }
+
+
   protected RRData(RecoAddress source, String domain) {
     super(source, domain);
   }
 
   private RRData() { }
-
 
 
   /**
@@ -119,6 +133,18 @@ public class RRData extends RRMessage {
 
     return(d);
   }
+
+
+  /**
+   * By our definition, a reco-data type message is a broadcast if
+   * it does not include a query-id value.
+   *
+   * And, if a reco-data is not a broadcast then it MUST be a reply.
+   */
+  private boolean isBroadcast() {
+    return(getQueryID() == null);
+  }
+
 
 
   /**

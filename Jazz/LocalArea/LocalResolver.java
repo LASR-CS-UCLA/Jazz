@@ -16,46 +16,63 @@ import Jazz.Util.*;
 import Jazz.Network.*;
 import Jazz.Overlay.*;
 
-public class LocalResolver {
-private Jazz.Network.NetworkInterface announceChannel = null; 
-private Jazz.Network.NetworkInterface requestChannel = null; 
-private RegistryInterface registry = null;
-private MessageHandler messageHandler= null;
-private Announcer announcer = null;
-private OverlayConnect overlayConnect;
 
-public LocalResolver() {
-  Utilities.status("\n------------- Jazz: Initializing Local Resolver -----------");
+public class LocalResolver {
+  private Jazz.Network.NetworkInterface announceChannel = null; 
+  private Jazz.Network.NetworkInterface requestChannel = null; 
+  private RegistryInterface registry = null;
+  private MessageHandler messageHandler= null;
+  private Announcer announcer = null;
+  private OverlayConnect overlayConnect;
+
+
+  public LocalResolver() {
+    Utilities.status
+      ("\n------------- Jazz: Initializing Local Resolver -----------");
   
-  Utilities.status("\nReading LocalResolver properties.");
-  String home = System.getProperty("user.home");
-  String host=null;
-  try {
+    Utilities.status("\nReading LocalResolver properties.");
+    String home = System.getProperty("user.home");
+    String host=null;
+    try {
       host = (InetAddress.getLocalHost()).getHostName();
       int index =  host.indexOf(".");
       if (index != -1)
-         host = host.substring(0,index);
-  }
-  catch(Exception e) {
-    Utilities.error("Localresolver error: " + e);
-  }
+        host = host.substring(0,index);
+    }
+    catch(Exception e) {
+      Utilities.error("Localresolver error: " + e);
+    }
 
-  Utilities.readPropertiesFile(home + "/.jazz-" + host + "/JazzResolver.properties");  
+    if (host != null) {
+      String pfile = home + "/.jazz-" + host + "/JazzResolver.properties";
+      Utilities.status("Attempting to read properties from: " + pfile);
 
-  announcer = new Announcer();
+      Utilities.readPropertiesFile
+        (home + "/.jazz-" + host + "/JazzResolver.properties");  
+    }
+    else {
+      Utilities.error
+        ("Unable to determine host name, giving up on properties.");
+    }
 
-  registry = RegistryInterface.create();
+    announcer = new Announcer();
 
-  overlayConnect = OverlayConnect.create();
+    registry = RegistryInterface.create();
 
-  messageHandler = new MessageHandler(registry,overlayConnect);
+    overlayConnect = OverlayConnect.create();
+
+    messageHandler = new MessageHandler(registry,overlayConnect);
   
-  Utilities.status("-------------- Jazz : Initialization Complete !! ----------------\n\n");
+    Utilities.status
+      ("-------------- Jazz : Initialization Complete !! -------------\n\n");
 
-}
-public static void main(String []args) {
-   LocalResolver resolver = new LocalResolver();
-} 
+  }
+
+
+
+  public static void main(String []args) {
+    LocalResolver resolver = new LocalResolver();
+  } 
 
  
 }

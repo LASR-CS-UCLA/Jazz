@@ -146,6 +146,17 @@ public abstract class RRMessage {
   }
 
 
+  /**
+   * Subclasses must implement this method to properly notify a
+   * listener that a new message has arrived.
+   *
+   * @param l a listener who may be interested in this message.
+   * @throws RecoHandlerException if the listener does.
+   */
+  public abstract void notifyListener(RecoListener l) 
+    throws RecoHandlerException;
+
+
   protected RRMessage(RecoAddress source, String domain) {
     _srcAddr = source;
     _domainID = domain;
@@ -158,9 +169,22 @@ public abstract class RRMessage {
   protected RRMessage() { }
 
 
+
+  /**
+   * Set the query ID.
+   */
   protected void setQueryID(String id) {
     _queryID = id;
   }
+
+
+  /**
+   * Get the query ID.
+   */
+  protected String getQueryID() {
+    return(_queryID);
+  }
+
  
 
   /**

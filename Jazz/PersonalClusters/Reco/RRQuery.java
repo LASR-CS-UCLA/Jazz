@@ -138,6 +138,14 @@ public class RRQuery extends RRMessage {
 
 
   /**
+   * Notify the listener that a query (this) has arrived.
+   */
+  public void notifyListener(RecoListener l) throws RecoHandlerException {
+    l.handleRecoQuery(this);
+  }
+
+
+  /**
    * Build up a RRQuery object from its XML representation.
    *
    * @param xml must be an XML "reco-query" block.

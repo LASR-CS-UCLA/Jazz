@@ -3,7 +3,8 @@ package Jazz.PersonalClusters.Reco;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.LinkedList;
-
+import java.util.Iterator;
+import Jazz.Message.Message;
 
 
 /**
@@ -11,11 +12,27 @@ import java.util.LinkedList;
  * exchange system.  The purpose of the system is to exchange
  * recommendations between programs with little or no user mediation.
  *
- * The purpose of the RecoAgent is to interface with the Jazz layers,
- * handle actual device addresses, multiplex messages and generally
- * hide network transport complexities from programs that just want to
- * exchange recommendation data.
+ * <P>
  *
+ * The purpose of the RecoAgent class is to interface with the Jazz
+ * layers, handle actual device addresses, multiplex messages and
+ * generally hide network transport complexities from programs that
+ * just want to exchange recommendation data.
+ *
+ * <p>
+ *
+ * Clients of the RecoAgent register as listeners of a particular
+ * "domain" (or of all domains).  When messages arrive, the proper
+ * listeners are notified.
+ *
+ * <p>
+ *
+ * Clients can send queries, replies, or broadcasts.  The agent does
+ * not attempt to match queries with replies, so if a client sends a
+ * reply, he must also be registered as a listener for the proper
+ * domain in order to get the reply.  RecoReceipts objects can be used
+ * to match a query with a reply.
+ * 
  *
  * @author mathiask@cs.ucla.edu
  */
@@ -59,7 +76,8 @@ public class RecoAgent {
 
 
   /**
-   * A task to manage the output queue.  
+   * A task to manage the output queue.   The output queue holds
+   * messages that are going towards Jazz.
    */
   private class Sender implements Runnable {    
 
@@ -99,32 +117,103 @@ public class RecoAgent {
   }//end class "Sender"
 
 
-    
 
+
+  /**
+   * A task to manage the input queue.  The inputqueue holds messages
+   * from, presumably, Jazz.
+   */
+  private class Dispatcher implements Runnable {    
+
+    private boolean __keepGoing = true;
+
+    public void stop() {
+      __keepGoing = false;
+      synchronized(_inputQueue) {
+        _inputQueue.notify();
+      }
+    }
+
+    public void run() {      
+      try {
+        while(__keepGoing) {
+          RRMessage msg = null;
+          synchronized(_inputQueue) {
+            if (_inputQueue.isEmpty()) {
+              _inputQueue.wait();
+              if (__keepGoing && (!_inputQueue.isEmpty())) {
+                msg = (RRMessage) _inputQueue.removeFirst();
+              }
+            }
+          }
+          if (msg != null) {            
+            sendMessageToListeners(msg);
+          }
+        }
+      }
+      catch(Exception e) {
+        // The dispatch thread has died, this is a fatal error.
+        // TODO: notify listeners.
+        System.err.println("Reco dispatch thread has died!");
+        e.printStackTrace();
+      }
+    }
+  }//end class "Sender"
+
+
+  
+  private static final int PORT = 31338;
+  
   private static RecoAgent _instance;
   private static final byte[] _lock = new byte[0];
 
   private static int _idspinner = 0;
   private static final byte[] _idlock = new byte[0];
   
+
+  // A semaphore for locking the listener and monitor tables.
+  private final byte[] _listenerlock = new byte[0];
+  
+
+  // Maps domainID's to ArrayLists of RecoListeners
   private HashMap _listeners;
+    
+  // A list of RecoListeners
   private ArrayList _monitors;
 
+  // A list of Envelopes
   private LinkedList _outputQueue;
+
   private Sender _sender;
   private Thread _senderThread;
 
+  // A list of RRMessages
+  private LinkedList _inputQueue;
 
+  private Dispatcher _dispatcher;
+  private Thread _dispatchThread;
+
+
+
+  
 
   /**
    * Get the shared (in this JVM anyway) singleton instance of this
    * class.
+   *
+   * @throws RuntimeException if something really bad happens.
    */
   public static RecoAgent getInstance() {
     if (_instance == null) {
       synchronized(_lock) {
         if (_instance == null) {
-          _instance = new RecoAgent();
+          try {
+            _instance = new RecoAgent();
+          }
+          catch(RecoException e) {
+            e.printStackTrace();
+            throw(new RuntimeException("Reco failed on create."));
+          }
         }
       }
     }
@@ -133,7 +222,7 @@ public class RecoAgent {
 
 
 
-  private RecoAgent() {
+  private RecoAgent() throws RecoException {
     _listeners = new HashMap();
     _monitors = new ArrayList();
     _outputQueue = new LinkedList();
@@ -142,6 +231,14 @@ public class RecoAgent {
     _senderThread = new Thread(_sender);
     _senderThread.setDaemon(true);
     _senderThread.start();    
+
+    _inputQueue = new LinkedList();
+    
+    _dispatcher = new Dispatcher();
+    _dispatchThread = new Thread(_dispatcher);
+    _dispatchThread.setDaemon(true);
+    _dispatchThread.start();
+
   }
 
 
@@ -185,8 +282,6 @@ public class RecoAgent {
    * @param data broadcast data message.
    * @return A receipt of the operation.
    * @throws RecoException if there is an unexpected error.
-   *
-   * @see #sendQuery
    */
   public RecoReceipt sendBroadcast(RRData data) 
     throws RecoException
@@ -198,39 +293,57 @@ public class RecoAgent {
 
 
   /**
+   * Send a reply... UNDER CONSTRUCTION.
+   *
+   *
+   * @param data the reply?
+   * @return A receipt of the operation.
+   * @throws RecoException if there is an unexpected error.
+   */
+  public RecoReceipt sendReply(RRData data) 
+    throws RecoException
+  {
+    throw(new RuntimeException("Method not implemented - sendReply()"));
+  }
+
+
+  /**
    * Add a listener to the RecoAgent.  The listener will be notified
    * when messages arrive or errors occur.
    *
-   * @param nym the pseudonym of the listener (used to route replies), 
-   * the special value "*" will match any nym.
+   * @param domainID the domain that the listener is interested in.
+   * The special value "*" will match any domain.
    * @param listener a listener object.
    */
-  public void addRecoListener(String nym, 
+  public void addRecoListener(String domainID, 
                               RecoListener listener)
   {
-    if (nym.equals("*")) {
-      _monitors.add(listener);
-    }
-    else {
-      if (!_listeners.containsKey(nym)) {
-        _listeners.put(nym, new ArrayList());
+    synchronized(_listenerlock) {
+      if (domainID.equals("*")) {
+        _monitors.add(listener);
       }
-      ArrayList list = (ArrayList) _listeners.get(nym);
-      list.add(listener);
+      else {
+        if (!_listeners.containsKey(domainID)) {
+          _listeners.put(domainID, new ArrayList());
+        }
+        ArrayList list = (ArrayList) _listeners.get(domainID);
+        list.add(listener);
+      }
     }
   }
 
 
   /**
-   * Remove any listeners for the given pseudonym.
+   * Deliver a message from the Jazz layer to any RecoListeners.
    *
-   * @param nym the pseudonym.
+   * @param msg a message from the Jazz layer.
    */
-  public void removeRecoListeners(String nym)
-  {
-    _listeners.remove(nym);
-  }
+  public void deliver(Message msg) {
+    System.err.println("RECO: New message from Jazz!");
 
+    // Convert message into either en Envelope or a RRMessage.
+    // Then put the message into the inputqueue.
+  }
 
 
   /**
@@ -265,6 +378,58 @@ public class RecoAgent {
     // to a listener.
     
     System.err.println("NOP- Missing jazz interface!");
+
+    //
+    // TODO: Convert Envelope to Jazz.Message.Message and hand off
+    //       to the JazzResourceMessageHandler.
+    //
+    // Possibly I should have a toMessage method on the Envelope
+    // class.
+    //
+  }
+
+
+  /**
+   * This method forwards a message from the Jazz (presumably) system
+   * to any listeners.  
+   *
+   * This method is called from the dispatch thread.
+   */
+  private void sendMessageToListeners(RRMessage msg) {
+    System.err.println(":::Jazz->RecoAgent::: \n" + 
+                       "    msg: " + msg);
+
+    synchronized(_listenerlock) {
+      // First, tell all monitors
+      for(Iterator i = _monitors.iterator(); i.hasNext(); ) {          
+        try {
+          msg.notifyListener((RecoListener) i.next());
+        }
+        catch(Exception e) {
+          // TODO: Deal with errors better.
+          e.printStackTrace();
+        }
+      }
+      
+      //
+      // Tell any interested domain people.
+      //
+      String dom = msg.getDomainID();
+      if (dom != null) {
+        ArrayList listeners = (ArrayList) _listeners.get(dom);
+        if (listeners != null) {
+          for(Iterator i = listeners.iterator(); i.hasNext(); ) {
+            try {
+              msg.notifyListener((RecoListener) i.next());
+            }
+            catch(Exception e) {
+              // TODO: Deal with errors better.
+              e.printStackTrace();
+            }
+          }
+        }
+      }
+    }
   }
 
 
