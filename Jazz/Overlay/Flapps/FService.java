@@ -174,9 +174,12 @@ public class FService extends Service
 	  status_msg = status_msg + " inserted.";
 	} else
 	  status_msg = status_msg + " not inserted.";
-        LFactorProtoCustom.add_each_load_factor(layer(),this,decomp_name,null,0.1);
-        System.out.println("\n\nAdding load factor = 0.1 \n\n");
+
 	logger_.logmsg(status_msg);
+
+	logger_.logmsg("Jai: I'm about to add a load factor!");
+        LFactorProtoCustom.add_each_load_factor(layer(),this,decomp_name,null,0.1);
+        logger_.logmsg("Jai: I added load factor = 0.1");
       }
     }
 
