@@ -2,7 +2,8 @@ package Jazz.NetShare.Options.Panes;
 
 import Jazz.NetShare.*;
 import com.limegroup.gnutella.util.CommonUtils;
-import com.limegroup.gnutella.FileManager;
+//import com.limegroup.gnutella.FileManager;
+import Jazz.NetShare.FileManager;
 import java.awt.event.*;
 import java.awt.*;
 import javax.swing.*;
