@@ -51,7 +51,11 @@ public class NetShareInterface{
       String results = localQuery(strQuery);
       System.out.println("Final Results : " + results);
       int id = matchResponseID(queryID);
-      sendJazzResponse(results, id);
+
+       // No need to lookup query in QueryList table
+       // This is just a local query so just send back results
+      //sendJazzResponse(results, id);
+      sendJazzResponse(results, jazzQuery);
 
     }
 
@@ -89,7 +93,14 @@ public class NetShareInterface{
       }
 
       return 0;
+  }
+ 
+  public int sendJazzResponse(String results,Message query) {
+      QueryResponse queryResponse = new QueryResponse(query,results);
+      netShareMessageHandler.sendReply(queryResponse);
+      return 0;
   } 
+
 
   public void loadSharedDirectories() {
      try {
