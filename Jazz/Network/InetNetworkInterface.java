@@ -37,6 +37,20 @@ public class InetNetworkInterface extends NetworkInterface{
           Utilities.error("Socket creation error for " + userName + "->" + e);
      }    
   }
+
+  /// Clean up after the sockets
+  public void finalize()
+  {
+    if (socket != null) {
+      if (socket.isConnected())
+	socket.disconnect();
+
+      socket.close();
+    }
+
+    // Make this object reapable by Java GC
+    socket = null;
+  }
  
   // Generic send message method
   // accepts message in byte array form and destination address and port pair 
