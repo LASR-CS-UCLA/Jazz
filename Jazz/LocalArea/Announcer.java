@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 import Jazz.Util.Utilities;
 import Jazz.Network.*;
+import Jazz.Network.NetworkInterface;
 import Jazz.Message.Beacon;
 
 public class Announcer extends Thread{
