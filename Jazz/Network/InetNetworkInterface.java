@@ -221,7 +221,12 @@ public class InetNetworkInterface extends NetworkInterface
   }
   public void setupAsClusterPeer(int peerType){
   }
+
   public void detectClusterHead() { }
+
+  public boolean detectExternalNetworkPeers(){
+     return false;
+  }
 
   // These are the internal methods of InetNetworkInterface
 

@@ -8,7 +8,6 @@ package Jazz.Network.Bluetooth;
 import java.util.*;
 import java.io.*;
 import java.net.*;
-import java.net.*;
 
 import javax.bluetooth.*;
 import javax.obex.*;
@@ -52,7 +51,12 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
     private ServiceRecord record;
     private ServiceRecord clusterHead;
     private String clusterHeadURL;
-
+    
+    /**
+     * Receiving side connection
+    */
+    L2CAPConnectionNotifier server = null;
+    L2CAPConnection conn = null;
     /**
      * Keeps track of the devices found during an inquiry.
      */
@@ -91,11 +95,6 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
         deviceList = new Vector();
   }
 
-  /// Clean up after the sockets
-  public void finalize()
-  {
-  }
- 
   // Generic send message method
   // accepts message in byte array form and destination address and port pair 
   public void sendMessage(byte []data, String netAddr, String secondAddr) {
@@ -163,7 +162,28 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
   // returns message in byte array form 
   public byte [] receiveMessage() {
     byte []message=null;
+    String messageStr = "";
+    byte[] data = null;
+    int length;
+
     Utilities.status("BlueTooth receiveMessage : ");
+    try {
+           conn = server.acceptAndOpen();
+
+           length = conn.getReceiveMTU();
+           data = new byte[length];
+
+           length = conn.receive(data);
+
+           while (length != -1) {
+               messageStr += new String(data, 0, length);
+               length = conn.receive(data);
+           }
+           System.out.println(messageStr);
+           message = messageStr.getBytes();
+    } catch (IOException e) {
+            System.out.println("IOException: " + e.getMessage());
+    }
     return message;
   }
 
@@ -191,6 +211,10 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
   
   public void detectNetworkPeers(){
     findJazzService(-1);
+  }
+
+  public boolean detectExternalNetworkPeers(){
+    return true;
   }
 
   public void detectClusterHead(){
@@ -553,11 +577,7 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
     // Set up our side of the peer service.
     
     public void setupAsClusterPeer(int peerType) {
-        L2CAPConnectionNotifier server = null;
-        String message = "";
         String uuidString=null;
-        byte[] data = null;
-        int length;
 
         try {
             local = LocalDevice.getLocalDevice();
@@ -590,49 +610,24 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
 
         System.out.println("Starting L2CAP Jazz Cluster Peer");
 
-        while (!(message.equals("Stop Server"))) {
+    }
 
-            message = "";
-            L2CAPConnection conn = null;
-
+    protected void finalize(){
+        if (conn != null) {
             try {
-                conn = server.acceptAndOpen();
-
-                length = conn.getReceiveMTU();
-                data = new byte[length];
-
-                length = conn.receive(data);
-
-                while (length != -1) {
-                    message += new String(data, 0, length);
-
-                    try {
-                        length = conn.receive(data);
-                    } catch (IOException e) {
-                        break;
-                    }
-                }
-
-                System.out.println(message);
-
+                conn.close();
             } catch (IOException e) {
-                System.out.println("IOException: " + e.getMessage());
-            } finally {
-                if (conn != null) {
-                    try {
-                        conn.close();
-                    } catch (IOException e) {
-                    }
-                }
+                 System.out.println("IOException: " + e.getMessage());
             }
         }
-
+        
         try {
             server.close();
         } catch (IOException e) {
-
+            System.out.println("IOException: " + e.getMessage());
         }
     }
+
 } 
 
 
