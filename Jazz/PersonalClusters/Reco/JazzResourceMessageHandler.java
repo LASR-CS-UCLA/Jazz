@@ -75,14 +75,19 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
                         ") for Reco...\n" + 
                         new String(jazzQuery.getPayload())); 
         Envelope env = null;
-        try {
-          env = Envelope.enclose(jazzQuery);
-        }
-        catch(RecoException e) {
-          Utilities.debug("Jazz Message discarded by Reco: " + e.getMessage());
+        if(jazzQuery.getType() == 0) {
+              Utilities.debug("Detected external cluster ..dooooo something");
         } 
-        if (env != null) {
-          _agent.deliver(env);
+        if(jazzQuery.getType() == 3) {
+            try {
+              env = Envelope.enclose(jazzQuery);
+            }
+            catch(RecoException e) {
+              Utilities.debug("Jazz Message discarded by Reco: " + e.getMessage());
+            } 
+            if (env != null) {
+              _agent.deliver(env);
+            }
         }
       }
     }

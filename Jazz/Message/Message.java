@@ -180,7 +180,7 @@ public class Message {
        return descriptor;
   } 
 
-  public void writePayload( byte []data){
+  protected void writePayload( byte []data){
        payload = new byte[data.length];
        System.arraycopy(data,0,payload,0,data.length);
        messageLength = (short) (messageLength + data.length);

@@ -11,7 +11,7 @@ public class ClientQuery extends Thread{
   Jazz.Network.NetworkInterface clientChannel = null;
   String myName = "Client";
   int sleepInterval = 100000000;
-  short defaultPortValue = 5000;
+  short defaultPortValue = 31337;
   byte[] sourceAddress, destinationAddress;
   String query = "<?xml version=\"1.0\"?><!DOCTYPE DOCUMENT SYSTEM \"http://www.cs.ucla.edu/~jaideep/research/resource.dtd\"><RESOURCE><TYPE>FileSharing</TYPE></RESOURCE>";
   String payload = "<?xml version=\"1.0\"?><!DOCTYPE DOCUMENT SYSTEM \"http://www.cs.ucla.edu/~jaideep/research/audio.dtd\"><AUDIO><TITLE>*</TITLE><ARTIST>ledzeppelin</ARTIST><GENRE>ROCK</GENRE></AUDIO>";

@@ -57,6 +57,17 @@ public class ClusterHead extends Thread{
               Utilities.error("ClusterHead thread interrupted " + e );
            }
       }
+      // test code --remove --
+      else {
+           try{
+               sleep(10000);
+               String clusterPeer = Utilities.getProperty("ClusterPeer");
+               myJazzAgent.detectedExternalCluster(clusterPeer);
+           }
+           catch (java.lang.InterruptedException e){
+              Utilities.error("ClusterHead thread interrupted " + e );
+           }
+      }
     }
   }
 } 

@@ -72,7 +72,7 @@ public class JazzAgent extends JazzLayer{
      Utilities.status("Creating Network Interface.");
      agentChannel = NetworkInterface.create(myName);  // get announcement channel
      Utilities.status("Running Clustering protocol...");
-     //cluster();
+     cluster();
 
      Utilities.status("\n ---------- Jazz Agent : Initialition Complete !! ---------\n\n");
      this.start();
@@ -89,7 +89,7 @@ public class JazzAgent extends JazzLayer{
           }
           if(type == 3) { 
                Utilities.debug("\nForwarding Query \n");
-               query(recvMessage,0);
+               query(recvMessage,1);
           }
           if(type == 4) {
                Utilities.debug("\nForwarding Reply \n");
@@ -190,8 +190,27 @@ public class JazzAgent extends JazzLayer{
   }
 
   public void detectedExternalCluster(String peerAddress) {
+
+    String genericQuery = "<?xml version=\"1.0\"?><!DOCTYPE DOCUMENT SYSTEM \"http://www.cs.ucla.edu/~jaideep/research/resource.dtd\"><RESOURCE><TYPE>reco</TYPE></RESOURCE>";
+
+
      Utilities.debug("\nClusterHead detected external cluster" + peerAddress);
+     // Get External Cluster Address
      clusterPeerAddress = agentChannel.getAddressBytes(peerAddress);
+     
+     // Inform all applications of new cluster
+     Beacon beacon = new Beacon();
+     beacon.addPayload(new String("Found new Personal Cluster").getBytes());
+     // Use generic query to find all applications from registry
+     Vector resultsVector = queryLocalRegistry(genericQuery);
+     while(resultsVector.size() != 0 ) {
+         String dest = XMLHelper.getAttribute(
+                            (resultsVector.firstElement()).toString(),"ADDRESS");
+         String destPort = XMLHelper.getAttribute(
+                            (resultsVector.firstElement()).toString(),"PORT");
+         agentChannel.sendMessage(beacon.getBytes(),dest,destPort);     
+         resultsVector.remove(0);
+     } 
   }
 } 
 
