@@ -127,11 +127,15 @@ public class Utilities
 
    }
 
-   public static void logMessage(String sender,String msg){
-    if (Instrumenter.instrumenter() != null) 
-        Instrumenter.message(sender,msg);
-   }
 */
+
+   public static void logMessage(String sender,String msg){
+       System.err.println(sender + ": " + msg);
+
+       //    if (Instrumenter.instrumenter() != null) 
+       //        Instrumenter.message(sender,msg);
+   }
+
 
    // Bit conversion and short <-> byte methods
 
