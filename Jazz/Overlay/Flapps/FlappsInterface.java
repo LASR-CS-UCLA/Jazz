@@ -27,7 +27,6 @@ import org.aero.JFLAPPS.RawDVRProtoFactory;
 import org.aero.JFLAPPS.AbsRProtoFactory;
 import org.aero.JFLAPPS.RawDVExtFmtFactory;
 import org.aero.JFLAPPS.already_attached;
-import org.aero.JFLAPPS.Inet.InetPeerAddrFactory;
 import org.aero.JFLAPPS.Inet.StaticTopoCon;
 import org.aero.JFLAPPS.Inet.PasvClusterTopoCon;
 import org.aero.JFLAPPS.MsgLogger;
@@ -66,8 +65,6 @@ public class FlappsInterface extends FrameInetLayer
   /// Passive cluster topology construction
   PasvClusterTopoCon		pasvcluster_topo_;
 
-  /// InetPeerAddr factory
-  InetPeerAddrFactory	inet_addr_factory_;
   /// Network interface factory
   FInetNetIntfFactory	intf_factory_;
   /// Routing protocol manager
@@ -224,7 +221,6 @@ public class FlappsInterface extends FrameInetLayer
     fService = null;
     topo_mgr_ = null;
     static_topo_ = null;
-    inet_addr_factory_ = null;
     intf_factory_ = null;
     rt_mgr_ = null;
     dv_proto_ = null;

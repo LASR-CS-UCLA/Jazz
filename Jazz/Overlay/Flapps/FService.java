@@ -491,10 +491,13 @@ public class FService extends Service
       forw_token.send_appdata(this, request, ForwardToken.APP_REQUEST);
       setapp_end.getTimeOfDay();
 
-    Instrumenter.message(getforw_start, "service", "send_request|get_forwtoken|call|DefForwDirective|" + req_id_str);
-    Instrumenter.message(getforw_end, "service", "send_request|get_forwtoken|return|DefForwDirective|" + req_id_str);
+      Instrumenter.message(getforw_start, "service", "send_request|get_forwtoken|call|DefForwDirective|" + req_id_str);
+      Instrumenter.message(getforw_end, "service", "send_request|get_forwtoken|return|DefForwDirective|" + req_id_str);
       Instrumenter.message(setapp_start, "service", "send_request|send_appdata|call|" + req_id.toString());
       Instrumenter.message(setapp_end, "service", "send_request|send_appdata|return|" + req_id.toString());
+
+      // Dispose of forwarding token, now that it's no longer needed
+      forw_token.dispose();
 
       // Add the request to the service's outstanding request map,
       // expecting a reply in the future. Local outstanding requests and
@@ -616,12 +619,13 @@ public class FService extends Service
       // dump();
       //++DEBUG++
 
+      AbsForwardToken	forw_token = null;
+
       try {
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	// Reforward a resource that isn't the local peer's
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-	AbsForwardToken	forw_token;
 	ForwDirective	directive = ((FlappsInterface) layer()).getForwardingDirective();
 	String		directive_name = ((FlappsInterface) layer()).getForwardingDirectiveName();
 	timeval		reforward_start, reforward_done, sendapp_start, sendapp_done;
@@ -644,7 +648,6 @@ public class FService extends Service
 	Instrumenter.message(sendapp_start, "service", "reforward|send_appdata|call|" + req_id_str + "|" + decomp_name.toString());
 	Instrumenter.message(sendapp_done, "service", "reforward|send_appdata|return|" + req_id_str + "|" + decomp_name.toString());
 
-	// 
 	if (logger_ != null) {
 	  logger_.continue_line("Not a local peer resource, reforwarding");
 	}
@@ -726,6 +729,12 @@ public class FService extends Service
       catch (Throwable java_exc) {
 	if (logger_ != null) {
 	  logger_.continue_line("Failed to reforward request: " + java_exc);
+	}
+      }
+
+      finally {
+	if (forw_token != null) {
+	  forw_token.dispose();
 	}
       }
     }
