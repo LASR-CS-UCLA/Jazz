@@ -50,6 +50,8 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
      * provided at the command line.
      */
     private ServiceRecord record;
+    private ServiceRecord clusterHead;
+    private String clusterHeadURL;
 
     /**
      * Keeps track of the devices found during an inquiry.
@@ -96,8 +98,59 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
  
   // Generic send message method
   // accepts message in byte array form and destination address and port pair 
-  public void sendMessage(byte []msg, String netAddr, String secondAddr) {
-    Utilities.status("BlueTooth sendMessage : " + netAddr + ":" + secondAddr + "--  " + msg );
+  public void sendMessage(byte []data, String netAddr, String secondAddr) {
+        L2CAPConnection con = null;
+        int index = 0;
+        byte[] temp = null;
+
+        try {
+            /*
+             * Create a connection to the server
+             */
+            con = (L2CAPConnection)Connector.open(netAddr);
+
+            /*
+             * Determine the maximum amount of data I can send to the server.
+             */
+            int MaxOutBufSize = con.getTransmitMTU();
+            temp = new byte[MaxOutBufSize];
+
+            /*
+             * Send as many packets as are needed to send the data
+             */
+
+            while (index < data.length) {
+
+                /*
+                 * Determine if this is the last packet to send or if there
+                 * will be additional packets
+                 */
+                if ((data.length - index) < MaxOutBufSize) {
+                    temp = new byte[data.length - index];
+                    System.arraycopy(data, index, temp, 0, data.length - index);                } else {
+                    temp = new byte[MaxOutBufSize];
+                    System.arraycopy(data, index, temp, 0, MaxOutBufSize);
+                }
+
+                con.send(temp);
+
+                index += MaxOutBufSize;
+            }
+            /*
+             * Close the connection to the server
+             */
+            con.close();
+        } catch (BluetoothConnectionException e) {
+            System.out.println("Failed to print message");
+            System.out.println("\tBluetoothConnectionException: " + e.getMessage());
+            System.out.println("\tStatus: " + e.getStatus());
+        } catch (IOException e) {
+            System.out.println("Failed to print message");
+            System.out.println("\tIOException: " + e.getMessage());
+        }
+
+        Utilities.status("BlueTooth sendMessage : " + netAddr + ":" + secondAddr + "--  " + data );
+    
   }
 
   // Send message method - used Class Jazz.Message.Message
@@ -137,9 +190,15 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
   }
   
   public void detectNetworkPeers(){
-    findJazzService();
+    findJazzService(-1);
   }
 
+  public void detectClusterHead(){
+    clusterHead = findJazzService(CLUSTER_HEAD);
+    clusterHeadURL = clusterHead.getConnectionURL(
+                ServiceRecord.NOAUTHENTICATE_NOENCRYPT, false);
+
+  }
 
   // --------------------------------------------------------------------
   // ********************************************************************
@@ -309,27 +368,47 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
      * devices are searched or until a Jazz Service is found 
      *
      * @param devList the list of remote Bluetooth devices to search
-     *
+     *        serviceType = -1 if searching all services. otherwise specifies
+                            0  if PANU_SVCLASS_ID
+                            1  if GN_SVCLASS_ID
+                            2  if NAP_SVCLASS_ID
      * @return true if a Jazz service is found; otherwise false if
      * no Jazz  service was found on the devList provided
      */
-    private boolean searchServices(RemoteDevice[] devList) {
-        UUID[] searchList = new UUID[4];
+    private boolean searchServices(RemoteDevice[] devList,int serviceType) {
+        UUID[] searchList;
+        int counter=0;
+        if (serviceType < 0 )
+           searchList = new UUID[4];
+        else 
+           searchList = new UUID[2];
 
         /*
          * Add the UUID for PAN  to make sure that the service record
          * found will support PAN.  This value is defined in the
          * Bluetooth Assigned Numbers document.
          */
-        searchList[0] = new UUID(btSpecs.PANU_SVCLASS_ID);
-        searchList[1] = new UUID(btSpecs.NAP_SVCLASS_ID);
-        searchList[2] = new UUID(btSpecs.GN_SVCLASS_ID);
-
+         switch(serviceType){
+                case -1:
+                      searchList[counter++] = new UUID(btSpecs.PANU_SVCLASS_ID);
+                      searchList[counter++] = new UUID(btSpecs.NAP_SVCLASS_ID);
+                      searchList[counter++] = new UUID(btSpecs.GN_SVCLASS_ID);
+                      break;
+                case 0:
+                      searchList[counter++] = new UUID(btSpecs.PANU_SVCLASS_ID);
+                      break;
+                case 1:
+                      searchList[counter++] = new UUID(btSpecs.GN_SVCLASS_ID);
+                      break;
+                case 2:
+                      searchList[counter++] = new UUID(btSpecs.NAP_SVCLASS_ID);
+                      break;
+         }
         /*
          * Add the UUID for the Jazz service that we are going to use to
          * the list of UUIDs to search for. (a fictional Jazz service UUID)
          */
-        searchList[3] = new UUID("11111111111111111111111111111111", false);
+        searchList[counter] = new UUID("11111111111111111111111111111111", false);
 
         /*
          * Start a search on as many devices as the system can support.
@@ -408,7 +487,7 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
      * @return the service record of the Jazz Service that was found; null if no
      * Jazz service was found
      */
-    public ServiceRecord findJazzService(){
+    public ServiceRecord findJazzService(int serviceType){
 
         /*
          * If there are any devices that have been found by a recent inquiry,
@@ -416,7 +495,7 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
          */
         RemoteDevice[] devList = agent.retrieveDevices(DiscoveryAgent.CACHED);
         if (devList != null) {
-            if (searchServices(devList)) {
+            if (searchServices(devList,serviceType)) {
                 return record;
             }
         }
@@ -428,7 +507,7 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
          */
         devList = agent.retrieveDevices(DiscoveryAgent.PREKNOWN);
         if (devList != null) {
-            if (searchServices(devList)) {
+            if (searchServices(devList,serviceType)) {
                 return record;
             }
         }
@@ -462,7 +541,7 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
         if (deviceList.size() > 0) {
         devList = new RemoteDevice[deviceList.size()];
         deviceList.copyInto(devList);
-            if (searchServices(devList)) {
+            if (searchServices(devList,serviceType)) {
                 return record;
             }
         }
