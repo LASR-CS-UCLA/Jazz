@@ -30,16 +30,15 @@ class GuiController implements RecoActionInterface {
   private Document _outputModel;
 
   private RecoAgent _agent;
-  private RecoAddress _me;
+
 
 
   public void GuiController() { }
 
 
-  public void init(RecoAgent agent, RecoAddress localhost) { 
+  public void init(RecoAgent agent) {
     initGui();
     _agent = agent;
-    _me = localhost;
   }
 
 
@@ -58,9 +57,10 @@ class GuiController implements RecoActionInterface {
 
   // begin RecoActionInterface
 
+
   public void performSendBroadcast() {
     RRData msg = 
-      RRMessage.createBroadcast(_me, getDomain());
+      RRMessage.createBroadcast(getMyAddress(), getDomain());
     msg.setCorpusSize(getCorpusSize());
     try {
       _agent.sendBroadcast(msg);
@@ -69,7 +69,9 @@ class GuiController implements RecoActionInterface {
       append(_outputModel, e.toString());
       e.printStackTrace();
     }
+    output("SEND_BROADCAST");
   }
+
 
   public void performSendQuery() {
     System.err.println("controller send query");
@@ -78,13 +80,36 @@ class GuiController implements RecoActionInterface {
   // end RecoActionInterface
 
 
+  private RecoAddress getMyAddress() {
+    String nym = getNym();
+    return(_agent.getLocalAddress(nym));
+  }
+
+
+  private String getNym() {
+    return(getText(_helloModel));
+  }
+
+
   private String getDomain() {
-    return "";
+    return(getText(_domainModel));
   }
 
 
   private int getCorpusSize() {
     return 0;
+  }
+
+
+  private String getText(Document d) {
+    Position start = d.getStartPosition();
+    try {
+      return(d.getText(start.getOffset(), d.getLength()));
+    }
+    catch(BadLocationException e) {
+      e.printStackTrace();
+      throw(new RuntimeException("eek!"));
+    }
   }
 
 
@@ -117,15 +142,15 @@ class GuiController implements RecoActionInterface {
   
   private void append(Document doc, String str) {
     if (doc == null) {
-      System.err.println(str);
+      System.err.println("*null doc* " + str);
     }
     else {
       try {
         Position pos = doc.getEndPosition();
-        doc.insertString((pos == null) ? 0 : pos.getOffset(), str, null);
+        doc.insertString((pos == null) ? 0 : (pos.getOffset() - 1), str, null);
       }
-      catch(BadLocationException e) {
-        System.err.println(str);
+      catch(BadLocationException e) {        
+        System.err.println(e.toString() + "\n" + str);
       }
     }
   }

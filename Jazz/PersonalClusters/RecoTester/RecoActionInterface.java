@@ -7,7 +7,6 @@ package Jazz.PersonalClusters.RecoTester;
  */
 public interface RecoActionInterface {
 
-
   void performSendBroadcast();
 
   void performSendQuery();

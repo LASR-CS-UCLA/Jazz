@@ -19,22 +19,17 @@ import Jazz.PersonalClusters.Reco.*;
 public class Test implements RecoListener {
 
 
-  private String _nym;
   private GuiController _controller;
   private RecoAgent _agent;
   
 
 
   /**
-   * Takes the nym as an argument.
+   * Main entry point.  Takes no args.
    */
   public static final void main(String[] args) {
-    if (args.length < 1) {
-      System.err.println("Usage: Test <nym>\n\n");
-      System.exit(1);
-    }
     try {      
-      Test t = new Test(args[0]);
+      Test t = new Test();
       t.run();
     }
     catch(Exception e) {
@@ -43,25 +38,23 @@ public class Test implements RecoListener {
   }
 
 
-  public Test(String nym) {
-    _nym = nym;
-  }
+  public Test() { }
 
 
   public void run() throws Exception { 
     // bring up the agent.
     _agent = RecoAgent.getInstance();
-    _agent.addRecoListener(_nym, this, true);
-    RecoAddress localhost = _agent.getLocalAddress(_nym);
 
     _controller = new GuiController();
-    _controller.init(_agent, localhost);
+    _controller.init(_agent);
 
+    _agent.addRecoListener("*", this);
     _controller.output("Connected to agent.");
   }
 
 
   // begin RecoListener interface
+  // Messages from the reco layer bubble up to here.
 
   public void handleRecoReply(RRData reply)
     throws RecoHandlerException

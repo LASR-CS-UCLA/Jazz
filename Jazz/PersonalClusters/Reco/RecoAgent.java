@@ -22,16 +22,36 @@ import java.util.LinkedList;
 public class RecoAgent {
 
 
+  /**
+   * Placeholder for the broadcast address: I'm not sure yet how
+   * addresses will work.
+   *
+   * This address has to make sense to jazz.
+   */
+  private RecoAddress BCAST_ADDR =
+    new RecoAddress() {
+      public String getPseudonym() {
+        return("*");
+      }      
+      public String toString() {
+        return(getPseudonym());
+      }
+    };
+
 
   /**
    * Placeholder-- until I figure out how to use receipts.
    */
   private class ReceiptImpl implements RecoReceipt {
 
-    private int __qid;
+    private String __id;
 
-    public ReceiptImpl(int qid) {
-      __qid = qid;
+    public ReceiptImpl(String id) {
+      __id = id;
+    }
+
+    public String toString() {
+      return(__id);
     }
 
   }//end class "ReceiptImpl"
@@ -55,17 +75,17 @@ public class RecoAgent {
     public void run() {      
       try {
         while(__keepGoing) {
-          RRMessage msg = null;
+          Envelope env = null;
           synchronized(_outputQueue) {
             if (_outputQueue.isEmpty()) {
               _outputQueue.wait();
               if (__keepGoing && (!_outputQueue.isEmpty())) {
-                msg = (RRMessage) _outputQueue.removeFirst();
+                env = (Envelope) _outputQueue.removeFirst();
               }
             }
           }
-          if (msg != null) {
-            sendMessageToJazz(msg);
+          if (env != null) {            
+            sendMessageToJazz(env);
           }
         }
       }
@@ -77,12 +97,16 @@ public class RecoAgent {
       }
     }
   }//end class "Sender"
-      
+
 
     
 
   private static RecoAgent _instance;
   private static final byte[] _lock = new byte[0];
+
+  private static int _idspinner = 0;
+  private static final byte[] _idlock = new byte[0];
+  
   private HashMap _listeners;
   private ArrayList _monitors;
 
@@ -145,17 +169,11 @@ public class RecoAgent {
   public RecoReceipt sendQuery(RRQuery query, RecoAddress addr) 
     throws RecoException
   {
-
-    //
-    // TODO:
-    //
-    //  assign serial number to query
-    //  place in outgoing queue
-    //  Use other thread to process it.
-    //
-
-
-    return(null);
+    String qid = nextQueryID();
+    query.setQueryID(qid);
+    Envelope e = Envelope.enclose(addr, query, qid);
+    RecoReceipt r = queueForOutput(e);
+    return(r);
   }
 
 
@@ -173,9 +191,9 @@ public class RecoAgent {
   public RecoReceipt sendBroadcast(RRData data) 
     throws RecoException
   {
-    System.err.println("RecoAgent->Jazz -bcast-\n" 
-                       + data);
-    return(null);
+    Envelope e = Envelope.enclose(BCAST_ADDR, data);
+    RecoReceipt r = queueForOutput(e);
+    return(r);
   }
 
 
@@ -183,25 +201,22 @@ public class RecoAgent {
    * Add a listener to the RecoAgent.  The listener will be notified
    * when messages arrive or errors occur.
    *
-   * @param nym the pseudonym of the listener (used to route replies).
+   * @param nym the pseudonym of the listener (used to route replies), 
+   * the special value "*" will match any nym.
    * @param listener a listener object.
-   * @param monitor if set TRUE the all messages will be sent to the
-   * listener, otherwise only replies for which there are outstanding
-   * receipts are sent.  All listeners always get every broadcast and
-   * every query.
    */
   public void addRecoListener(String nym, 
-                              RecoListener listener, 
-                              boolean monitor)
+                              RecoListener listener)
   {
-    if (!_listeners.containsKey(nym)) {
-      _listeners.put(nym, new ArrayList());
-    }
-    ArrayList list = (ArrayList) _listeners.get(nym);
-    list.add(listener);
-
-    if (monitor) {
+    if (nym.equals("*")) {
       _monitors.add(listener);
+    }
+    else {
+      if (!_listeners.containsKey(nym)) {
+        _listeners.put(nym, new ArrayList());
+      }
+      ArrayList list = (ArrayList) _listeners.get(nym);
+      list.add(listener);
     }
   }
 
@@ -221,11 +236,12 @@ public class RecoAgent {
   /**
    * Queue a message for delivery to Jazz.
    */
-  private void queueForOutput(RRMessage msg) {
+  private RecoReceipt queueForOutput(Envelope msg) {
     synchronized(_outputQueue) {
       _outputQueue.addLast(msg);
       _outputQueue.notify();
     }
+    return(new ReceiptImpl(msg.getID()));
   }
 
 
@@ -235,22 +251,38 @@ public class RecoAgent {
    * layer.
    *
    * This should only be called by the "sender" thread.
+   *
+   *
+   * @param env an Envelope with a message in it.
    */
-  private void sendMessageToJazz(RRMessage msg) {
-    System.err.println(":::RecoAgent->Jazz::: \n" + msg);
+  private void sendMessageToJazz(Envelope env) {
+    System.err.println(":::RecoAgent->Jazz::: \n" + 
+                       "     id: " + env.getID() + "\n" +
+                       "   addr: " + env.getAddress() + "\n" +
+                       "    msg: " + env.getMessage());
 
-    // If jazz has an error, I need to update some struture...
+    // If an error occurs here, I need to send the appropriate message
+    // to a listener.
+    
+    System.err.println("NOP- Missing jazz interface!");
   }
 
 
-  /*
-   * Loop:
-   *
-   *  wait for message.
-   *  call RecoMessage to decode XML into RecoMessage subclass.
-   *  notify(RecoMessage) -> tells the listeners.
-   *
+
+  /**
+   * Calculate and return the next query id.
    */
+  private static String nextQueryID() {
+    long id = (System.currentTimeMillis() * 10);
+    synchronized(_idlock) {
+      id += _idspinner;
+      ++_idspinner;
+      if (_idspinner > 10) {
+        _idspinner = 0;
+      }
+    }
+    return(Long.toString(id));
+  }
 
 
 }//end class "RecoAgent"
