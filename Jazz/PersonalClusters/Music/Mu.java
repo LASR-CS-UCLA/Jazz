@@ -7,7 +7,7 @@ import javax.swing.text.BadLocationException;
 import Jazz.PersonalClusters.Reco.RRMessage;
 import javax.swing.text.Document;
 import javax.swing.text.PlainDocument;
-
+import java.io.IOException;
 
 /**
  * 
@@ -23,10 +23,18 @@ public class Mu implements MuController {
   private MuStateMachine _mach;
 
 
+  /**
+   * Requires one command line arg: the name of a file that holds
+   * a list of album names, one per line.
+   */
   public static final void main(String[] args) {
+    if (args.length < 1) {
+      System.err.println("Usage: java Mu <filename>");
+      System.exit(1);
+    }
     try {
       Mu m = new Mu();
-      m.init();
+      m.init(args[0]);
     }
     catch(Exception e) {
       e.printStackTrace();
@@ -43,7 +51,7 @@ public class Mu implements MuController {
 
 
 
-  public void init() {
+  public void init(String albumFile) throws IOException {
     
     _nymModel = new PlainDocument();
     _statusModel = new PlainDocument();
@@ -52,15 +60,7 @@ public class Mu implements MuController {
     // FIX: MyDB maybe should be a TableModel, then I wouldn't have
     // to cast here.
     //
-    _db = (MuDBImpl) MuDBFactory.createRawDB
-      (new Object[]{
-        "Purple Rain", "rock", RRMessage.PrefLevel.LOVE_IT,
-        "Push", "jazz", RRMessage.PrefLevel.LOVE_IT,
-        "Uuurk", "improv", RRMessage.PrefLevel.LOVE_IT,
-        "Rain Dogs", "rock", RRMessage.PrefLevel.LOVE_IT,
-        "Unhammerlike", "disco", RRMessage.PrefLevel.LOVE_IT,
-      });
-        
+    _db = (MuDBImpl) MuDBFactory.createSampleDB(albumFile, 25);
 
     _gui = new MuGui("Mu", this, _db, _nymModel, _statusModel);
   }
