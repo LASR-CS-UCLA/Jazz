@@ -461,6 +461,7 @@ public class FService extends Service
     //++DEBUG++
     // Dump service's routing and forwarding store:
     // dump();
+    //++DEBUG++
 
     // Decompose the resource name
     NSpaceChain		decomp_name = decompose(res_name);
@@ -564,9 +565,10 @@ public class FService extends Service
 	System.out.println("Caught unexpected null_appdata_object exception.");
       }
     } else {
-      //++ DEBUG ++
+      //++DEBUG++
       // Dump routing and forwarding store before we reforward:
-      dump();
+      // dump();
+      //++DEBUG++
 
       try {
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
