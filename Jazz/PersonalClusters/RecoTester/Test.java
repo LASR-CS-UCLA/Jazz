@@ -7,7 +7,7 @@ import java.awt.event.WindowEvent;
 
 import Jazz.PersonalClusters.RecoTester.gui.*;
 import Jazz.PersonalClusters.Reco.*;
-
+import Jazz.Resource.ResourceAgent;
 
 
 /**
@@ -44,6 +44,15 @@ public class Test implements RecoListener {
   public void run() throws Exception { 
     // bring up the agent.
     _agent = RecoAgent.getInstance();
+
+    // connect agent to jazz.
+    ResourceAgent ra = ResourceAgent.create("reco_agent");
+    if (ra == null) {
+      throw(new RuntimeException("Unable to load reco_agent Jazz interface"));
+    }
+
+    _agent.setMessageHandler(ra.getMessageHandler());
+    
 
     _controller = new GuiController();
     _controller.init(_agent);

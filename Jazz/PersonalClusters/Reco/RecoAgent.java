@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Iterator;
 import Jazz.Message.Message;
+import Jazz.Resource.ResourceMessageHandler;
 
 
 /**
@@ -151,6 +152,7 @@ public class RecoAgent {
   
   private static RecoAgent _instance;
   private static final byte[] _lock = new byte[0];
+  private static ResourceMessageHandler _handler;
 
   private static int _idspinner = 0;
   private static final byte[] _idlock = new byte[0];
@@ -184,7 +186,8 @@ public class RecoAgent {
 
   /**
    * Get the shared (in this JVM anyway) singleton instance of this
-   * class.
+   * class.  Note that the the MessageHandler must be set for this
+   * object to be useful.
    *
    * @throws RuntimeException if something really bad happens.
    */
@@ -205,6 +208,32 @@ public class RecoAgent {
     return(_instance);
   }
 
+
+
+  /**
+   * The RecoAgent is connected to the Jazz system through a message
+   * handler.  The natural message handler to use is the
+   * <code>JazzResourceMessageHandler</code>.  The RecoAgent object is
+   * useless until a message handler has been attached.
+   *
+   * <p>
+   *
+   * Also, to keep confusion to a minimum, you cannot change the
+   * message handler once it has been assigned.  Only the first
+   * call to this method does anything.
+   *
+   * @param h a ResourceMessageHandler object.
+   */
+  public static void setMessageHandler(ResourceMessageHandler h) {
+    getInstance().setHandler(h);
+  }
+
+
+  private void setHandler(ResourceMessageHandler h) {
+    if (_handler == null) {
+      _handler = h;
+    }
+  }
 
 
   private RecoAgent() throws RecoException {
@@ -351,18 +380,11 @@ public class RecoAgent {
   private void sendMessageToJazz(Envelope env) {
     System.err.println(":::RecoAgent->Jazz:::");
 
-    // If an error occurs here, I need to send the appropriate message
-    // to a listener.
+    // TODO: If an error occurs here, I need to send the appropriate
+    // message to a listener.
     
-    System.err.println("NOP- Missing jazz interface!");
-
-    //
-    // TODO: Convert Envelope to Jazz.Message.Message and hand off
-    //       to the JazzResourceMessageHandler.
-    //
-    // Possibly I should have a toMessage method on the Envelope
-    // class.
-    //
+    Message jm = env.getJazzMessage();
+    _handler.sendMessage(jm);
   }
 
 
