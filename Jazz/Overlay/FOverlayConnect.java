@@ -59,8 +59,8 @@ public class FOverlayConnect extends OverlayConnect
      for(int i=0;i<index ;i++) {
         String format = XMLHelper.formatXML(xmlString,i+1);
         Utilities.debug("FOverlayConnect: Adding Resource : " + format);
-        flappsInterface.propogateResource(format);
         format = format.concat(".*");
+        flappsInterface.propogateResource(format);
         actionStaticRoute(format);
      }
   } 

@@ -101,22 +101,8 @@ public class FService extends Service
 
   public FService(Layer layer,Jazz.LocalArea.MessageHandler msgHandler)
   {
-    super(layer, NAMESPACE);
-
-    // Set the default delimeter and wildcard
-    tok_delimeter_ = ".";
-    tok_wildcard_ = "*";
-
-    // Create empty resource map
-    resources_ = new TreeMap();
-    // Create empty request queue
-    requests_ = new TreeMap();
-   
+    this(layer);
     jazzHandler = msgHandler;
-    
-    //lastQueryTime = (double) System.currentTimeMillis() / 1000;
-    lastQueryTime = timeval.getTimeOfDayDouble();
-
   }
 
   /// Add resources from DemoProperties
@@ -890,17 +876,6 @@ public class FService extends Service
     NSpaceElem		elem;
     ServiceResource	res;
 
-    // First pass through: Look for wildcards
-    elem = (NSpaceElem) decomp_name.tail();
-    while (elem != null) {
-
-      if (elem.is_wildcard()) {
-	throw new no_wildcard();
-      }
-
-      elem = (NSpaceElem) elem.child();
-    }
-
     // Second pass: Add to cascading tree maps:
 
     elem = (NSpaceElem) decomp_name.tail();
@@ -908,8 +883,11 @@ public class FService extends Service
 
     while (elem != null) {
       String		key;
+      if (!elem.is_wildcard())
+	key = ((StringComponent) elem.component()).toString();
+      else
+	key = "__*|" + Integer.toString(elem.wildcard_color());
 
-      key = ((StringComponent) elem.component()).toString();
       if (res != null) {
 	res = res.addResource(key);
       } else {
@@ -938,10 +916,13 @@ public class FService extends Service
     elem = (NSpaceElem) decomp_name.tail();
     res = null;
 
-    while (elem != null && !elem.is_wildcard()) {
+    while (elem != null) {
       String		key;
+      if (!elem.is_wildcard())
+	key = ((StringComponent) elem.component()).toString();
+      else
+	key = "__*|" + Integer.toString(elem.wildcard_color());
 
-      key = ((StringComponent) elem.component()).toString();
       // Precondition: res == null -> lookup in resources_,
       //               res != null -> lookup in ServiceResource's children_
       // res == null only on the first time through the loop.
@@ -1016,9 +997,26 @@ public class FService extends Service
 
     for (iter = childnames.iterator(); iter.hasNext(); /* empty */) {
       String			name = (String) iter.next();
-      StringComponent		scomp = new StringComponent(name);
-      NSpaceElem		component = new NSpaceElem(scomp);
+      StringComponent		scomp;
+      NSpaceElem		component;
       ServiceResource		res = (ServiceResource) childmap.get(name);
+
+      if (!name.startsWith("__*|")) {
+	scomp = new StringComponent(name);
+	component = new NSpaceElem(scomp);
+      } else {
+	int			wcard_color;
+
+	try {
+	  wcard_color = Integer.parseInt(name.substring(4));
+	}
+
+	catch (NumberFormatException exc) {
+	  wcard_color = NSpaceElem.DEFAULT_WILDCARD_COLOR;
+	}
+
+	component = new NSpaceElem(wcard_color);
+      }
 
       decomp_name.add(component);
 
@@ -1032,10 +1030,11 @@ public class FService extends Service
 	  for (d_iter = res.decay_contexts_.iterator(); d_iter.hasNext(); /* empty */) {
 	    LoadFactorState	lfstate = (LoadFactorState) d_iter.next();
 
-	    if (lfstate.load_factor_ > 0.0) {
+	    if (lfstate.need_decay(now)) {
 	      double		load_factor;
 
 	      load_factor = lfstate.decay(now);
+
 	      LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, lfstate.context_, load_factor);
 	      Instrumenter.message(timeval_now, "qload", "decay|" + Double.toString(load_factor) + "|" + decomp_name.toString());
 	    }
@@ -1170,6 +1169,8 @@ class LoadFactorState
 
   /// EWMA multiplier (w[t] = (1-alpha) w[t-1] + alpha W)
   static final double 	alpha = 0.5;
+  static final double	one_alpha = (1.0 - alpha);
+  static final double	alpha_decay = Math.log(one_alpha);
 
   public LoadFactorState(String context)
   {
@@ -1178,18 +1179,29 @@ class LoadFactorState
     last_updated_ = timeval.getTimeOfDayDouble();
   }
 
-  public double update(double now)
+  public boolean need_decay(double now)
   {
-    load_factor_ = (1.0 - alpha) * load_factor_ + alpha * (1.0 / (now - last_updated_)); 
+    return (load_factor_ > 0.0 && now - last_updated_ > 1.0);
+  }
+
+  public synchronized double update(double now)
+  {
+    load_factor_ = one_alpha*load_factor_ + alpha * (1.0 / (now - last_updated_)); 
     last_updated_ = now;
 
     return load_factor_;
   }
 
-  public double decay(double now)
+  public synchronized double decay(double now)
   {
     if (now - last_updated_ > 1.0) {
-      load_factor_ = ((1.0-alpha) / (now - last_updated_)) * load_factor_;
+      double		decay_factor;
+
+      decay_factor = Math.exp((now - last_updated_) * alpha_decay);
+      load_factor_ = decay_factor * load_factor_;
+      if (load_factor_ < 1.0e-6)
+	load_factor_ = 0.0;
+
       last_updated_ = now;
     }
 
