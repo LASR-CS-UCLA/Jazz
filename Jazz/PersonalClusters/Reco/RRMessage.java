@@ -16,7 +16,53 @@ import org.w3c.dom.NodeList;
 public abstract class RRMessage {
 
 
-  /*
+  /**
+   * The preference level types.  These are used in query and data
+   * messages.
+   */
+  public static class PrefLevel {
+    public static PrefLevel NOT_VETTED = new PrefLevel(0);
+    public static PrefLevel KINDA_LIKE_IT = new PrefLevel(1);
+    public static PrefLevel LOVE_IT = new PrefLevel(2);
+
+    private static PrefLevel[] __levels = 
+    { NOT_VETTED, KINDA_LIKE_IT, LOVE_IT };
+
+    private int __level;
+
+    private PrefLevel(int i) {
+      __level = i;
+    }
+
+    public static PrefLevel parse(String pl) throws RecoException {
+      try {
+        int i = Integer.parseInt(pl);
+        if ((i>= 0) && (i < __levels.length)) {
+          return(__levels[i]);
+        }
+      }
+      catch(NumberFormatException e) {
+        ;
+      }
+      throw(new RecoException("Invalid PrefLevel: " + pl));
+    }
+    
+    public boolean equals(Object o) {
+      if (o == this) {
+        return true;
+      }
+      return((o instanceof PrefLevel) && 
+             ((PrefLevel)o).__level == __level);
+    }      
+
+    public String toString() {
+      return(Integer.toString(__level));
+    }
+
+  }//end class "PrefLevel"
+
+
+  /**
    * This is a placeholder class until I figure out
    * how name resolution will work.
    */
@@ -80,15 +126,18 @@ public abstract class RRMessage {
   }
 
 
+  /**
+   * Get the source address (pseudonym) in specified in the reco
+   * message.
+   *
+   * @return the source address in the reco message.
+   */
   public RecoAddress getSourceAddress() {
     return(_srcAddr);
   }
 
 
-  public int getCorpusSize() {
-    return(_corpusSize);
-  }
-
+  
 
 
   /**
@@ -101,7 +150,6 @@ public abstract class RRMessage {
     if (nym != null) {
       _srcAddr = new DummyAddress(nym);
     }
-    _corpusSize = XML.getTagValueAsInt(xml, "corpus", 0);
   }
 
 

@@ -34,7 +34,6 @@ public class RRMessageTest extends TestCase {
       assertNotNull(msg);
       assertEquals("music", msg.getDomainID());      
       assertEquals("julian", msg.getSourceAddress().toString());
-      assertEquals(0, msg.getCorpusSize());
 
       assertTrue("Wrong type", msg instanceof RRQuery);
     }

@@ -45,6 +45,8 @@ public class RRQuery extends RRMessage {
 
   
   /**
+   * If a starting index is specified, return it here.
+   *
    * @see #isStartIndexSpecified()
    */
   public int getStartIndex() {
@@ -53,6 +55,8 @@ public class RRQuery extends RRMessage {
 
 
   /**
+   * Check if a starting index is specified.
+   *
    * @return true if the start index is specified in the query.
    */
   public boolean isStartIndexSpecified() {
@@ -61,6 +65,8 @@ public class RRQuery extends RRMessage {
 
 
   /**
+   * If a max results is specified, return it here.
+   *
    * @see #isMaxResultsSpecified()
    */
   public int getMaxResults() {
@@ -69,6 +75,8 @@ public class RRQuery extends RRMessage {
 
 
   /**
+   * Check if a max results value is specified.
+   *
    * @return true if the max results is specified in the query.
    */
   public boolean isMaxResultsSpecified() {
@@ -82,9 +90,8 @@ public class RRQuery extends RRMessage {
    * @param level the level to test.
    * @return true if it is specified, false otherwise.
    */
-  public boolean isDesiredPrefLevel(int level) {
-    Integer i = new Integer(level);
-    return(isDesired(_includePrefLevels, _excludePrefLevels, i));
+  public boolean isDesiredPrefLevel(RRMessage.PrefLevel level) {
+    return(isDesired(_includePrefLevels, _excludePrefLevels, level));
   }
 
   
@@ -94,9 +101,9 @@ public class RRQuery extends RRMessage {
    * @param level the level to test.
    * @return true if it is specified, false otherwise.
    */
-  public boolean isDesiredSourcePrefLevel(int level) {
-    Integer i = new Integer(level);
-    return(isDesired(_includeSourcePrefLevels, _excludeSourcePrefLevels, i));
+  public boolean isDesiredSourcePrefLevel(RRMessage.PrefLevel level) {
+    return
+      (isDesired(_includeSourcePrefLevels, _excludeSourcePrefLevels, level));
   }
 
 
@@ -111,22 +118,41 @@ public class RRQuery extends RRMessage {
   }
 
 
-  public Timeval getScope() {
-    return _scope;
-  }
-
+  /**
+   * Get the include type for the domain specific include block.
+   *
+   * @return one of the TYPE constants defined in this class.
+   */
   public int getIncludeType() {
     return _includeType;
   }
 
+
+  /**
+   * Get the exclude type for the domain specific include block.
+   *
+   * @return one of the TYPE constants defined in this class.
+   */
   public int getExcludeType() {
     return _excludeType;
   }
 
+
+  /**
+   * Get the domain specific include payload as a single XML block.
+   *
+   * @return the XML block (the list of nodes in the block, in order).
+   */
   public NodeList getIncludePayload() {
     return null;
   }
 
+
+  /**
+   * Get the domain specific include payload as a single XML block.
+   *
+   * @return the XML block (the list of nodes in the block, in order).
+   */
   public NodeList getExcludePayload() {
     return null;
   }
@@ -149,16 +175,16 @@ public class RRQuery extends RRMessage {
       q._maxResults = XML.getTagValueAsInt(xml, "max", NO_MAX);
 
       Iterator itr = XML.getTagValues((Element) xml, "preflevel");
-      q._includePrefLevels = toIntegerList(itr);
+      q._includePrefLevels = toPrefLevelList(itr);
 
       itr = XML.getTagValues((Element) xml, "xpreflevel");
-      q._excludePrefLevels = toIntegerList(itr);
+      q._excludePrefLevels = toPrefLevelList(itr);
 
       itr = XML.getTagValues((Element) xml, "source-preflevel");
-      q._includeSourcePrefLevels = toIntegerList(itr);
+      q._includeSourcePrefLevels = toPrefLevelList(itr);
 
       itr = XML.getTagValues((Element) xml, "xsource-preflevel");
-      q._excludeSourcePrefLevels = toIntegerList(itr);
+      q._excludeSourcePrefLevels = toPrefLevelList(itr);
 
       itr = XML.getTagValues((Element) xml, "source");
       q._includeSources = toList(itr);
@@ -167,7 +193,7 @@ public class RRQuery extends RRMessage {
       q._excludeSources = toList(itr);
 
       /* FIX: need to figure out timeval */
-      q._scope = Timeval.ANY;
+      //      q._scope = Timeval.ANY;
 
       q.setIncludeType(XML.getTagAttribute(xml, "include", "method"));
       q.setExcludeType(XML.getTagAttribute(xml, "exclude", "method"));
@@ -203,6 +229,25 @@ public class RRQuery extends RRMessage {
 
 
   /**
+   * @param itr a list of integers in strings.
+   * @return a list of PrefLevel objects.
+   */
+  private static List toPrefLevelList(Iterator itr) {
+    ArrayList list = new ArrayList();
+    while(itr.hasNext()) {
+      try {
+        list.add(RRMessage.PrefLevel.parse((String) itr.next()));
+      }
+      catch(RecoException e) {
+        // If the preflevel can't be parsed, oh well.
+        ;
+      }
+    }
+    return(list);
+  }
+
+
+  /**
    * Convert an iterator back into a list.  Any type.
    */
   private static List toList(Iterator itr) {
@@ -223,7 +268,11 @@ public class RRQuery extends RRMessage {
     _excludeType = stringToType(str);
   }
 
-
+  
+  /**
+   * Figure out what constant to use for the include/exclude type
+   * field.
+   */
   private int stringToType(String str) {
     if ((str != null) && ("and".equals(str.toLowerCase()))) {
       return(TYPE_AND);

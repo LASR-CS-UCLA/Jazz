@@ -18,7 +18,7 @@ public class RRQueryTest extends TestCase {
 
 
   public static Test suite() {
-    return new TestSuite(RRMessageTest.class);
+    return new TestSuite(RRQueryTest.class);
   }
 
 
@@ -40,12 +40,18 @@ public class RRQueryTest extends TestCase {
       assertTrue(query.isStartIndexSpecified());
       assertEquals(5, query.getMaxResults());
       assertTrue(query.isMaxResultsSpecified());
-      assertTrue(query.isDesiredPrefLevel(1));
-      assertTrue(query.isDesiredPrefLevel(2));
-      assertFalse(query.isDesiredPrefLevel(3));
-      assertTrue(query.isDesiredSourcePrefLevel(1));
-      assertTrue(query.isDesiredSourcePrefLevel(2));
-      assertFalse(query.isDesiredSourcePrefLevel(0));
+      assertTrue
+        (query.isDesiredPrefLevel(RRMessage.PrefLevel.KINDA_LIKE_IT));
+      assertTrue
+        (query.isDesiredPrefLevel(RRMessage.PrefLevel.LOVE_IT));
+      assertFalse
+        (query.isDesiredPrefLevel(RRMessage.PrefLevel.NOT_VETTED));
+      assertTrue
+        (query.isDesiredSourcePrefLevel(RRMessage.PrefLevel.KINDA_LIKE_IT));
+      assertTrue
+        (query.isDesiredSourcePrefLevel(RRMessage.PrefLevel.LOVE_IT));
+      assertFalse
+        (query.isDesiredSourcePrefLevel(RRMessage.PrefLevel.NOT_VETTED));
       assertTrue(query.isDesiredSource("anything"));
       assertFalse(query.isDesiredSource("BUNNY"));
       assertEquals(RRQuery.TYPE_OR, query.getIncludeType());
@@ -69,7 +75,7 @@ public class RRQueryTest extends TestCase {
       "  <max>5</max>\n" +
       "  <preflevel>1</preflevel>\n" +
       "  <preflevel>2</preflevel>\n" +
-      "  <xsource-preflevel>0</source-preflevel>\n" +
+      "  <xsource-preflevel>0</xsource-preflevel>\n" +
       "  <xsource>bunny</xsource>\n" +
       "  <scope>1 day</scope>\n" +
       "  <domain>music</domain>\n" +
