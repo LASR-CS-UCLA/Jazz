@@ -358,13 +358,13 @@ public class FlappsInterface extends FrameInetLayer
       // fService.dump();
       //++DEBUG++
 
-      Instrumenter.message("service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str);
+      Instrumenter.message("service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str + "|" + request);
       forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
-      Instrumenter.message("service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str);
+      Instrumenter.message("service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str + "|" + request);
 
-      Instrumenter.message("service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str);
+      Instrumenter.message("service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str + "|" + request);
       forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
-      Instrumenter.message("service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str);
+      Instrumenter.message("service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str + "|" + request);
     }
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

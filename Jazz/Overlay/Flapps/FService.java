@@ -603,13 +603,13 @@ public class FService extends Service
 	ForwDirective	directive = ((FlappsInterface) layer()).getForwardingDirective();
 	String		directive_name = ((FlappsInterface) layer()).getForwardingDirectiveName();
 
-	Instrumenter.message("service", "reforward|call|" + directive_name + "|" + req_id_str);
+	Instrumenter.message("service", "reforward|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
 	forw_token = reforward(decomp_name, in_token, Service.default_context, directive);
-	Instrumenter.message("service", "reforward|return|" + directive_name + "|" + req_id_str);
+	Instrumenter.message("service", "reforward|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
 
-	Instrumenter.message("service", "reforward|send_appdata|call|" + req_id_str);
+	Instrumenter.message("service", "reforward|send_appdata|call|" + req_id_str + "|" + decomp_name.toString());
 	forw_token.send_appdata(this, app_data, ForwardToken.APP_REQUEST);
-	Instrumenter.message("service", "reforward|send_appdata|return|" + req_id_str);
+	Instrumenter.message("service", "reforward|send_appdata|return|" + req_id_str + "|" + decomp_name.toString());
 
 	if (logger_ != null) {
 	  logger_.continue_line("Not a local peer resource, reforwarding");
