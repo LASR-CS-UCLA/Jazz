@@ -1,6 +1,10 @@
-<project name="FLAPPS-jni" default="all" basedir=".">
+<!-- -*- html -*- -->
+<project name="Jazz" default="all" basedir=".">
   <description>
     Jazz builder
+
+    To build for personal clusters, make sure you set "Jazz.pc"
+    in your properties file.
   </description>
 
   <!-- Allow overridden variables by user files -->
@@ -96,7 +100,69 @@
     </javac>
   </target>
 
-  <target name="all" depends="Jazz.jar"/>
+
+  <target name="Jazz.compile.clusters" depends="xset.jar">
+    <!-- 
+     # Just like the Jazz.compile target, but this one compiles
+     # code needed to run the PersonalClusters cs239 project.
+     -->
+
+    <condition property="java.debug" value="on">
+      <not>
+	<isset property="java.debug"/>
+      </not>
+    </condition>
+
+    <javac srcdir="${Jazz.src}"
+	   destdir="${build}"
+	   deprecation="off"
+	   depend="on"
+	   debug="${java.debug}">
+      <classpath>
+        <pathelement path="${classpath}"/>
+	<pathelement path="build/xset.jar"/>
+        <fileset dir="needed-jars">
+          <include name="**/*.jar"/>
+          <include name="**/*.zip"/>
+        </fileset>
+      </classpath>
+      <include name="Jazz/Client/**/*.java"/>
+      <include name="Jazz/LocalArea/**/*.java"/>
+      <include name="Jazz/Message/**/*.java"/>
+      <include name="Jazz/NetShare/**/*.java"/>
+      <exclude name="Jazz/NetShare/Chat/*.java"/>
+      <include name="Jazz/Network/**/*.java"/>
+      <include name="Jazz/Registry/**/*.java"/>
+      <include name="Jazz/Resource/**/*.java"/>
+      <include name="Jazz/Util/**/*.java"/>
+
+      <!-- Files that should be excluded for PersonalClusters -->
+      <exclude name="Jazz/Overlay/**/*.java"/>
+      <exclude name="Jazz/Util/Instrumenter.java" />
+    </javac>
+  </target>
+
+
+  <target name="all" depends="jazz-with-pc, jazz-without-pc" 
+   description="Build the Jazz system" />
+
+  <target name="jazz-with-pc" if="${Jazz.pc}">
+    <antcall target="Jazz.compile" />
+  </target>
+
+  <target name="jazz-without-pc" unless="${Jazz.pc}">
+    <antcall target="Jazz.jar.pc" />
+  </target>
+
+
+  <target name="Jazz.jar.pc" depends="Jazz.compile.clusters">
+  <!-- Build jazz for the PersonalClusters project. -->
+    <jar destfile="${build}/Jazz.jar">
+      <fileset dir="${build}">
+	<include name="Jazz/**/*.class"/>
+      </fileset>
+    </jar>
+  </target>
 
   <target name="Jazz.jar" depends="Jazz.compile">
     <jar destfile="${build}/Jazz.jar">
@@ -106,10 +172,13 @@
     </jar>
   </target>
 
-  <target name="clean">
+  <target name="clean"
+   description="Clean up, remove built files">
     <delete dir="${Jazz.package.dir}"/>
     <delete dir="${xset.package.dir}"/>
     <delete file="build/Jazz.jar"/>
     <delete file="build/xset.jar"/>
   </target>
+
+  </target>  
 </project>
