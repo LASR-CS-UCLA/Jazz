@@ -66,7 +66,7 @@ public class RRMessageTest extends TestCase {
       "    <music:artist op=\"not\">weather report</music:artist>\n" +
       "  </include>\n" +
       "  <exclude>\n" +
-      "    <source>bunny</source>\n" +
+      "    <music:genre>funk</music:genre>\n" +
       "  </exclude>\n" +
       "</reco-query>\n";
     

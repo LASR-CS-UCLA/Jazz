@@ -29,8 +29,16 @@ public class RRQuery extends RRMessage {
 
   private int _startIndex;
   private int _maxResults;
-  private List _prefLevels;
-  private List _sourcePrefLevels;
+
+  private List _includePrefLevels;
+  private List _excludePrefLevels;
+
+  private List _includeSourcePrefLevels;
+  private List _excludeSourcePrefLevels;
+
+  private List _includeSources;
+  private List _excludeSources;
+
   private Timeval _scope;
   private int _includeType;
   private int _excludeType;
@@ -76,7 +84,7 @@ public class RRQuery extends RRMessage {
    */
   public boolean isDesiredPrefLevel(int level) {
     Integer i = new Integer(level);
-    return(_prefLevels.indexOf(i) != -1);
+    return(isDesired(_includePrefLevels, _excludePrefLevels, i));
   }
 
   
@@ -88,7 +96,18 @@ public class RRQuery extends RRMessage {
    */
   public boolean isDesiredSourcePrefLevel(int level) {
     Integer i = new Integer(level);
-    return(_sourcePrefLevels.indexOf(i) != -1);
+    return(isDesired(_includeSourcePrefLevels, _excludeSourcePrefLevels, i));
+  }
+
+
+  /**
+   * Check if a source is desired.
+   *
+   * @param pseudonym the pseudonym to check (not case sensitive).
+   */
+  public boolean isDesiredSource(String pseudonym) {
+    String s = pseudonym.toLowerCase();
+    return(isDesired(_includeSources, _excludeSources, s));
   }
 
 
@@ -130,10 +149,22 @@ public class RRQuery extends RRMessage {
       q._maxResults = XML.getTagValueAsInt(xml, "max", NO_MAX);
 
       Iterator itr = XML.getTagValues((Element) xml, "preflevel");
-      q._prefLevels = toIntegerList(itr);
+      q._includePrefLevels = toIntegerList(itr);
+
+      itr = XML.getTagValues((Element) xml, "xpreflevel");
+      q._excludePrefLevels = toIntegerList(itr);
 
       itr = XML.getTagValues((Element) xml, "source-preflevel");
-      q._sourcePrefLevels = toIntegerList(itr);
+      q._includeSourcePrefLevels = toIntegerList(itr);
+
+      itr = XML.getTagValues((Element) xml, "xsource-preflevel");
+      q._excludeSourcePrefLevels = toIntegerList(itr);
+
+      itr = XML.getTagValues((Element) xml, "source");
+      q._includeSources = toList(itr);
+
+      itr = XML.getTagValues((Element) xml, "xsource");
+      q._excludeSources = toList(itr);
 
       /* FIX: need to figure out timeval */
       q._scope = Timeval.ANY;
@@ -171,6 +202,18 @@ public class RRQuery extends RRMessage {
   }
 
 
+  /**
+   * Convert an iterator back into a list.  Any type.
+   */
+  private static List toList(Iterator itr) {
+    ArrayList list = new ArrayList();
+    while(itr.hasNext()) {
+      list.add(itr.next());
+    }
+    return(list);
+  }
+
+
   private void setIncludeType(String str) {
     _includeType = stringToType(str);
   }
@@ -187,5 +230,19 @@ public class RRQuery extends RRMessage {
     }
     return(TYPE_OR);
   }
+
+
+  /**
+   * An object is desired if it is in the list of includeds, or if
+   * there are no includes, then it must NOT be in the list of
+   * excludes.
+   */
+  private boolean isDesired(List include, List exclude, Object o) {
+    return
+      (((!include.isEmpty()) && (include.indexOf(o) != -1)) ||
+       (include.isEmpty() && (exclude.indexOf(o) == -1)));
+  }
+
+
 
 }
