@@ -54,7 +54,7 @@ public class FOverlayConnect extends OverlayConnect
   } 
   
   public void propogateResource(String xmlString){
-     int index=2;
+     int index=3;
      for(int i=0;i<index ;i++) {
         String format = XMLHelper.formatXML(xmlString,i+1);
         Utilities.debug("FOverlayConnect: Adding Resource : " + format);
