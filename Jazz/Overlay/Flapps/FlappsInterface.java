@@ -313,11 +313,8 @@ public class FlappsInterface extends FrameInetLayer
       NSpaceChain	decomp_name = fService.decompose(route);
 
       insert_static(fService, decomp_name, Service.default_context); 
-      LFactorProtoCustom.add_each_load_factor(this,
-						 fService,
-						 decomp_name,
-						 Service.default_context,
-						 0.1);
+      // Put an initial load factor in for this name
+      LFactorProtoCustom.add_load_factor(this, fService, decomp_name, Service.default_context, 0.0);
   }
 
   public void connectPeer(String desthost, int destport) {
