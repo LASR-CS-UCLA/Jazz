@@ -112,6 +112,7 @@ public class Utilities
    }
 
    /* Create Instrumenter Messages
+   // Flapps stuff ...move it to Intstrumenter.java in Overlay/Flapps.
    public static void createLogger(){
     if (Instrumenter.instrumenter() == null) {
       String            instrument_file = Utilities.getProperty("InstrumentLog");
