@@ -472,16 +472,29 @@ public class FService extends Service
     String		req_id_str = req_id.toString();
 
     // Acquire the forwarding token required to send the request
-    AbsForwardToken	forw_token;
-
-    Instrumenter.message("service", "send_request|get_forwtoken|call|DefForwDirective|" + req_id_str);
-    forw_token = get_forwardtoken(decomp_name, Service.default_context, new DefForwDirective());
-    Instrumenter.message("service", "send_request|get_forwtoken|return|DefForwDirective|" + req_id_str);
+    AbsForwardToken	forw_token = null;
 
     try {
-      Instrumenter.message("service", "send_request|send_appdata|call|" + req_id.toString());
+      timeval		getforw_start, getforw_end;
+      timeval		setapp_start, setapp_end;
+
+      getforw_start = new timeval();
+      getforw_end = new timeval();
+      setapp_start = new timeval();
+      setapp_end = new timeval();
+
+      getforw_start.getTimeOfDay();
+      forw_token = get_forwardtoken(decomp_name, Service.default_context, new DefForwDirective());
+      getforw_end.getTimeOfDay();
+
+      setapp_start.getTimeOfDay();
       forw_token.send_appdata(this, request, ForwardToken.APP_REQUEST);
-      Instrumenter.message("service", "send_request|send_appdata|return|" + req_id.toString());
+      setapp_end.getTimeOfDay();
+
+    Instrumenter.message(getforw_start, "service", "send_request|get_forwtoken|call|DefForwDirective|" + req_id_str);
+    Instrumenter.message(getforw_end, "service", "send_request|get_forwtoken|return|DefForwDirective|" + req_id_str);
+      Instrumenter.message(setapp_start, "service", "send_request|send_appdata|call|" + req_id.toString());
+      Instrumenter.message(setapp_end, "service", "send_request|send_appdata|return|" + req_id.toString());
 
       // Add the request to the service's outstanding request map,
       // expecting a reply in the future. Local outstanding requests and
@@ -502,6 +515,11 @@ public class FService extends Service
 
     catch (null_appdata_object appdata_exc) {
       System.out.println("Caught unexpected null_appdata_object exception.");
+    }
+
+    finally {
+      if (forw_token != null)
+	forw_token.dispose();
     }
   }
 
@@ -540,12 +558,13 @@ public class FService extends Service
       double		now;
 
       lfstate = res.getLoadFactor(Service.default_context);
-      if (lfstate != null) {
-	now = timeval.getTimeOfDayDouble();
-	lfstate.query_arrived(now);
-      } else
-	res.addLoadFactor(Service.default_context);
+      if (lfstate == null)
+	lfstate = res.addLoadFactor(Service.default_context);
+
+      now = timeval.getTimeOfDayDouble();
+      lfstate.query_arrived(now);
       
+/*--------------------------
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -564,7 +583,6 @@ public class FService extends Service
       // Send the reply to original sender
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-      /*
       try {
 	timeval		ev_start, ev_done;
 
@@ -591,7 +609,7 @@ public class FService extends Service
       catch (null_appdata_object appdata_exc) {
 	System.out.println("Caught unexpected null_appdata_object exception.");
       }
-      */
+--------------------------*/
     } else {
       //++DEBUG++
       // Dump routing and forwarding store before we reforward:
@@ -626,10 +644,12 @@ public class FService extends Service
 	Instrumenter.message(sendapp_start, "service", "reforward|send_appdata|call|" + req_id_str + "|" + decomp_name.toString());
 	Instrumenter.message(sendapp_done, "service", "reforward|send_appdata|return|" + req_id_str + "|" + decomp_name.toString());
 
+	// 
 	if (logger_ != null) {
 	  logger_.continue_line("Not a local peer resource, reforwarding");
 	}
 
+/*-------------------------
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	// Put reforwarded request into the requests_ map for later reply,
 	// creating the reply forwarding token to prevent later work.
@@ -643,6 +663,7 @@ public class FService extends Service
 
 	reply_token.reply_token(in_token);
 	requests_.put(app_data.getRequestId(), new OutstandingRequest(app_data, reply_token));
+-------------------------*/
 
 	/*
 	System.out.println("Stored request ID:");
@@ -695,6 +716,11 @@ public class FService extends Service
 	catch (null_appdata_object appdata_exc) {
 	  System.out.println("Caught unexpected null_appdata_object exception.");
 	}
+
+	finally {
+	  // No longer needed, return to factory.
+	  err_token.dispose();
+	}
       }
 
       catch (Throwable java_exc) {
@@ -709,6 +735,7 @@ public class FService extends Service
   /// Reply receiver method
   public synchronized void recv_reply(ForwardToken in_token, app_data_tag app_data)
   {
+/*-------------------------
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // Got a reply back from someone: is it a local request or remote
     // request?
@@ -716,12 +743,14 @@ public class FService extends Service
 
     DemoAppData		request = (DemoAppData) app_data;
     DemoReqId		req_id = request.getRequestId();
+-------------------------*/
 
     /*
     System.out.println("Reply request ID:");
     HexDump.dump(System.out, req_id.getByteArray());
     */
 
+/*-------------------------
     OutstandingRequest	outstanding = (OutstandingRequest) requests_.get(req_id);
 
     if (outstanding != null) {
@@ -781,6 +810,9 @@ public class FService extends Service
 	//logger_.logmsg("Reply received, but not found in oustanding request map.");
       }
     }
+-------------------------*/
+
+    System.out.println("FService.recv_reply invoked by accident.");
   }
 
   //------------------------------------------------------------------------
@@ -788,6 +820,7 @@ public class FService extends Service
 
   public synchronized void recv_error(ForwardToken in_token, ErrorData err_data)
   {
+/*-------------------------
     DemoErrorData		derr_data = (DemoErrorData) err_data;
     DemoReqId			req_id = derr_data.getRequestId();
     OutstandingRequest		out_req;
@@ -856,6 +889,9 @@ public class FService extends Service
 	logger_.continue_line("-- Unable to return to sender.");
       }
     }
+-------------------------*/
+
+    System.out.println("FService.recv_error invoked accidentally");
   }
 
   //------------------------------------------------------------------------
@@ -1146,12 +1182,16 @@ class ServiceResource
   }
 
   /// Add load factor state to a name
-  public void addLoadFactor(String context)
+  public LoadFactorState  addLoadFactor(String context)
   {
     if (decay_contexts_ == null)
       decay_contexts_ = new LinkedList();
 
-    decay_contexts_.addLast(new LoadFactorState(context));
+    LoadFactorState	retval;
+
+    retval = new LoadFactorState(context);
+    decay_contexts_.addLast(retval);
+    return retval;
   }
 }
 
