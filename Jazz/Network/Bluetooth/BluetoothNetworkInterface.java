@@ -18,7 +18,7 @@ import Jazz.Util.*;
 import Jazz.Message.Message;
 import Jazz.Network.*;
 
-public class BluetoothNetworkInterface extends NetworkInterface implements DiscoveryListener{
+public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface implements DiscoveryListener{
   String userName;
     /**
      * The DiscoveryAgent for the local Bluetooth device.
