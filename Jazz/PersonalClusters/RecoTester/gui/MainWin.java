@@ -5,6 +5,7 @@ import javax.swing.*;
 import javax.swing.text.*;
 import java.awt.*;
 
+import Jazz.PersonalClusters.RecoTester.RecoActionInterface;
 
 
 /**
@@ -21,14 +22,17 @@ public class MainWin extends JFrame {
   private Document _preflevelModel;
   private Document _domainModel;
 
+  private RecoActionInterface _controller;
 
 
-  public MainWin(Document helloModel,
+  public MainWin(RecoActionInterface action,
+                 Document helloModel,
                  Document nymModel,
                  Document preflevelModel,
                  Document domainModel) 
   {
     super("Reco Tester");
+    _controller = action;
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);    
 
     _domainModel = domainModel;
@@ -49,6 +53,7 @@ public class MainWin extends JFrame {
 
     pack();
     setVisible(true);
+    System.err.println("mainwin created");
   }
 
 
@@ -186,12 +191,12 @@ public class MainWin extends JFrame {
 
 
   private void sendQuery() {
-    System.err.println("-send query-");
+    _controller.performSendQuery();
   }
 
 
   private void sendBcast() {
-    System.err.println("-send b'cast-");
+    _controller.performSendBroadcast();
   }
 
 

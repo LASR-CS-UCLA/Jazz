@@ -7,6 +7,9 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 
 
+import Jazz.PersonalClusters.RecoTester.RecoActionInterface;
+
+
 
 
 /**
@@ -18,10 +21,12 @@ public class RecvWin extends JFrame {
 
   private JScrollPane _scrollPane;
   private JTextArea _text;
+  private RecoActionInterface _controller;
 
 
-  public RecvWin(Document model) {
+  public RecvWin(RecoActionInterface action, Document model) {
     super("Received Data");
+    _controller = action;
     setDefaultCloseOperation(HIDE_ON_CLOSE);    
 
     _text = new JTextArea(model);

@@ -22,24 +22,9 @@ import java.util.LinkedList;
 public class RecoAgent {
 
 
-  /** 
-   * The broadcast address.  Use this to send broadcasts via the
-   * sendQuery method.
-   */
-  public static RecoAddress BROADCAST_ADDRESS = 
-    new RecoAddress() {
-      public String getPseudonym() { 
-        return("*");
-      }
-      public boolean isBroadcast() {
-        return(true);
-      }
-    };
-
-
 
   /**
-   * Placeholder.
+   * Placeholder-- until I figure out how to use receipts.
    */
   private class ReceiptImpl implements RecoReceipt {
 
@@ -50,6 +35,7 @@ public class RecoAgent {
     }
 
   }//end class "ReceiptImpl"
+
 
 
   /**
@@ -126,6 +112,7 @@ public class RecoAgent {
   private RecoAgent() {
     _listeners = new HashMap();
     _monitors = new ArrayList();
+    _outputQueue = new LinkedList();
 
     _sender = new Sender();
     _senderThread = new Thread(_sender);
@@ -133,6 +120,13 @@ public class RecoAgent {
     _senderThread.start();    
   }
 
+
+  /**
+   * Construct a local reco address using the given psudonym.
+   */
+  public RecoAddress getLocalAddress(String nym) {
+    return(new AddressImpl(nym));
+  }
 
 
   /**

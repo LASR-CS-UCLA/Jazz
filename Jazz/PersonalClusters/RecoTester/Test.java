@@ -49,16 +49,16 @@ public class Test implements RecoListener {
 
 
   public void run() throws Exception { 
-    _controller = new GuiController();
-
     // bring up the agent.
     _agent = RecoAgent.getInstance();
     _agent.addRecoListener(_nym, this, true);
+    RecoAddress localhost = _agent.getLocalAddress(_nym);
+
+    _controller = new GuiController();
+    _controller.init(_agent, localhost);
+
     _controller.output("Connected to agent.");
   }
-
-
-
 
 
   // begin RecoListener interface

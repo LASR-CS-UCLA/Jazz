@@ -185,6 +185,10 @@ public class RRQuery extends RRMessage {
 
 
 
+  protected RRQuery(RecoAddress source, String domain) {
+    super(source, domain);
+  }
+
   private RRQuery() { }
 
 

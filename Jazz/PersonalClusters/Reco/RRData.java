@@ -20,11 +20,8 @@ import org.w3c.dom.Element;
 public class RRData extends RRMessage { 
 
 
-  private static final int NO_CORPUS = -1;
   private static final int NO_ID = -1;
 
-  private int _queryID;
-  private int _corpusSize;
   private List _metas;
   private HashMap _domainMap;
   private NodeList _domains;
@@ -87,24 +84,11 @@ public class RRData extends RRMessage {
   }
 
 
-  /**
-   * If specified, get the corpus size.
-   *
-   * @see #isCorpusSizeSpecified()
-   */
-  public int getCorpusSize() {
-    return(_corpusSize);
+  protected RRData(RecoAddress source, String domain) {
+    super(source, domain);
   }
 
-
-  /**
-   * Check if the corpus size is specified.
-   *
-   * @return true if the corpus size is specfied.
-   */
-  public boolean isCorpusSizeSpecified() {
-    return(_corpusSize != NO_CORPUS);
-  }
+  private RRData() { }
 
 
 
@@ -122,8 +106,6 @@ public class RRData extends RRMessage {
     }
     RRData d = new RRData();
     d.parseCommon(xml);
-    d.setCorpusSize(XML.getTagValueAsInt(xml, "corpus", NO_CORPUS));
-    d._queryID = XML.getTagValueAsInt(xml, "query-id", NO_ID);
 
     NodeList metaitems = ((Element) xml).getElementsByTagName("item");
     d.parseMetaItems(d.getSourceAddress().toString(), metaitems);
@@ -213,14 +195,5 @@ public class RRData extends RRMessage {
     }
     return(true);
   }
-
-
-  /**
-   * Set the corpus size, making sure it is reasonable.
-   */
-  private void setCorpusSize(int size) {
-    _corpusSize = (size >= 0) ? size : NO_CORPUS;
-  }
-
 
 }

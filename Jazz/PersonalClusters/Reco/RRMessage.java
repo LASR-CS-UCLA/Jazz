@@ -62,27 +62,6 @@ public abstract class RRMessage {
   }//end class "PrefLevel"
 
 
-  /**
-   * This is a placeholder class until I figure out
-   * how name resolution will work.
-   */
-  private class DummyAddress implements RecoAddress {
-    private String __nym;
-    public DummyAddress(String nym) {
-      __nym = nym;
-    }
-    public String getPseudonym() {
-      return(__nym);
-    }
-    public boolean isBroadcast() { 
-      return false; 
-    }
-    public String toString() {
-      return(getPseudonym());
-    }
-  }//end class "DummyAddress"
-
-
 
   /** 
    * This factory method parses an XML formatted reco message into the
@@ -100,6 +79,9 @@ public abstract class RRMessage {
     throw(new RecoException("Unknown message type: " + name));
   }
 
+
+
+  private static final int NO_CORPUS = -1;
 
 
   private String _domainID;
@@ -137,8 +119,49 @@ public abstract class RRMessage {
   }
 
 
-  
+  public void setCorpusSize(int s) {
+    _corpusSize = (s >= 0) ? s : NO_CORPUS;
+  }
 
+
+  /**
+   * Check if the corpus size is specified.
+   *
+   * @return true if the corpus size is specfied.
+   */
+  public boolean isCorpusSizeSpecified() {
+    return(_corpusSize != NO_CORPUS);
+  }
+
+
+  /**
+   * Factory method to create a broadcast message.
+   *
+   * @param addr the local address.
+   * @param domain the domain of the message.
+   */
+  public static RRData createBroadcast(RecoAddress addr, String domain) {
+    RRData d = new RRData(addr, domain);
+    return(d);
+  }
+
+
+  protected RRMessage(RecoAddress source, String domain) {
+    _srcAddr = source;
+    _domainID = domain;
+  }
+
+
+  /**
+   * To be used for parsing only.
+   */
+  protected RRMessage() { }
+
+
+  protected void setQueryID(String id) {
+    _queryID = id;
+  }
+ 
 
   /**
    * Parse attributes common to both reco-query and reco-data.
@@ -148,9 +171,12 @@ public abstract class RRMessage {
     _domainID = XML.getTagValue(xml, "domain");
     String nym = XML.getTagValue(xml, "hello");
     if (nym != null) {
-      _srcAddr = new DummyAddress(nym);
+      _srcAddr = new AddressImpl(nym);
     }
+    setCorpusSize(XML.getTagValueAsInt(xml, "corpus", NO_CORPUS));
   }
+
+
 
 
 
