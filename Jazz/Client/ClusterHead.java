@@ -33,6 +33,7 @@ public class ClusterHead extends Thread{
   
   public void run(){
     while(true) {
+      Utilities.status("Sleeping for demo purposes ......" );
       try{
               sleep(20000);
       }
@@ -41,7 +42,7 @@ public class ClusterHead extends Thread{
       }
       boolean found = detectExternalClusters();
       if(found) {
-           Utilities.debug("ClusterHead detected external cluster" );
+           Utilities.status("ClusterHead detected external cluster" );
            String interClusterScript = Utilities.getProperty("InterClusterScript");
            Utilities.debug("Bringing up cluster peer from - " + interClusterScript);
            if(interClusterScript !=null){   

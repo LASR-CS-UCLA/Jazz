@@ -43,7 +43,7 @@ public abstract class RegistryInterface {
    */
   public static RegistryInterface create() {
     String interfaceName = Utilities.getProperty("RegistryInterfaceClass");
-    Utilities.status("Creating RegistryInterface = " + interfaceName + "\n");
+    //Utilities.status("Creating RegistryInterface = " + interfaceName + "\n");
     RegistryInterface iface = null;
 
     if (interfaceName == null) {

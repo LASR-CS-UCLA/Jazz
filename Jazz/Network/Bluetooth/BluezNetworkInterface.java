@@ -36,7 +36,7 @@ public class BluezNetworkInterface extends Jazz.Network.NetworkInterface {
   public void init(String userClass){
         if(userClass != null)
             userName = new String(userClass);
-        Utilities.status("BlueTooth Init : " + userName );
+        //Utilities.status("BlueTooth Init : " + userName );
         /*
          * Set up our side of the Peer point
          */
@@ -46,14 +46,14 @@ public class BluezNetworkInterface extends Jazz.Network.NetworkInterface {
   // Generic send message method
   // accepts message in byte array form and destination address and port pair 
   public void sendMessage(byte []data, String netAddr, String secondAddr) {
-        Utilities.status("BlueTooth sendMessage : " + netAddr + ":" + secondAddr + "--  " + data );
+        //Utilities.status("BlueTooth sendMessage : " + netAddr + ":" + secondAddr + "--  " + data );
     
   }
 
   // Send message method - used Class Jazz.Message.Message
   // accepts message in byte array form and destination address and port pair 
   public void sendMessage( Message msg) {
-    Utilities.status("BlueTooth sendMessage : " + msg.toString());
+    //Utilities.status("BlueTooth sendMessage : " + msg.toString());
   }
 
   // Generic receive message method
@@ -74,7 +74,7 @@ public class BluezNetworkInterface extends Jazz.Network.NetworkInterface {
 
   public byte[] getAddressBytes(String netString){
     byte []address=null;
-    Utilities.status("BlueTooth getAddressBytes: ");
+    //Utilities.status("BlueTooth getAddressBytes: ");
     return address; 
   }
 
@@ -90,7 +90,7 @@ public class BluezNetworkInterface extends Jazz.Network.NetworkInterface {
 
   public String getAddressString(){
      String address=null;
-     Utilities.status("BlueTooth getAddressBytes: localhost");
+     //Utilities.status("BlueTooth getAddressBytes: localhost");
      try{
          address = new String(bluez.hciDevBTAddress(0).toString());
      }

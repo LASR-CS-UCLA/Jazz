@@ -12,7 +12,7 @@ import java.net.*;
 
 public class Utilities
 {
-   public static boolean debug = true;
+   public static boolean debug = false;
    static boolean status = true;
 
    private static String hostname = null;
@@ -418,7 +418,7 @@ public class Utilities
     * @return No return value.
     */
    public static void readPropertiesFile(String filename) {
-     status("Reading properties: " + filename);
+    debug("Reading properties: " + filename);
       /* if the user specified a null filename, don't read any properties */
       if (filename.length() == 0) {
          props = new Properties();

@@ -46,7 +46,7 @@ public class JazzAgent extends JazzLayer{
    */  
   public void init() {
      String home = System.getProperty("user.home");
-     Utilities.status("\n ---------- Jazz : Initializing JazzAgent ------- \n");
+     Utilities.status("\n ---------- Jazz : Initializing JazzLayer ------- \n");
      String host = null;
      try {
          host = (InetAddress.getLocalHost()).getHostName();
@@ -63,21 +63,21 @@ public class JazzAgent extends JazzLayer{
      Utilities.readPropertiesFile(home + "/.jazz-" + host + 
                                   "/JazzClientAgent.properties"); 
 
-     Utilities.status("Loading relevant cache.");
+     //Utilities.status("Loading relevant cache.");
      cache = RegistryInterface.create();
 
-     Utilities.status("Creating Local Registry.");
+     //Utilities.status("Creating Local Registry.");
      localRegistry = RegistryInterface.create();
 
-     Utilities.status("Creating Network Interface.");
+     //Utilities.status("Creating Network Interface.");
      agentChannel = NetworkInterface.create(myName);  // get announcement channel
-     Utilities.status("Running Clustering protocol...");
+     //Utilities.status("Running Clustering protocol...");
      cluster();
      String clusterPeer = Utilities.getProperty("ClusterPeer");
      //clusterPeerAddress = agentChannel.getAddressBytes(clusterPeer);
      clusterOwner = Utilities.getProperty("ClusterOwner");
 
-     Utilities.status("\n ---------- Jazz Agent : Initialition Complete !! ---------\n\n");
+     Utilities.status("\n ---------- Jazz Layer : Initialition Complete !! ---------\n\n");
      this.start();
   }
 
@@ -171,7 +171,7 @@ public class JazzAgent extends JazzLayer{
      String destPort = XMLHelper.getAttribute(
                             (resultsVector.firstElement()).toString(),"PORT");
      String destAddress = new String(dest+":"+destPort); 
-     Utilities.status("Forwarding Query to ...." + destAddress);
+     //Utilities.status("Forwarding Query to ...." + destAddress);
      byte []address = agentChannel.getAddressBytes(destAddress);
      queryMsg.replaceDstAddress(address);
      agentChannel.sendMessage(queryMsg);     
@@ -181,7 +181,7 @@ public class JazzAgent extends JazzLayer{
      String results = resultsVector.toString();
      results = results.substring(0,results.indexOf("/RESOURCE") + 10);
      results = results.concat("]");
-     Utilities.status("Sending Results .... \n" + resultsVector.toString());
+     //Utilities.status("Sending Results .... \n" + resultsVector.toString());
      Message replyMsg= new Reply(queryMsg,results);
      agentChannel.sendMessage(replyMsg);
   }
