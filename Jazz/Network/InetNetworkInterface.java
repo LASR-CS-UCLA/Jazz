@@ -216,6 +216,14 @@ public class InetNetworkInterface extends NetworkInterface
      return address; 
   }
 
+  // These are yet to be implemented for InetNetworkInterface
+  public void detectNetworkPeers(){
+  }
+  public void setupAsClusterPeer(int peerType){
+  }
+
+  // These are the internal methods of InetNetworkInterface
+
   public void setTimeout(int timeout)throws SocketException{
      socket.setSoTimeout(timeout);
   }
