@@ -9,7 +9,7 @@
 // interface from this abstract class
 // Functions :- TBW
 
-package Jazz.LocalArea;
+package Jazz.Registry;
 import java.util.*;
 import java.io.*;
 import java.net.*;
