@@ -26,6 +26,26 @@ public class LocalResolver {
   private OverlayConnect overlayConnect;
 
 
+
+
+  /**
+   * Create the LocalResolver by reading a properties file and
+   * creating a bunch of classes: an Announcer, a RegistryInterface,
+   * an OverlayConnect, and a MessageHandler.
+   *
+   * <P>
+   * Properties file is: <tt>~/.jazz-hostname/JazzResolver.properties</tt>.
+   *
+   * <p>
+   * Properties needed:
+   * <ul>
+   * <li>Whatever properties are needed by Announcer.
+   * <li>Wheverer properties are needed by RegistryInterface.
+   * <li>Wheverer properties are needed by OverlayConnect.
+   * <li>Wheverer properties are needed by MessageHandler.
+   * </ul>
+   *
+   */
   public LocalResolver() {
     Utilities.status
       ("\n------------- Jazz: Initializing Local Resolver -----------");

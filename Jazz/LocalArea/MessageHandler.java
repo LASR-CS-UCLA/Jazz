@@ -26,6 +26,11 @@ public class MessageHandler extends Thread
   QueryHandler queryHandler;
 
 
+
+  /**
+   * This will create a new NetworkInterface key'd to
+   * "MessageHandler".
+   */
   public MessageHandler(RegistryInterface registryInterface,OverlayConnect oc) {
        // initialize all variables according to the configuration
        Utilities.status("\nCreating MessageHandler.... \n");

@@ -64,11 +64,12 @@ public abstract class ResourceAnnouncer extends Thread{
     Utilities.debug("Announcer running now ...");
     while(announcerMode){
       try {
+        System.err.println("ResourceAnnouncer: sending registration");
         announcerChannel.sendMessage(registration);// send 
         sleep(announceInterval);
       }
-      catch(Exception e) {
-        Utilities.status("Announcer.run: Sleep exception" + e);
+      catch(InterruptedException ignore) {
+        ;
       } 
     }
   }
