@@ -1,0 +1,104 @@
+package Jazz.PersonalClusters.Reco.test;
+
+
+import org.w3c.dom.*;
+import junit.framework.*;
+import Jazz.PersonalClusters.Reco.*;
+
+
+
+
+
+/**
+ * Tests for the XML class.
+ *
+ * @author mathiask@cs.ucla.edu 
+ */
+public class XMLTest extends TestCase {
+
+
+  public static Test suite() {
+    return new TestSuite(XMLTest.class);
+  }
+
+
+  public void testGetTagValue() {
+    try {
+      Node n1 = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch>oh my</ouch>\n" +
+         "</spank>");
+      
+      assertEquals("missed n1", "oh my", XML.getTagValue(n1, "ouch"));
+
+
+      Node n2 = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch>oh my</ouch>\n" +
+         "  <ouch>no more</ouch>\n" +
+         "</spank>");
+
+      assertEquals("missed n2", "oh my", XML.getTagValue(n2, "ouch"));
+
+
+      Node n3 = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch>oh my</ouch>\n" +
+         "  <ouch>no more</ouch>\n" +
+         "  <remedy>\n" +
+         "     <lotion>rub</lotion>\n" +
+         "  </remedy>\n" +
+         "</spank>");
+
+      assertEquals("missed n3", "rub", XML.getTagValue(n3, "lotion"));
+
+      assertNull("found unknown node!", XML.getTagValue(n3, "xxx"));
+    }
+    catch(Exception err) {
+      err.printStackTrace();
+      fail(err.toString());
+    }
+  }
+
+
+
+  public void testGetTagValueAsInt() {
+    try {
+      Node n = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch>33</ouch>\n" +
+         "</spank>");
+      
+      assertEquals("missed simple test", 
+                   33, XML.getTagValueAsInt(n, "ouch", 0));
+
+      n = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch> 33 </ouch>\n" +
+         "</spank>");
+      
+      assertEquals("messed up space", 
+                   33, XML.getTagValueAsInt(n, "ouch", 0));
+      assertEquals("failed to use def", 
+                   666, XML.getTagValueAsInt(n, "xxx", 666));
+
+
+      n = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch></ouch>\n" +
+         "</spank>");
+      assertEquals("empty processing failed", 
+                   2, XML.getTagValueAsInt(n, "ouch", 2));
+
+    }
+    catch(Exception err) {
+      err.printStackTrace();
+      fail(err.toString());
+    }
+  }
+
+
+
+
+
+}//end class

@@ -1,0 +1,73 @@
+package Jazz.PersonalClusters.Reco.test;
+
+
+import org.w3c.dom.*;
+import junit.framework.*;
+import Jazz.PersonalClusters.Reco.*;
+
+
+
+
+
+/**
+ * Tests for the RRMessage class.
+ *
+ * @author mathiask@cs.ucla.edu 
+ */
+public class RRMessageTest extends TestCase {
+
+
+  public static Test suite() {
+    return new TestSuite(RRMessageTest.class);
+  }
+
+
+  public void testParse() {
+    try {
+      Node n = buildQuery();
+      System.out.println("Original:\n" + XML.toString(n));
+      
+      RRMessage msg = RRMessage.parse(n);
+      assertNotNull(msg);
+      assertEquals("music", msg.getDomainID());      
+      assertEquals("julian", msg.getSourceAddress().toString());
+      assertEquals(0, msg.getCorpusSize());
+    }
+    catch(Exception err) {
+      err.printStackTrace();
+      fail(err.toString());
+    }
+  }
+
+
+
+
+  private Node buildQuery() throws Exception {
+    String qstr = 
+      "<reco-query>\n" +
+      "  <queryid>101011</queryid>\n" +
+      "  <hello>julian</hello>\n" +
+      "  <index>0</index>\n" +
+      "  <max>5</max>\n" +
+      "  <preflevel>1</preflevel>\n" +
+      "  <preflevel>2</preflevel>\n" +
+      "  <source-preflevel>1</source-preflevel>\n" +
+      "  <source-preflevel>2</source-preflevel>\n" +
+      "  <scope>1 day</scope>\n" +
+      "  <domain>music</domain>\n" +
+      "  <include method=\"or\">\n" +
+      "    <music:genre>jazz</music:genre>\n" +
+      "    <music:genre>rock</music:genre>\n" +
+      "    <music:artist op=\"not\">weather report</music:artist>\n" +
+      "  </include>\n" +
+      "  <exclude>\n" +
+      "    <source>bunny</source>\n" +
+      "  </exclude>\n" +
+      "</reco-query>\n";
+    
+    Node n = XML.snippetToNode(qstr);
+    return(n);
+  }
+
+
+}//end class
