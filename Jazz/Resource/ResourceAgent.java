@@ -48,6 +48,28 @@ public class ResourceAgent{
   }
 
 
+  /**
+   * Get a reference to the current message handler.  The message
+   * handler should be available after instantiation.
+   *
+   * @return the message handler associated with this agent.
+   */
+  public final ResourceMessageHandler getMessageHandler() {
+    return(messageHandler);
+  }
+
+
+  /**
+   * Get a reference to the current announcer.  The resource announcer
+   * should be available after instantiation.
+   *
+   * @return the announcer associated with this agent. 
+   */
+  public final ResourceAnnouncer getAnnouncer() {
+    return(announcer);
+  }
+
+
 
   /**
    * Expects a single argument which is passed to the create() method
