@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.6 2003/01/15 04:15:38 scottm Exp $
+ * $Id: Instrumenter.java,v 1.7 2003/01/15 05:47:15 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -17,6 +17,8 @@ import java.io.FileOutputStream;
 import java.io.PrintWriter;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.File;
+import java.io.FileFilter;
 
 import java.util.LinkedList;
 
@@ -36,8 +38,12 @@ import org.aero.JFLAPPS.util.IPDotQuad;
 
 public class Instrumenter
 {
-  /// Default instrumentation logging file
-  static public String		DEF_INSTRUMENT_LOG = null;
+  /// Default instrumentation logging file prefix
+  static public String		DEF_INSTRUMENT_PREFIX = null;
+
+
+  /// Default instrumentation logging file directory
+  static public final String	DEF_INSTRUMENT_DIR = "/tmp";
 
   /// Globally visible Instrumenter
   public static Instrumenter	instrumenter_ = null;
@@ -65,15 +71,7 @@ public class Instrumenter
     if (user_name == null)
       user_name = "unknown";
 
-    DEF_INSTRUMENT_LOG = "/tmp/Jazz.instrument-" + user_name + ".log";
-  }
-
-  //----------------------------------------------------------------------
-  /// Constructor that uses the default logging file
-  private Instrumenter()
-    throws FileNotFoundException
-  {
-    this(null);
+    DEF_INSTRUMENT_PREFIX = "Jazz.instrument-" + user_name + "-";
   }
 
   //----------------------------------------------------------------------
@@ -81,11 +79,6 @@ public class Instrumenter
   private Instrumenter(String log_file)
     throws FileNotFoundException
   {
-    if (log_file == null) {
-      log_file = DEF_INSTRUMENT_LOG;
-      System.out.println("Using default instrumentation file " + DEF_INSTRUMENT_LOG + " for output.");
-    }
-
     log_file_ = new FileOutputStream(log_file);
     log_printer_ = new PrintWriter(log_file_, true); // flush after println()
     log_msgs_ = new LinkedList();
@@ -116,7 +109,47 @@ public class Instrumenter
     throws FileNotFoundException
   {
     if (instrumenter_ == null) {
-      instrumenter_ = new Instrumenter();
+      File		logdir = new File(DEF_INSTRUMENT_DIR);
+      File[]		logs = logdir.listFiles(new InstrumentFileFilter(DEF_INSTRUMENT_PREFIX));;
+      String		logname = null;
+
+      if (logs != null && logs.length != 0) {
+	int		max_log = 0;
+
+	for (int i = 0; i < logs.length; ++i) {
+	  String	logfn = logs[i].getName();
+	  String	last_incr;
+	  int		last_dash, dot, incr;
+
+	  last_dash = logfn.lastIndexOf('-');
+	  if (last_dash != -1) {
+	    dot = logfn.indexOf('.', last_dash);
+	    if (dot != -1) {
+	      logfn = logfn.substring(last_dash + 1, dot);
+
+	      try {
+		incr = Integer.parseInt(logfn);
+		if (max_log < incr)
+		  max_log = incr + 1;
+	      }
+
+	      catch (NumberFormatException exc) { /* ignore it */ }
+	    }
+	  }
+	}
+
+	if (max_log == 0)
+	  max_log = 1;
+
+	logname = DEF_INSTRUMENT_DIR + "/" + DEF_INSTRUMENT_PREFIX + Integer.toString(max_log) + ".log";
+      }
+
+      if (logname == null)
+	logname = DEF_INSTRUMENT_DIR + "/" + DEF_INSTRUMENT_PREFIX + "1.log";
+
+      System.out.println("logname = " + logname);
+
+      instrumenter_ = new Instrumenter(logname);
     }
 
     return instrumenter_;
@@ -128,6 +161,9 @@ public class Instrumenter
     throws FileNotFoundException
   {
     if (instrumenter_ == null) {
+      if (log_file == null)
+	return defaultInstrumenter();
+
       instrumenter_ = new Instrumenter(log_file);
     }
 
@@ -227,5 +263,23 @@ public class Instrumenter
       msg_type_ = type;
       msg_ = msg;
     }
+  }
+}
+
+//------------------------------------------------------------------------
+
+class InstrumentFileFilter
+  implements FileFilter
+{
+  String		template_;
+
+  public InstrumentFileFilter(String template_name)
+  {
+    template_ = template_name;
+  }
+
+  public boolean accept(File pathname)
+  {
+    return pathname.getName().startsWith(template_);
   }
 }
