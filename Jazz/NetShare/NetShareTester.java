@@ -88,6 +88,7 @@ public class NetShareTester
   public static void main(String args[])
   {
     long	delay_time = 750;
+    long	runtime = 420 * 1000;
 
     if (args.length != 0) {
       try {
@@ -102,7 +103,11 @@ public class NetShareTester
 
     NetShareTester tester = new NetShareTester(delay_time);
     tester.initialize();
+    try {
+      sleep(runtime);
+    }
+
+    catch (InterruptedException exc) { /* ignored */ }
+    System.exit(0);
   }
 } 
-
-
