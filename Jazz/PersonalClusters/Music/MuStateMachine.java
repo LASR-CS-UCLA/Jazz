@@ -1,6 +1,7 @@
 package Jazz.PersonalClusters.Music;
 
 import java.util.List;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.HashSet;
@@ -28,11 +29,21 @@ import org.w3c.dom.Node;
 public class MuStateMachine implements Runnable, RecoListener {
 
 
-  /* TODO */
+  /**
+   * Private MuEvent class as we are the only class from which a query
+   * can originate.
+   */
   private class MuEventSendQuery extends MuEvent {
-
-    public void dispatch(MuStateMachine mach) throws Exception { }
-
+    private String __nym;
+    public MuEventSendQuery(String nym) {
+      __nym = nym;
+    }
+    public void dispatch(MuStateMachine mach) throws Exception {
+      mach.handleSendQuery(this);
+    }
+    public String getNym() {
+      return(__nym);
+    }
   }//end class "MuEventSendQuery"
 
 
@@ -40,17 +51,32 @@ public class MuStateMachine implements Runnable, RecoListener {
   private static final String TYPE_ID = "music:album";
 
 
+  //
+  // How long to wait before querying someone twice.
+  //
+  // 10 mins 
+  private static final long TIMEOUT = 600000;
+
 
   private LinkedList _eventQ;
   private RecoAgent _reco;
   private MuDB _db;
+
+
+  // nyms we are known by
   private HashSet _nyms;
+
+
+  // maps nyms to Longs (time of last query)
+  private HashMap _contacts;
+
 
 
 
   public MuStateMachine(String resourceName) {
     _eventQ = new LinkedList();
     _nyms = new HashSet();
+    _contacts = new HashMap();
     _reco = RecoAgent.getInstance();
 
     // connect reco to jazz.
@@ -120,7 +146,10 @@ public class MuStateMachine implements Runnable, RecoListener {
     //
     // Extract nym to send to from param.
     // Ask RecoAgent to send a query.
+    // Update query time in our contact list.  Or maybe we should
+    // do that when we get a reply?
     //
+    debug("TODO: Send a query to " + e.getNym());
   }
 
 
@@ -157,8 +186,13 @@ public class MuStateMachine implements Runnable, RecoListener {
       _nyms.add(nym);
       List pop = getDatabase().searchForPopular(5);
       debug("Got " + pop.size() + " items to broadcast from database");
-      RRData bcast = new RRData(nym, DOMAIN);
+
+      //
+      // Due to limit in UDP packet length (we think to 1024 bytes)
+      // I'll just send each item one by one.
+      //
       for(Iterator i = pop.iterator(); i.hasNext(); ) {
+        RRData bcast = new RRData(nym, DOMAIN);
         MuDBEntry ent = (MuDBEntry) i.next();
         StringBuffer xml = new StringBuffer();
         xml.append("<album>\n");
@@ -166,8 +200,8 @@ public class MuStateMachine implements Runnable, RecoListener {
         xml.append("<genre>").append(ent.getGenre()).append("</genre>\n");
         xml.append("</album>");
         bcast.addRecommendation(ent.getPrefLevel(), TYPE_ID, xml.toString());
+        _reco.sendBroadcast(bcast);
       }
-      _reco.sendBroadcast(bcast);
     }
   }
 
@@ -175,17 +209,16 @@ public class MuStateMachine implements Runnable, RecoListener {
   /**
    * This should only be called by our private dispatch thread via the
    * dispatch method in MuEvent.
+   *
+   * <p>
+   *
+   * This deals with a broadcast.  We note the nym of the sender, and
+   * if we haven't queried it lately, we will schedule a query to the
+   * sender.  We also check the broadcast data, and update or add
+   * entries to our database.
+   *
    */
   public void handleRecvBcast(MuEventRecvBcast e) throws Exception {
-    //
-    // Note the nym on the broadcast.
-    // If we have not sent to this nym "lately", then:
-    //   Schedule nym for a query by creating a MuEventSendQuery
-    // 
-    // In any case: 
-    //   Check data in the broadcast and possibly update our
-    //   database.
-    // 
 
     RRData bcast = e.getBroadcast();
     String nym = bcast.getNym();
@@ -210,7 +243,7 @@ public class MuStateMachine implements Runnable, RecoListener {
         continue;
       }
 
-      MuDBEntry entry = _db.searchForAlbum(albumName);
+      MuDBEntry entry = getDatabase().searchForAlbum(albumName);
       if (entry != null) {
         //
         // It is already in our database, update it if the recommendation
@@ -218,7 +251,9 @@ public class MuStateMachine implements Runnable, RecoListener {
         //
         if (meta.getPrefLevel().isHigherThan(entry.getPrefLevel())) {
           debug("Updating db info for: " + albumName);
-          _db.updateRecommendation(entry.getKey(), nym, meta.getPrefLevel());
+          getDatabase().updateRecommendation(entry.getKey(), 
+                                             nym, 
+                                             meta.getPrefLevel());
         }
       }
       else {
@@ -226,22 +261,16 @@ public class MuStateMachine implements Runnable, RecoListener {
         // It is not in our database, add it.
         //
         debug("Adding entry to db: " + albumName);
-        _db.addEntry(albumName, genre, nym, meta.getPrefLevel());
+        getDatabase().addEntry(albumName, genre, nym, meta.getPrefLevel());
       }
+    }
+
+    if (shouldQueryContact(nym)) {
+      MuEvent evt = new MuEventSendQuery(nym);
+      fireEvent(evt);
     }
   }
 
-
-  private void addToContacts(String nym) {
-    // 
-    // Add the nym to the contact list, which includes the time
-    // of last contact.
-    //
-  }
-
-  private boolean isNotVetted(RRMessage.PrefLevel level) {
-    return(level.equals(RRMessage.PrefLevel.NOT_VETTED));
-  }
 
 
   /* begin RecoListener interface */
@@ -298,6 +327,36 @@ public class MuStateMachine implements Runnable, RecoListener {
 
   private void debug(String msg) {
     System.out.println("MuStateMachine: " + msg);
+  }
+
+
+  /** 
+   * Add the nym to the contact list if it is not there already.
+   */
+  private void addToContacts(String nym) {
+    synchronized(_contacts) {
+      if (! _contacts.containsKey(nym)) {
+        _contacts.put(nym, new Long(0));
+      }
+    }
+  }
+
+
+  /**
+   * Check the contact list to see if we should query this 
+   * nym.
+   */
+  private boolean shouldQueryContact(String nym) {
+    long now = System.currentTimeMillis();
+    synchronized(_contacts) {
+      Long time = (Long) _contacts.get(nym);
+      return((now - time.longValue()) > TIMEOUT);
+    }
+  }
+
+
+  private boolean isNotVetted(RRMessage.PrefLevel level) {
+    return(level.equals(RRMessage.PrefLevel.NOT_VETTED));
   }
 
 

@@ -210,13 +210,8 @@ public class MuDBImpl implements MuDB, TableModel {
         }
       }
     }
-    for(int i=0; i < max; ++i) {
-      if (result.isEmpty()) {
-        break;
-      }
-      else {
-        result.removeLast();
-      }
+    while(result.size() > max) {
+      result.removeLast();
     }
     return(result);
   }

@@ -7,7 +7,9 @@ import java.util.List;
 
 
 /**
- * Simple database abstraction for the music application.
+ * Simple database abstraction for the music application.  This is a
+ * hack to get something working of the demo.  This stores album names
+ * along with their genres.
  *
  *
  * 
