@@ -351,11 +351,10 @@ public class FlappsInterface extends FrameInetLayer
   // Send request
   public void propogateQuery(String request, byte[] msg)
   {
-    prop_queries_.addLast(new PropQueryRequest(request, msg));
-    if (prop_queries_.size() == 1) {
-      synchronized(prop_queries_) {
-	prop_queries_.notify();		// Kick the thread
-      }
+    synchronized(prop_queries_) {
+      prop_queries_.addLast(new PropQueryRequest(request, msg));
+      if (prop_queries_.size() == 1)
+	  prop_queries_.notify();		// Kick the thread
     }
   }
 
