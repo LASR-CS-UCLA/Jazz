@@ -17,6 +17,7 @@ public abstract class JazzLayer extends Thread {
   RegistryInterface localRegistry = null;
   RegistryInterface cache = null;
   NetworkInterface agentChannel = null;
+  NetworkInterface clusterChannel = null;
   ClusterPeer clusterPeer = null;
   boolean clusterHead = true;
 
@@ -48,6 +49,11 @@ public abstract class JazzLayer extends Thread {
   public abstract Vector queryLocalRegistry(String query);
 
   public abstract void queryLocalCache(String query);
+
+  // Member access methods
+  public RegistryInterface getRegistry(){
+     return localRegistry; 
+  }
 } 
 
 
