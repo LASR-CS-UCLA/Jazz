@@ -252,7 +252,8 @@
 	      destdir="${Jazz.dox}"
 	      author="true"
 	      version="true"
-	      windowtitle="Jazz">
+	      windowtitle="Jazz"
+	      additionalparam="-linksource">
     </javadoc>
   </target>
 
