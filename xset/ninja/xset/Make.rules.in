@@ -1,0 +1,77 @@
+#-*-makefile-*-
+######################################################################
+# Toplevel Java Makefile
+#
+# Define:
+# SRC = list of .java files to compile
+# SRC_JC = list of .jc files to compile
+#
+# SERVIMPL = list of .java files to compile and rmic
+# SERVIMPL_JC = list of .jc files to compile and rmic
+# 
+# PACKAGE = package name for this directory, with a trailing "."
+# SUBDIRS = list of subdirectories to recurse
+######################################################################
+
+JCJAVA = $(SRC_JC:.jc=.java) $(SERVIMPL_JC:.jc=.java)
+JAVA = $(SRC) $(JCJAVA) $(SERVIMPL) 
+CLASSES = $(JAVA:.java=.class)
+STUBS = $(SERVIMPL:.java=_Stub.class) $(SERVIMPL_JC:.jc=_Stub.class)
+SKELS = $(SERVIMPL:.java=_Skel.class) $(SERVIMPL_JC:.jc=_Skel.class)
+CONFIGFILES = config.cache config.log config.status
+
+# Change to -DUSE_SLEEPYCAT to enable persistence
+CPP = @CPP@ -P -C -I$(ROOT) -UUSE_SLEEPYCAT -undef
+
+%.java: %.jc
+	@if [ "x$(SILENT_MAKE)" = "x-s" ]; then echo $(CPP) $*.jc $*.java; fi
+	$(CPP) $*.jc $*.java
+
+%.class: %.java
+	@if [ "x$(SILENT_MAKE)" = "x-s" ]; then echo jikes $<; fi
+	jikes $<
+
+%_Stub.class: %.class
+	@if [ "x$(SILENT_MAKE)" = "x-s" ]; then echo rmic $(PACKAGE)$* ; fi
+	rmic $(PACKAGE)$*
+
+%_Skel.class: %.class
+	@if [ "x$(SILENT_MAKE)" = "x-s" ]; then echo rmic $(PACKAGE)$* ; fi
+	rmic $(PACKAGE)$*
+
+
+all: subdirs-java printdir here subdirs 
+
+ifeq ($(SUBDIRS)_x, _x) 
+subdirs-java:
+
+subdirs: here
+
+subdirs-clean: here-clean
+
+else
+subdirs-java:
+	@for i in $(SUBDIRS); do $(MAKE) $(SILENT_MAKE) -C $$i here-java; done
+
+subdirs: here
+	@for i in $(SUBDIRS); do $(MAKE) $(SILENT_MAKE) -C $$i; done
+
+subdirs-clean: here-clean
+	@for i in $(SUBDIRS); do $(MAKE) $(SILENT_MAKE) -C $$i clean; done
+endif
+
+here: $(JAVA) $(CLASSES) $(STUBS)
+
+printdir:
+	@if [ "x$(SILENT_MAKE)" = "x-s" ]; then \
+		echo -n "... "; \
+		pwd | sed 's!.*ninja/!ninja/!g'; \
+	fi
+
+here-java: subdirs-java $(JCJAVA)
+
+here-clean: 
+	rm -f $(CLASSES) $(STUBS) $(SKELS) $(JCJAVA) $(CONFIGFILES)
+
+clean: here-clean subdirs-clean
+

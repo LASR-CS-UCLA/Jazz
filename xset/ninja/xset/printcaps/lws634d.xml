@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>634</ROOM>
+   <FULLNAME>634 Soda Hall HP LaserJet 4M Plus in duplex mode</FULLNAME>
+   <NAME>dp; lws634-duplex; lws634duplex</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws634_duplex</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>bcsg-printspool.CS.Berkeley.EDU</SERVER>
+      <PRINTER>lws634_duplex</PRINTER>
+   </REMOTE>
+</PRINTCAP>

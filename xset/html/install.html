@@ -1,0 +1,62 @@
+<!doctype html public "-//w3c//dtd html 4.0 transitional//en">
+<html>
+<head>
+   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+   <meta name="Author" content="Ben Zhao">
+   <meta name="GENERATOR" content="Mozilla/4.73 [en] (X11; U; Linux 2.2.13 i686) [Netscape]">
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#0000EF" vlink="#51188E" alink="#FF0000">
+&nbsp;
+<center><table COLS=2 NOSAVE >
+<tr NOSAVE>
+<td ALIGN=RIGHT VALIGN=TOP NOSAVE><img SRC="XSet.jpg" NOSAVE height=60 width=59 align=CENTER></td>
+
+<td>
+<h2>
+<font color="#000099">XSet<br>
+</font><font color="#FF6666"><font size=+0>Installation<br>
+Instructions</font></font></h2>
+</td>
+</tr>
+</table></center>
+These instructions are for <b>XSet Version 1.1</b> and later.
+<p>For users who have obtained XSet with the Ninja software distribution,
+follow the instructions inside the distribution for installation help.
+<p>To set up XSet, do the following:
+<ol>
+<li>
+<a href="http://www.cs.berkeley.edu/~ravenben/xset/download.html">Download</a>
+the XSet source release here, and uncompress (either by unzipping or tar
+xzf) into a directory of your choice</li>
+
+<li>
+For version 2.0, download a version of the Apache Xerces XML&nbsp;Parser
+from <a href="http://www.apache.org">Apache<br>
+</a>For version 1.1, you can either download the discontinued XML parser
+XML4J from my website, or else download Xerces, then download DOMParser.java
+and compile it into the 1.1 distribution.</li>
+
+<li>
+Make sure that the XML&nbsp;parser jar file is referenced correctly in
+your CLASSPATH&nbsp;environmental variable.</li>
+
+<li>
+Add the <tt>java</tt> directory inside the XSet directory to your&nbsp;
+CLASSPATH.</li>
+
+<li>
+<tt>cd</tt> to the <tt>java/ninja/xset </tt>(for XSet 2.0) or <tt>java/xset</tt>
+(for XSet 1.1) directory inside where XSet has been uncompressed, and type
+<tt>make</tt> to compile the source. (You must have a JDK 1.1.x or 1.2
+compatible compiler in your valid path)</li>
+
+<li>
+If you want to run the Swing application demo, you'll need to either have
+JDK 1.2 or download the Swing libraries from Sun's website. The swing application
+is not in the makefile, so just go to the <tt>java</tt> directory and type
+<tt>java xset/SwingDemoApp.java</tt></li>
+</ol>
+Follow instructions in the <a href="/XSetTutorial.html">tutorial page</a>
+on how to write XML query enabled applications using XSet.
+</body>
+</html>

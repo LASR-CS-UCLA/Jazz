@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>443</ROOM>
+   <FULLNAME>Phaser in 443 Soda</FULLNAME>
+   <NAME>phaser443</NAME>
+   <COLOR>YES</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/phaser443</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>phaser</SERVER>
+      <PRINTER>phaser443</PRINTER>
+   </REMOTE>
+</PRINTCAP>

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>321</ROOM>
+   <FULLNAME>QMS ColorScript 100/10</FULLNAME>
+   <NAME>lws321</NAME>
+   <COLOR>YES</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws321</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>harrier</SERVER>
+      <PRINTER>lws321</PRINTER>
+   </REMOTE>
+</PRINTCAP>

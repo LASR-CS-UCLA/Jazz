@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>443</ROOM>
+   <FULLNAME>HP 5M in 443 Soda</FULLNAME>
+   <NAME>lws443</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws443</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>greed</SERVER>
+      <PRINTER>lws443</PRINTER>
+   </REMOTE>
+</PRINTCAP>

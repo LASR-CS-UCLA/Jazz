@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>465</ROOM>
+   <FULLNAME>HP 4 in 445 Soda</FULLNAME>
+   <NAME>lws465</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws465</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>lws465</SERVER>
+      <PRINTER>lws465</PRINTER>
+   </REMOTE>
+</PRINTCAP>

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>626</ROOM>
+   <FULLNAME>HP Color LaserJet in 634 Soda Hall</FULLNAME>
+   <NAME>lws626c; print626c</NAME>
+   <COLOR>YES</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws626c</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>bcsg-printspool.CS.Berkeley.EDU</SERVER>
+      <PRINTER>lws626c</PRINTER>
+   </REMOTE>
+</PRINTCAP>

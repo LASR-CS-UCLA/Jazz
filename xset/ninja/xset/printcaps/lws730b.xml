@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>730</ROOM>
+   <FULLNAME>HP LaserJet Color in 730 Soda</FULLNAME>
+   <NAME COLOR="YES" DUPLEX="NO">lws730b; print730b</NAME>
+   <COLOR>YES</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws730b</SPOOLDIRECTORY>
+   <MISC CT="remote" DU="0" PL="72" PW="85"/>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>huginn.cs.berkeley.edu</SERVER>
+      <PRINTER>lws730b</PRINTER>
+   </REMOTE>
+</PRINTCAP>

@@ -1,0 +1,101 @@
+<!doctype html public "-//w3c//dtd html 4.0 transitional//en">
+<html>
+<head>
+   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+   <meta name="Author" content="Ben Zhao">
+   <meta name="GENERATOR" content="Mozilla/4.73 [en] (X11; U; Linux 2.2.13 i686) [Netscape]">
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#0000FF" vlink="#9E0061" alink="#FF0000">
+&nbsp;
+<center><table NOSAVE >
+<tr ALIGN=CENTER VALIGN=CENTER NOSAVE>
+<td ALIGN=RIGHT VALIGN=TOP NOSAVE><img SRC="XSet.jpg" height=60 width=59></td>
+
+<td ALIGN=LEFT VALIGN=CENTER NOSAVE>
+<h2>
+<font color="#000099">XSet<br>
+</font><font face="Arial,Helvetica"><font color="#FF6666"><font size=+0>Enabling
+XML<br>
+Applications</font></font></font></h2>
+</td>
+</tr>
+</table></center>
+<b>Overview</b>
+<p>XSet is a performance oriented main memory XML database and query engine.&nbsp;
+XSet is meant to be a low level application component that enables applications
+to have high speed access to stored metadata in the form of XML documents.&nbsp;&nbsp;
+In order to achieve the highest possible performance, XSet gives up the
+traditional ACID semantics of normal database systems in favor of more
+relaxed data semantics.
+<p>Compared to its industry and research counterparts, XSet is miniscule.&nbsp;
+It uses a simple subset query model which is surprisingly complete for
+its current set of target applications.&nbsp; Examples of XSet applications
+include metadata file systems, searchable email clients, user preference
+registries, service discovery services, and online customized content portals.
+<p><b>XSet 2.0</b> released June 2000, requires:
+<ol>
+<li>
+Sun JDK 1.1 or 1.2, or a compatible Java development and runtime environment</li>
+
+<li>
+A version of the UNIX <i>make</i> program, for compilation.&nbsp; (Similar
+tools exist for NT/95 from <a href="http://sourceware.cygnus.com/cygwin/">Cygwin</a>)</li>
+</ol>
+XSet is my research project started in late fall of 1998.&nbsp;&nbsp; It
+was developed in the context of the <a href="http://ninja.cs.berkeley.edu">Ninja</a>
+and <a href="http://iceberg.cs.berkeley.edu">Iceberg</a> projects at U.
+C. Berkeley.&nbsp; A ninja version of XSet is also distributed with the
+Ninja software distribution, available <a href="http://ninja.cs.berkeley.edu">here</a>.&nbsp;
+If you have experience running XSet in your applications, good or bad,
+I'd love to hear about it.&nbsp; Bug fixes, feature requests, questions
+and overall comments are all welcome.&nbsp; Simply email me at <i><a href="mailto:ravenben@cs.berkeley.edu">ravenben@cs.berkeley.edu</a></i>.
+<p>For documentation on the usage of XSet and writing XSet-enabled applications,
+see the XSet tutorial page.&nbsp; Further information is available on <a href="/install.html">installation
+notes</a> and <a href="http://www.cs.berkeley.edu/~ravenben/xset/download.html">download
+instructions</a>.
+<p><a NAME="whatsnew"></a><b>What's New</b>:<b></b>
+<p><b>V 2.0, June 2000:&nbsp;</b>Mechanisms were added to provide flexible
+durability guarantees.&nbsp; The expanded API includes support for redo&nbsp;logging
+(WAL), fuzzy checkpointing (serving queries while checkpoint snapshots
+are being taken), and flexible paging policies (support queries for larger
+sets of data that do not fit into main memory).&nbsp; The clean DOM&nbsp;API
+allowed us to switch to the Xerces XML&nbsp;parser (from IBM and Apache)
+with minimal changes.
+<p>
+Please note that in Version 2.0, the XSet package name is now <tt>ninja.xset</tt>,
+changed from <tt>xset</tt> from previous versions.
+
+<p><b>V 1.1, July 1999</b>: Expanded functionality and API, better documentation.
+Also switched XML parser to XML4J 2.0.6.&nbsp; Performance should be similar
+or slightly faster than 1.0, but the functionality set is greatly expanded.
+<p><b>V 1.0, January 1999</b>: First version of XSet.&nbsp; Simple API
+with core subset query support with MSXML 1.9 as the XML parser.
+<p><a NAME="ninjalist"></a><b>Ninja Mailing List</b>:
+<p>The Ninja research group maintains a developers mailing list, a (low-traffic)
+list subscribed to by members of the Ninja Project as
+<br>well as other users. To subscribe, send mail to <tt>majordomo@ninja.cs.berkeley.edu</tt>
+with the line <tt>subscribe</tt>
+<br><tt>ninja-devel</tt> in the body.
+<p><a NAME="copyright"></a><b>Copyright</b>
+<p>XSet is covered under a standard copyright from the University of California
+which allows free redistribution and derived work, as long as the copyright
+itself remains intact.&nbsp; Please read the following copyright notice:
+<p><i>Copyright (c) 1999 by Ben Yanbin Zhao and The Regents of the University
+of California</i>
+<br><i>All rights reserved.</i>
+<p><i>Permission to use, copy, modify, and distribute this software and
+its documentation for any purpose, without fee, and without written agreement
+is hereby granted, provided that the above copyright notice and the following
+two paragraphs appear in all copies of this software.</i>
+<p><i>IN NO EVENT SHALL THE UNIVERSITY OF CALIFORNIA BE LIABLE TO ANY PARTY
+FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING
+OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN IF THE UNIVERSITY
+OF CALIFORNIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</i>
+<p><i>THE UNIVERSITY OF CALIFORNIA SPECIFICALLY DISCLAIMS ANY WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS
+ON AN "AS IS" BASIS, AND THE UNIVERSITY OF CALIFORNIA HAS NO OBLIGATION
+TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.</i>
+<p><a href="http://software.pagecount.com/software/map1/45682"><img ISMAP SRC="counter.gif" BORDER=0 height=1 width=1></a>
+</body>
+</html>

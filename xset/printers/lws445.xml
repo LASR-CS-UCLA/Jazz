@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>445</ROOM>
+   <FULLNAME>HP 4 in 445 Soda</FULLNAME>
+   <NAME>lws445</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws445</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>asahi</SERVER>
+      <PRINTER>lws445</PRINTER>
+   </REMOTE>
+</PRINTCAP>

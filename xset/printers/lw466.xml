@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>466</ROOM>
+   <FULLNAME>DECLaser 2100 plus in 466 Soda</FULLNAME>
+   <NAME>print466; lw466</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lw466</SPOOLDIRECTORY>
+   <MISC DU="0" PL="72" PW="85" CT="remote"/>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>jackalope.cs.berkeley.edu</SERVER>
+      <PRINTER>lw466</PRINTER>
+   </REMOTE>
+</PRINTCAP>

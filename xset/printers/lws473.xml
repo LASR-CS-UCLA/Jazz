@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>473</ROOM>
+   <FULLNAME>HP LaserJet 4000 in 473 Soda</FULLNAME>
+   <NAME>lws473</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws473</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>bcsg-printspool.CS.Berkeley.EDU</SERVER>
+      <PRINTER>lws473</PRINTER>
+   </REMOTE>
+</PRINTCAP>

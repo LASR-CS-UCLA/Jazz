@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>440</ROOM>
+   <FULLNAME>DesignJet 650C Plotter in 440 Soda Hall</FULLNAME>
+   <NAME>plot440</NAME>
+   <COLOR>YES</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/plot440</SPOOLDIRECTORY>
+   <MISC PX="1712" />
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>screech.cs</SERVER>
+      <PRINTER>plot440-private</PRINTER>
+   </REMOTE>
+</PRINTCAP>

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>676</ROOM>
+   <FULLNAME>676 Soda Hall HP LaserJet 4M Plus</FULLNAME>
+   <NAME>lws676; print676</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws676</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>tabla.CS.Berkeley.EDU</SERVER>
+      <PRINTER>lws676</PRINTER>
+   </REMOTE>
+</PRINTCAP>

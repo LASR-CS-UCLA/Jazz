@@ -7,17 +7,18 @@
   <property file=".ant.properties"/>
   <property file="${user.home}/.ant.properties"/>
 
-  <!-- src: This is a nasty hack (see the javac task below) because
-  otherwise ant won't see the java files where they correspond to in
-  the resulting package and the whole thing gets rebuilt each
-  time... -->
-  <property name="src" location=".."/>
+  <!-- Jazz.src: Where Jazz sources are -->
+  <property name="Jazz.src" location="."/>
+
+  <!-- xset.src: Where the xset2.0 sources are -->
+  <property name="xset.src" location="xset"/>
 
   <!-- build: Where the class files get stashed -->
   <property name="build" location="build"/>
 
   <!-- package.dir: The top of the Jazz class file hierarchy -->
-  <property name="package.dir" location="build/Jazz"/>
+  <property name="Jazz.package.dir" location="build/Jazz"/>
+  <property name="xset.package.dir" location="build/ninja"/>
 
   <!-- Jikes Java compiler flags (if used) -->
   <property name="build.compiler.emacs" value="true"/>
@@ -28,7 +29,38 @@
     <tstamp/>
   </target>
 
-  <target name="compile" depends="init">
+  <target name="xset.compile" depends="init">
+    <condition property="java.debug" value="on">
+      <not>
+	<isset property="java.debug"/>
+      </not>
+    </condition>
+
+    <javac srcdir="${xset.src}"
+    	   destdir="${build}"
+	   deprecation="off"
+	   depend="on"
+	   debug="${java.debug}">
+      <classpath>
+        <pathelement path="${classpath}"/>
+	<pathelement path="${build}"/>
+      </classpath>
+
+      <include name="ninja/xset/*.java"/>
+      <exclude name="ninja/xset/XSetClientLocal.java"/>
+    </javac>
+  </target>
+
+  <target name="xset.jar" depends="xset.compile">
+    <jar destfile="${build}/xset.jar">
+      <fileset dir="${build}">
+	<include name="ninja/xset/*.class"/>
+	<exclude name="ninja/xset/XSetClientLocal.class"/>
+      </fileset>
+    </jar>
+  </target>
+
+  <target name="Jazz.compile" depends="xset.jar">
     <!-- Java compiler flags
     java.debug		{on|off}, defaults to "on"
     java.compiler	Anything that ANT support, defaults to jikes
@@ -36,17 +68,18 @@
 
     <condition property="java.debug" value="on">
       <not>
-        <isset property="java.debug"/>
+	<isset property="java.debug"/>
       </not>
     </condition>
 
-    <javac srcdir="${src}"
+    <javac srcdir="${Jazz.src}"
 	   destdir="${build}"
 	   deprecation="off"
 	   depend="on"
 	   debug="${java.debug}">
       <classpath>
         <pathelement path="${classpath}"/>
+	<pathelement path="build/xset.jar"/>
         <fileset dir="needed-jars">
           <include name="**/*.jar"/>
           <include name="**/*.zip"/>
@@ -65,9 +98,9 @@
     </javac>
   </target>
 
-  <target name="all" depends="Jazz-jar"/>
+  <target name="all" depends="Jazz.jar"/>
 
-  <target name="Jazz-jar" depends="compile">
+  <target name="Jazz.jar" depends="Jazz.compile">
     <jar destfile="${build}/Jazz.jar">
       <fileset dir="${build}">
 	<include name="Jazz/**/*.class"/>
@@ -76,6 +109,9 @@
   </target>
 
   <target name="clean">
-    <delete dir="${package.dir}"/>
+    <delete dir="${Jazz.package.dir}"/>
+    <delete dir="${xset.package.dir}"/>
+    <delete file="build/Jazz.jar"/>
+    <delete file="build/xset.jar"/>
   </target>
 </project>

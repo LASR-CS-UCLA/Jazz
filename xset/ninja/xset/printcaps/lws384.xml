@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>384</ROOM>
+   <FULLNAME>HP LaserJet 4M in 384 Soda</FULLNAME>
+   <NAME>LP; lws384; print384</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>YES</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws384</SPOOLDIRECTORY>
+   <MISC CT="remote" DU="0" PL="72" PW="85"/>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>shiva.cs.berkeley.edu</SERVER>
+      <PRINTER>lws384</PRINTER>
+   </REMOTE>
+</PRINTCAP>

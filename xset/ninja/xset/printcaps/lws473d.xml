@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>473</ROOM>
+   <FULLNAME>HP LaserJet 4000 in 473 Soda, Duplex Mode</FULLNAME>
+   <NAME>lws473_duplex</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>YES</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws473_duplex</SPOOLDIRECTORY>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>bcsg-printspool.CS.Berkeley.EDU</SERVER>
+      <PRINTER>lws473_duplex</PRINTER>
+   </REMOTE>
+</PRINTCAP>

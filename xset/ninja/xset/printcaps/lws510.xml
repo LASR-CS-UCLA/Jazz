@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PRINTCAP>
+   <LOCAL/>
+   <ROOM>510</ROOM>
+   <FULLNAME>HP LaserJet 4M in 510 Soda</FULLNAME>
+   <NAME>lws510; print510</NAME>
+   <COLOR>NO</COLOR>
+   <DUPLEX>NO</DUPLEX>
+   <LOGFILE>/var/log/lpd-errs</LOGFILE>
+   <SPOOLDIRECTORY>/var/spool/lpd/lws510</SPOOLDIRECTORY>
+   <MISC CT="remote" DU="0" PL="72" PW="85"/>
+   <MX NOLIMIT="TRUE"/>
+   <REMOTE>
+      <SERVER>huginn.cs.berkeley.edu</SERVER>
+      <PRINTER>lws510</PRINTER>
+   </REMOTE>
+</PRINTCAP>

@@ -1,0 +1,219 @@
+<!doctype html public "-//w3c//dtd html 4.0 transitional//en">
+<html>
+<head>
+   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+   <meta name="Author" content="Ben Y. Zhao">
+   <meta name="GENERATOR" content="Mozilla/4.73 [en] (X11; U; Linux 2.2.13 i686) [Netscape]">
+   <meta name="Description" content="Tutorial Page for the XSet Search Engine">
+   <title>XSet Tutorial</title>
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#0000EF" vlink="#55188A" alink="#FF0000">
+&nbsp;
+<center><table COLS=2 NOSAVE >
+<tr NOSAVE>
+<td ALIGN=RIGHT VALIGN=TOP NOSAVE><img SRC="XSet.jpg" height=60 width=59 align=ABSCENTER></td>
+
+<td>
+<h2>
+<font color="#000099">XSet&nbsp;<br>
+</font><font color="#FF6666"><font size=+0>Programmer<br>
+Tutorial</font></font></h2>
+</td>
+</tr>
+</table></center>
+
+<p><b><font size=+2>Introduction</font>:</b>
+<p>This is the tutorial page for the XSet search engine.&nbsp; This document
+contains information on both the component usage of the XSet server, as
+well as the RMI service interface.&nbsp; For more information on internal
+design, operation, and applications, please see the <a href="xset-saint.pdf">XSet</a>
+paper.
+<p><font size=+2><b>Index</b>:</font>
+<p><a href="#background">Basic Background</a>
+<br><a href="#querylanguage">Query Model</a>
+<br><a href="#example1">First Example</a>
+<br><a href="#rangequeries">Range Queries</a>
+<br><a href="#example2">Second Example</a>
+<br><a href="#enumeratetags">Enumerate Tags</a>
+<br><a href="#maxmin">Max and Min</a>
+<br><a href="#querying">Querying</a>
+<br><a href="#persistence">Persistence API</a>
+<br><a href="#servicestartup">Service Startup</a>
+<br><a href="#xsetclient">XSet Client</a>
+<br><a href="#componentusage">Component Usage</a>
+<p>
+<hr WIDTH="100%">
+<br><a NAME="background"></a><b><font size=+2>Basic Background</font></b>
+<p>Here we will mention some of the background information involved in
+running and using XSet efficiently.
+<p>First, XSet is a performance oriented XML search engine.&nbsp; The primary
+goal is to bring XML querying functionality to all applications with absolute
+minimum latency.&nbsp; To achieve this goal, we have started with an implementation
+that does not provide the traditional ACID semantics generally associated
+with database systems.&nbsp; XSet provides durability guarantees via redo
+logs and checkpoints, but does not support transactions.&nbsp; XSet is
+also a main memory database, which creates an in memory index of a dataset.&nbsp;
+The index is a combination of file system directories and user input XML
+strings.
+<p>In normal operation as a RMI service, the XSetService can be started
+in the background, and operations be executed via Java RMI calls from clients.&nbsp;
+Clients can insert and delete documents to the dataset using several methods,
+query using several different methods, control as well as finding properties
+of the current in-memory dataset.
+<p>During the indexing of a new XML document, the document is parsed by
+an XML parser into a DOM tree.&nbsp; The DOM tree is then traversed, and
+references to the XML document are added to self-balancing trees (Treaps)
+that hang off an internal tag index tree.&nbsp;&nbsp; Queries are processed
+in much the same way.&nbsp; Queries are parsed as XML DOM trees, where
+the corresponding path of each query subpath is traversed down in the internal
+tag index to collect a document set.&nbsp; Each constraint in the query
+results in a set of XML documents, which are collected in a global join
+to form the desired result set.
+<p>In Version 1.1, the parser was changed from the Microsoft MSXML 1.9
+parser to the IBM XML4J 2.0.6 parser.&nbsp; Correct compilation of the
+XSet source distribution requires the IBM XML4J parser, version 2.0.6 or
+later, to be installed in the local classpath.
+<p><a NAME="querylanguage"></a><b><font size=+2>Query Model</font></b>
+<p>The XSet query language is an extremely simplistic query language.&nbsp;
+XSet queries for XML documents by a subset model, that is to say, the query
+you write to find a set of documents is itself a small subset of the contents
+of those desired documents.&nbsp; XSet queries then are well formed documents
+that do not validate to any given DTD (Document Type Definition), even
+though the documents searched for might or might not validate to a DTD.&nbsp;&nbsp;
+As a direct consequence of the subset model, the client performing the
+query must know the exact context of the information queried, or in other
+words, any tag and its value must be enclosed in the set of hierarchical
+tags that go all the way up to the root tag.&nbsp; This should correspond
+to the same tag list that exists in the result document.&nbsp; See the
+following example for a simple query demonstration.
+<p><a NAME="example1"></a><b><font size=+2>First Example</font></b>
+<p>In our example, we will use XSet as a simple service discovery mechanism,
+and attempt to find a color printer within the current administrative domain.&nbsp;
+An example of a result document would be the following, a phaser color
+printer in room 443:
+<pre>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;?xml version="1.0"?>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;PRINTCAP>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;LOCAL/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;ROOM>443&lt;/ROOM>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;FULLNAME>Phaser in 443 Soda&lt;/FULLNAME>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;NAME>phaser443&lt;/NAME>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;COLOR>YES&lt;/COLOR>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;DUPLEX>NO&lt;/DUPLEX>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;LOGFILE>/var/log/lpd-errs&lt;/LOGFILE>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;SPOOLDIRECTORY>/var/spool/lpd/phaser443&lt;/SPOOLDIRECTORY>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;MX NOLIMIT="TRUE"/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;REMOTE>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;SERVER>phaser&lt;/SERVER>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;PRINTER>phaser443&lt;/PRINTER>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/REMOTE>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/PRINTCAP></pre>
+Most of the information in this printer description can be ignored for
+our purposes.&nbsp; This current description does not reference a DTD to
+which it validates.&nbsp; For our simple example, we want to query on the
+&lt;COLOR> tag, and the query would look like the following:
+<br>&nbsp;
+<pre>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;?xml version="1.0"?>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;PRINTCAP>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;COLOR>YES&lt;/COLOR>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/PRINTCAP></pre>
+The only thing of note here is that the &lt;PRINTCAP> tag is necessary,
+to provide context for the &lt;COLOR> tag and its value.&nbsp; Additional
+constraints such as &lt;DUPLEX>NO&lt;/DUPLEX> can be added to the query
+to further constrain the result set of XML documents.
+<p><a NAME="rangequeries"></a><b><font size=+2>Range Queries</font></b>
+<p>Range queries can be executed on documents by providing special attributes
+which define the range query to the XSet query processor.&nbsp; To specify
+a range query on a given tag, use the special attributes XSetLE, XSetME,
+XSetLT, XSetMT, where the relational operators are represented as : LE
+= "lower inclusive range", ME = "upper inclusive range", LT = "lower exclusive
+range" and MT = "upper exclusive range".&nbsp; You also need to specify
+the attribute XSetKTYPE as either "INTEGER", "STRING", or "FLOAT".&nbsp;
+The value inside a range query tag is irrelevant, but needs to be of length
+> 0.&nbsp; See the next section for a simple range query example.
+<p><a NAME="example2"></a><b><font size=+2>Second Example</font></b>
+<p>Still using our printer descriptions as our dataset, we want to issue
+a query to find all the colors on the fourth floor.&nbsp; So we take the
+previous query for color printers, and add a second constraint which specifies
+the room number as an integer between 400 (inclusive) and 500 (exclusive).
+<br>&nbsp;
+<pre>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;?xml version="1.0"?>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;PRINTCAP>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;COLOR>YES&lt;/COLOR>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;ROOM XSetME="400" XSetLT="500" XSetKTYPE="INTEGER"> &lt;/ROOM>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/PRINTCAP></pre>
+In the above query, notice the use of the specific attributes to restrain
+the values, as well as the XSetKTYPE attribute, and the space inside the
+&lt;ROOM> tag.
+<p><a NAME="enumeratetags"></a><b><font size=+2>Enumerate Tags</font></b>
+<p>Occasionally, it may be useful to list the unique values for a given
+tag in the current data set.&nbsp; For tags that have a small number of
+possible values, an enumeration of the tag would help the client focus
+the query better.&nbsp; For instance, an enumeration request may be made
+on the tag &lt;PRINTCAP>&lt;ROOM> in the printer descriptions dataset.&nbsp;
+This would return all room numbers corresponding to rooms which contain
+accessible printers in the current building.
+<p><a NAME="maxmin"></a><b><font size=+2>Max and Min</font></b>
+<p>The max and min operators can often come in handy when dealing with
+ordered values in tags.&nbsp; For example, had the printer descriptions
+included a page per minute count, it might be useful to find the max or
+min in a set of XML documents for a given tag, in order to find the fastest
+printers in the set.&nbsp; Since this functionality is largely orthogonal
+to the actual querying of documents, we have abstracted out the max and
+min functionality to the SETutils class.&nbsp; These functions can be applied
+to the results of queries, in order to return the document(s) in a set
+that contains the max or min value for a given tag.
+<p><a NAME="querying"></a><b><font size=+2>Querying</font></b>
+<p>Before a query can be issued to XSet, it must be first created by the
+client, either as a DOM tree, or as a simple XML text string.&nbsp; The
+creation of the query is a non-trivial process.&nbsp; But because of the
+wide variety of parameters available, the query creation is left to the
+client.
+<p><a NAME="persistence"></a><b><font size=+2>Persistence Operation</font></b>
+<p>Starting with version 2.0, XSet has become a fully durable XML database.&nbsp;
+During normal operation, documents which are inserted are immediately put
+to disk into the data directory.&nbsp; Insert and delete operations are
+logged both before and after the operation completes.&nbsp; The logs themselves
+are buffered in memory in a small buffer, which is flushed to disk when
+full.&nbsp; XSet supports checkpoints, which in effect put the entire in
+memory index to disk.&nbsp; This allows old logs to be truncated, and provides
+fast recovery during restarts.&nbsp; Checkpoints can be done at regular
+intervals (static variable set inside <tt>RecoveryMgr.java,</tt> as is
+the in-memory log buffer size).
+<p>In addition to the automated facilities for data persistence, the API
+includes additional calls for explicit control.&nbsp; Included are <tt>ForceSync(),
+Checkpoint(), ClearAll(), </tt>and<tt> Shutdown(boolean).</tt>&nbsp; Please
+see the Javadoc for more information how how these calls are used.
+<p><a NAME="servicestartup"></a><b><font size=+2>Service Startup</font></b>
+<p>To start up the RMI XSetService in the background, make sure that the
+<b><i>xset</i></b>
+package resides inside the current <b><i>classpath</i></b>, and type:
+<br><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+java xset.XSetService [-b] DATASTOREDIR &amp;</tt>
+<br>Where DATASTOREDIR is the directory where the log files and checkpoint
+files will be stored.&nbsp; When XSetService starts, it will atempt to
+restore any existing checkpoints or log files in the DATASTOREDIR, unless
+the optional -b tag is found.&nbsp; If -b is used, then XSet starts in
+cleanboot mode, and removes any existing log and checkpoint files from
+the DATASTOREDIR.
+<p>To start up the Ninja version of the XSet service, add the following
+line to your <tt>ispace.cfg</tt> and start the ispace regularly:
+<br><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+ninja.xset.XSetService XSetServer [b] DATASTOREDIR</tt>
+<p>After the service has been started, commands can then be issued via
+RMI to modify the dataset, as well as perform queries, tag enumerations,
+max/min queries, and log flush and checkpoint operations.
+<p><a NAME="xsetclient"></a><b><font size=+2>XSet&nbsp;Client</font></b>
+<p>Included with this release is an interactive XSet Client, which can
+be used to get a feel for the XSet operations, or used as a debugging tool.&nbsp;
+To start XSet Client, first start the XSetService, then type:
+<br><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+java ninja.xset.XSetClient hostname pathtofiles</tt>
+<p><a NAME="componentusage"></a><b><font size=+2>Component Usage</font></b>
+<p>The XSet package can also directly use the XSet functionality by using
+the SETserver class.&nbsp; The SETserver class contains the majority of
+the functionality provided to the XSetService.&nbsp; By accessing the object
+directly, the application will bypass the performance hit caused by RMI
+communication.&nbsp; For an example of how the SETserver class is used
+directly, take a look at <tt>XSetProfile.java</tt>.
+</body>
+</html>
