@@ -130,7 +130,7 @@ public class Envelope {
   {
     init();
 
-    if (_xmlBuilder == null) {
+    if (_xformer == null) {
       throw(new RecoException
             ("No XML Transformer - Unable to create Jazz payload"));
     }
