@@ -1,4 +1,4 @@
-package Jazz.PersonalClusters.RecoTest;
+package Jazz.PersonalClusters.RecoTester;
 
 import javax.swing.text.PlainDocument;
 import javax.swing.text.Document;
@@ -7,7 +7,7 @@ import javax.swing.text.BadLocationException;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
-import Jazz.PersonalClusters.RecoTest.gui.*;
+import Jazz.PersonalClusters.RecoTester.gui.*;
 
 
 

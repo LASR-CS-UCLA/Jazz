@@ -1,5 +1,5 @@
 #!/bin/bash
 
-java -classpath ../build Jazz.PersonalClusters.RecoTest.Test $@
+java -classpath ../build Jazz.PersonalClusters.RecoTester.Test $@
 
 

@@ -1,4 +1,4 @@
-package Jazz.PersonalClusters.RecoTest.gui;
+package Jazz.PersonalClusters.RecoTester.gui;
 
 
 import javax.swing.*;
