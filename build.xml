@@ -142,6 +142,9 @@
       <!-- Files that should be excluded for PersonalClusters -->
       <exclude name="Jazz/Overlay/**/*.java"/>
       <exclude name="Jazz/Util/Instrumenter.java" />
+
+      <!-- Files that should be included for PersonalClusters -->
+      <include name="Jazz/PersonalClusters/**/*.java" />
     </javac>
   </target>
 
@@ -202,6 +205,57 @@
 	      version="true"
 	      windowtitle="Jazz">
     </javadoc>
+  </target>
+
+
+
+  <target name="find-test-classes" depends="init">
+  <!--
+   # Look through the compiled classes for any that end
+   # in 'Test.class'.  Assume those are test classes. 
+   # Put them in the little file that testrunner uses
+   # to populate its list of tests.
+   #
+   # This needs to be tested under cygwin.
+   -->
+    <property name="junit.findout" value="/tmp/find.out"/>
+    <property name="junit.sedout" value="/tmp/sed.out"/>
+
+    <exec executable="find"
+          dir="build"
+          output="${junit.findout}">
+      <arg line="Jazz -name *Test.class"/>
+    </exec>
+
+    <exec executable="sed"
+			 output="${junit.sedout}">
+      <arg line="-e 's/\//\./g' -e 's/\.class//' ${junit.findout}"/>
+    </exec>
+
+    <exec executable="sort"
+			 output="${user.home}/.junitsession">
+      <arg value="${junit.sedout}"/>
+    </exec>
+
+    <delete file="${junit.findout}"/>
+    <delete file="${junit.sedout}"/>
+  </target>
+
+
+  <target name="testrunner" depends="init, all, find-test-classes"
+   description="Run the junit testrunner gui">
+ 
+    <java  classname="junit.swingui.TestRunner" fork="true">
+      <classpath>
+        <pathelement path="${classpath}"/>
+	<pathelement path="build/Jazz.jar"/>
+	<pathelement path="build/xset.jar"/>
+        <fileset dir="needed-jars">
+          <include name="**/*.jar"/>
+          <include name="**/*.zip"/>
+        </fileset>
+      </classpath> 
+    </java>
   </target>
 
 </project>
