@@ -306,7 +306,7 @@ public class FlappsInterface extends FrameInetLayer
                                                  fService,
                                                  decomp_name,
                                                  Service.default_context,
-                                                 0.8);
+                                                 0.1);
   }
 
   public void connectPeer(String desthost, int destport) {
