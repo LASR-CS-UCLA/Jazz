@@ -38,8 +38,13 @@ public class RRQuery extends RRMessage {
   private List _excludeSources;
 
   private Timeval _scope;
+
+  private Node _includePayload;
   private int _includeType;
+
+  private Node _excludePayload;
   private int _excludeType;
+
 
   
 
@@ -186,6 +191,10 @@ public class RRQuery extends RRMessage {
       q.setIncludeType(XML.getTagAttribute(xml, "include", "method"));
       q.setExcludeType(XML.getTagAttribute(xml, "exclude", "method"));
 
+      // TODO: Extract the include and exclude blocks.
+      q._includePayload = null;
+      q._excludePayload = null;
+
       return(q);
     }
     catch(NumberFormatException e) {
@@ -195,11 +204,66 @@ public class RRQuery extends RRMessage {
 
 
 
-  protected RRQuery(RecoAddress source, String domain) {
-    super(source, domain);
+  /**
+   * Add RRQuery specific XML to the message.
+   */
+  protected void subclassAddXML(StringBuffer partial) {
+    setIfNot(_maxResults, NO_MAX, partial, "max");
+    setEach(_includePrefLevels, partial, "preflevel");
+    setEach(_excludePrefLevels, partial, "xpreflevel");
+    setEach(_includeSourcePrefLevels, partial, "source-preflevel");
+    setEach(_excludeSourcePrefLevels, partial, "xsource-preflevel");
+    setEach(_includeSources, partial, "source");
+    setEach(_excludeSources, partial, "xsource");
+
+    // TODO: Figure out timeval
+    partial.append("<scope>1 week</scope>\n");
+    
+    if (_includePayload != null) {
+      partial.append("<include method=\"").append(typeToString(_includeType));
+      partial.append("\">\n");
+
+      // TODO: convert this to string
+      partial.append(_includePayload.toString());
+      partial.append("</include>\n");
+    }
+
+    if (_excludePayload != null) {
+      partial.append("<exclude method=\"").append(typeToString(_excludeType));
+      partial.append("\">\n");
+      
+      // TODO: convert this to string
+      partial.append(_excludePayload.toString());
+      partial.append("</exclude>\n");
+    }
   }
 
+
+
+
+  /**
+   * We don't wan't anyone calling this.  Use the factory methods
+   * instead.
+   */
   private RRQuery() { }
+
+
+
+  /**
+   * A helper method to add a list of values in XML form to
+   * a buffer.
+   *
+   * @param list the list
+   * @param buf the buffer for the XML (MODIFIED).
+   * @param tag the name of the tag to use for each element in the
+   * list.
+   */
+  private void setEach(List list, StringBuffer buf, String tag) {
+    for(Iterator i = list.iterator(); i.hasNext(); ) {
+      buf.append("<").append(tag).append(">").append(i.next());
+      buf.append("</").append(tag).append(">\n");
+    }
+  }
 
 
   /**
@@ -271,6 +335,14 @@ public class RRQuery extends RRMessage {
       return(TYPE_AND);
     }
     return(TYPE_OR);
+  }
+
+
+  /**
+   * Convert from include/exclude type value into a string.
+   */
+  private String typeToString(int type) {
+    return(type == TYPE_AND ? "and" : "or");
   }
 
 

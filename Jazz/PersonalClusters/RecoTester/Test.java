@@ -74,20 +74,6 @@ public class Test implements RecoListener {
     _controller.output("QUERY", query);
   }
 
-  public void handleRecoError(RecoError err) 
-    throws RecoHandlerException
-  {
-    _controller.output("SYSTEM ERROR", err);
-  }
-
-  public void handleRecoHandlerError(String handler, 
-                                     RRMessage msg, 
-                                     Throwable err) 
-  {
-    _controller.output("HANDLER ERROR", msg);
-    err.printStackTrace();
-  }
-
   // end RecoListener interface
 
 

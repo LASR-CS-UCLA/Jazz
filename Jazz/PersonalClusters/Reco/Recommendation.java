@@ -66,5 +66,9 @@ public class Recommendation {
     return _srcPlevel;
   }
 
+  public String getTypeID() {
+    return(_type);
+  }
+
 }
 

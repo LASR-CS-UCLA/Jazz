@@ -59,6 +59,7 @@ class GuiController implements RecoActionInterface {
 
 
   public void performSendBroadcast() {
+    /*
     RRData msg = 
       RRMessage.createBroadcast(getMyAddress(), getDomain());
     msg.setCorpusSize(getCorpusSize());
@@ -70,6 +71,7 @@ class GuiController implements RecoActionInterface {
       e.printStackTrace();
     }
     output("SEND_BROADCAST");
+    */
   }
 
 

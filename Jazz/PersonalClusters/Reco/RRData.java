@@ -1,5 +1,6 @@
 package Jazz.PersonalClusters.Reco;
 
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -22,10 +23,17 @@ public class RRData extends RRMessage {
 
   private static final int NO_ID = -1;
 
+
+  /* A list of Recommendation objects */
   private List _metas;
+
+  /* Map object ID's to indexes into _domains */
   private HashMap _domainMap;
+
+  /* The domain-item nodes */
   private NodeList _domains;
   
+
 
   /**
    * A data message might be a reply to a query, this checks to see if
@@ -99,9 +107,32 @@ public class RRData extends RRMessage {
   }
 
 
-  protected RRData(RecoAddress source, String domain) {
-    super(source, domain);
+
+  /**
+   * Add RRData specific XML to the message.
+   */
+  protected void subclassAddXML(StringBuffer partial) {
+    for(Iterator i = _metas.iterator(); i.hasNext(); ) {
+      Recommendation r = (Recommendation) i.next();
+      partial.append("<item id=\"").append(r.getObjectID()).append("\">\n");
+      setIfNotNull(r.getPrefLevel(), partial, "preflevel");
+      setIfNotNull(r.getSourcePseudonym(), partial, "source");
+      setIfNotNull(r.getSourcePrefLevel(), partial, "source-preflevel");
+      setIfNotNull(r.getTypeID(), partial, "type");
+    }
+
+    for(Iterator i = _domainMap.entrySet().iterator(); i.hasNext(); ) {
+      Map.Entry ent = (Map.Entry) i.next();
+      partial.append("<domain-item id=\"").append(ent.getKey()).append("\"");
+      partial.append(">\n");
+      Node entNode = _domains.item(((Integer) ent.getValue()).intValue());
+
+      // TODO: convert entNode to string.
+      partial.append(entNode.toString());
+    }
   }
+
+
 
   private RRData() { }
 

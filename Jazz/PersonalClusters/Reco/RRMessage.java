@@ -3,6 +3,7 @@ package Jazz.PersonalClusters.Reco;
 
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import javax.xml.parsers.DocumentBuilder;
 
 
 
@@ -65,7 +66,15 @@ public abstract class RRMessage {
 
   /** 
    * This factory method parses an XML formatted reco message into the
-   * appropriate RRMessage subclass.
+   * appropriate RRMessage subclass.  This is a framework method that
+   * ends up calling either RRQuery.parseQuery() or
+   * RRData.parseData().  It is expected that those method will each
+   * call parseCommon() in this class as their first activity.
+   *
+   * @param xml the message as a DOM
+   * @param source the source of the message
+   *
+   * @throw RecoException if something goes wrong.
    */
   public static RRMessage parse(Node xml, RecoAddress source) 
     throws RecoException 
@@ -83,8 +92,23 @@ public abstract class RRMessage {
 
 
 
+  /*
+   * Class initialization.  This could throw a runtime exception.
+   */
+  static {
+    try {
+      _builder = XML.createLenientBuilder();
+    }
+    catch(XML.XMLException e) {
+      throw(new RuntimeException("RRMessage failed to get XML builder"));
+    }
+  }
+
+
+
   private static final int NO_CORPUS = -1;
 
+  private static DocumentBuilder _builder = null;
 
   private String _domainID;
   private String _queryID;
@@ -93,14 +117,49 @@ public abstract class RRMessage {
   private int _corpusSize;
 
 
+
+
+    
+
+
+
   /**
    * Convert the message into XML format suitable for transmission.
+   * This is another framework method that will fill in the XML
+   * preamble and then make a call to subclassAddXML() before
+   * finishing off the XML.
+   *
    *
    * @return the message wrapped up in a node.
+   *
+   * @throws RecoException if the message cannot be properly converted to
+   * XML.
    */
-  public Node toXML() {
-    throw(new RuntimeException("method not implemented"));
+  public final Node toXML() throws RecoException {
+    StringBuffer buf = new StringBuffer();
+    buf.append("<reco-query>\n");
+    setIfNotNull(_queryID, buf, "queryid");
+    setIfNotNull(_srcNym, buf, "hello");
+    setIfNotNull(_domainID, buf, "domain");
+    setIfNot(_corpusSize, NO_CORPUS, buf, "corpus");
+    
+    subclassAddXML(buf);
+
+    buf.append("</reco-query>");
+    
+    synchronized(_builder) {
+      try {
+        Node n = XML.snippetToNode(buf.toString(), _builder);
+        return(n);
+      }
+      catch(XML.XMLException e) {
+        throw(new RecoException("Problem during XML conversion", e));
+      }
+    }
   }
+
+
+
 
 
   /**
@@ -136,16 +195,6 @@ public abstract class RRMessage {
   }
 
 
-  /**
-   * Factory method to create a broadcast message.
-   *
-   * @param addr the local address.
-   * @param domain the domain of the message.
-   */
-  public static RRData createBroadcast(RecoAddress addr, String domain) {
-    RRData d = new RRData(addr, domain);
-    return(d);
-  }
 
 
   /**
@@ -158,11 +207,6 @@ public abstract class RRMessage {
   public abstract void notifyListener(RecoListener l) 
     throws RecoHandlerException;
 
-
-  protected RRMessage(RecoAddress source, String domain) {
-    _srcAddr = source;
-    _domainID = domain;
-  }
 
 
   /**
@@ -191,6 +235,11 @@ public abstract class RRMessage {
 
   /**
    * Parse attributes common to both reco-query and reco-data.
+   *
+   * <p>
+   *
+   * This is a framework method: we expect the subclasses to call this
+   * as part of their parse() routines.
    */
   protected void parseCommon(Node xml, RecoAddress source) 
     throws RecoException 
@@ -203,6 +252,53 @@ public abstract class RRMessage {
     setCorpusSize(XML.getTagValueAsInt(xml, "corpus", NO_CORPUS));
   }
 
+
+  /**
+   * Subclasses must implement this method and use it to add their
+   * specific XML tags to the XML string passed in.  This is a
+   * framework method; it is called by RRMessage.toXML().
+   *
+   * @param partial a partially complete XML structure in string form.
+   * Child is free to add to this.  When this method returns, toXML()
+   * will finish off the XML block in and return it.
+   *
+   * @throws RecoException if it is not possible to convert to XML.
+   */
+  protected abstract void subclassAddXML(StringBuffer partial)
+    throws RecoException;
+
+
+  /**
+   * Create an XML tag if the specified object is not null.
+   *
+   * @param v the object to put in the tag unless it is null.
+   * @param buf the buffer to add the tag to (MODIFIED).
+   * @param tag the tag name.
+   */
+  protected void setIfNotNull(Object v, StringBuffer buf, String tag) {
+    if (v != null) {
+      buf.append("<").append(tag).append(">").append(v.toString());
+      buf.append("</").append(tag).append(">\n");
+    }
+  }
+
+
+  /**
+   * Create an XML tag if the specified integer value is not equal to
+   * the skip value.
+   *
+   * @param v an interger value.
+   * @param skipv the "skip" value.  A tag will only be created in buf
+   * if <code>(v not equal skipv)</code>.
+   * @param buf the buffer to add the tag to (MODIFIED).
+   * @param tag the tag name.
+   */
+  protected void setIfNot(int v, int skipv, StringBuffer buf, String tag) {
+    if (v != skipv) {
+      buf.append("<").append(tag).append(">").append(Integer.toString(v));
+      buf.append("</").append(tag).append(">\n");
+    }
+  }
 
 
 

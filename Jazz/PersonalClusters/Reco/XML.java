@@ -118,6 +118,22 @@ public class XML {
   public static Node snippetToNode(String snippet) 
     throws XMLException
   {
+    return(snippetToNode(snippet, createLenientBuilder()));
+  }
+
+
+  /**
+   * Given a snippet of well-formed XML, convert it to a node using
+   * the builder provided.
+   *
+   * @param snippet a snippet of XML.
+   * @param bldr a DocumentBuilder to use to create a DOM.
+   * @return a Node in a private document.
+   * @throws XMLException if anything goes wrong.
+   */
+  public static Node snippetToNode(String snippet, DocumentBuilder bldr) 
+    throws XMLException
+  {
     StringBuffer buf = new StringBuffer();
     buf.append("<?xml version=\"1.0\"?>\n");
     buf.append(snippet).append("\n");
@@ -125,7 +141,6 @@ public class XML {
     InputSource xsrc = 
       new InputSource(new StringReader(buf.toString()));
     
-    DocumentBuilder bldr = createLenientBuilder();
     try {
       Document dom = bldr.parse(xsrc);
       return(dom.getDocumentElement());
