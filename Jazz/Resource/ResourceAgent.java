@@ -3,9 +3,6 @@
 // Jaideep Dharap (jaideep@cs.ucla.edu)
 // Local Resource Manager for the Jazz Architecture
 
-// The Local Resolver is the main component of the 
-// local resource management architecture.
-// Functions :- TBW
 
 package Jazz.Resource;
 import java.util.*;
