@@ -33,6 +33,14 @@ import Jazz.Resource.ResourceMessageHandler;
  * reply, he must also be registered as a listener for the proper
  * domain in order to get the reply.  RecoReceipts objects can be used
  * to match a query with a reply.
+ *
+ * <p>
+ *
+ * The RecoAgent interfaces with the Jazz layer via a
+ * ResourceMessageHandler class.  This must be set using the the
+ * <code>setMessageHandler()</code> method.  This interface may
+ * change.
+ *
  * 
  *
  * @author mathiask@cs.ucla.edu
@@ -152,7 +160,7 @@ public class RecoAgent {
   
   private static RecoAgent _instance;
   private static final byte[] _lock = new byte[0];
-  private static ResourceMessageHandler _handler;
+  private static ResourceMessageHandler _handler = null;
 
   private static int _idspinner = 0;
   private static final byte[] _idlock = new byte[0];
