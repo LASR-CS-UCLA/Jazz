@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoReqId.java,v 1.1 2003/01/09 22:51:11 scottm Exp $
+ * $Id: DemoReqId.java,v 1.2 2003/01/15 01:50:21 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoReqId.java
@@ -95,5 +95,21 @@ public class DemoReqId
     // System.out.println("DemoReqId.compareTo() returns " + retval);
 
     return retval;
+  }
+
+  /// Pretty printer
+  public String toString()
+  {
+    StringBuffer	result = new StringBuffer();
+
+    result.append("0x");
+    for (int i = 0; i < id_.length; ++i) {
+      if (id_[i] >= 0 && id_[i] < 0x10)
+	result.append("0");
+
+      result.append(Integer.toHexString((int) (id_[i] & 0xff)));
+    }
+
+    return result.toString();
   }
 }

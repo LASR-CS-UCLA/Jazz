@@ -39,6 +39,8 @@ import org.aero.JFLAPPS.ForwDirective;
 
 import Jazz.LocalArea.MessageHandler;
 
+import Jazz.Util.Instrumenter;
+
 /// FService object
 /**
  * @ingroup jni_impl
@@ -467,22 +469,26 @@ public class FService extends Service
     NSpaceChain		decomp_name = decompose(res_name);
     // Create the DemoAppData request
     DemoAppData		request = new DemoAppData(msg);
+    DemoReqId		req_id = request.getRequestId();
+    String		req_id_str = req_id.toString();
 
     // Acquire the forwarding token required to send the request
     AbsForwardToken	forw_token;
 
+    Instrumenter.message("service", "send_request|get_forwtoken|call|DefForwDirective|" + req_id_str);
     forw_token = get_forwardtoken(decomp_name, Service.default_context, new DefForwDirective());
+    Instrumenter.message("service", "send_request|get_forwtoken|return|DefForwDirective|" + req_id_str);
 
     try {
+      Instrumenter.message("service", "send_request|send_appdata|call|" + req_id.toString());
       forw_token.send_appdata(this, request, ForwardToken.APP_REQUEST);
+      Instrumenter.message("service", "send_request|send_appdata|return|" + req_id.toString());
 
       // Add the request to the service's outstanding request map,
       // expecting a reply in the future. Local outstanding requests and
       // remote outstanding requests are disambiguated by a null
       // vs. non-null forwarding token.
 
-      DemoReqId		req_id = request.getRequestId();
-      
       requests_.put(req_id, new OutstandingRequest(request, null));
 
       /*
@@ -506,6 +512,7 @@ public class FService extends Service
   public synchronized void recv_request(ForwardToken in_token, app_data_tag request)
   {
     DemoAppData		app_data = (DemoAppData) request;
+    String		req_id_str = app_data.getRequestId().toString();
 
     if (logger_ != null) {
       in_token.dump(logger_, 0);
@@ -525,9 +532,11 @@ public class FService extends Service
 	logger_.continue_line("Resource belongs to local peer, sending reply.");
         logger_.continue_line("DemoAppData payload: '" + app_data.getMessage() + "'");
       }
+
       jazzHandler.overlayUpCall(app_data.getMessage());
       System.out.println("Returned from UPCALL");
       LFactorProtoCustom.update_each_load_factor(layer(),this,decomp_name,Service.default_context,0.9);
+
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -547,11 +556,13 @@ public class FService extends Service
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
       try {
+	Instrumenter.message("service", "send_reply|send_appdata|call|" + req_id_str);
 	reply_token.send_appdata(this, app_data, ForwardToken.REPLY_HEADER);
-
-	DemoReqId		req_id = app_data.getRequestId();
+	Instrumenter.message("service", "send_reply|send_appdata|return|" + req_id_str);
 
 	/*
+	  DemoReqId		req_id = app_data.getRequestId();
+
 	  System.out.println("Sent reply for request ID:");
 	  HexDump.dump(System.out, req_id.getByteArray());
 	*/
@@ -576,9 +587,16 @@ public class FService extends Service
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 	AbsForwardToken	forw_token;
+	ForwDirective	directive = ((FlappsInterface) layer()).getForwardingDirective();
+	String		directive_name = ((FlappsInterface) layer()).getForwardingDirectiveName();
 
-	forw_token = reforward(decomp_name, in_token, Service.default_context, ((FlappsInterface) layer()).getForwardingDirective());
+	Instrumenter.message("service", "reforward|call|" + directive_name + "|" + req_id_str);
+	forw_token = reforward(decomp_name, in_token, Service.default_context, directive);
+	Instrumenter.message("service", "reforward|return|" + directive_name + "|" + req_id_str);
+
+	Instrumenter.message("service", "reforward|send_appdata|call|" + req_id_str);
 	forw_token.send_appdata(this, app_data, ForwardToken.APP_REQUEST);
+	Instrumenter.message("service", "reforward|send_appdata|return|" + req_id_str);
 
 	if (logger_ != null) {
 	  logger_.continue_line("Not a local peer resource, reforwarding");
@@ -629,7 +647,9 @@ public class FService extends Service
 	DemoErrorData	err_data = new DemoErrorData(forw_exc.reasonCode(), app_data.getRequestId());
 
 	try {
+	  Instrumenter.message("service", "error|send_appdata|call|" + req_id_str);
 	  err_token.send_appdata(this, err_data, ForwardToken.ERROR_HEADER);
+	  Instrumenter.message("service", "error|send_appdata|return|" + req_id_str);
 	}
 
 	catch (null_service_object svc_exc) {
@@ -669,7 +689,7 @@ public class FService extends Service
     OutstandingRequest	outstanding = (OutstandingRequest) requests_.get(req_id);
 
     if (outstanding != null) {
-      DemoAppData	reply_data = outstanding.getRequest();
+      DemoAppData		reply_data = outstanding.getRequest();
       XApplicationForwToken	reply_token = outstanding.getReplyToken();
 
       if (reply_token == null) {

@@ -87,6 +87,15 @@ public class FlappsInterface extends FrameInetLayer
   public final int	USE_PROP_LATENCY = 4;
   public final int	USE_PROP_LOADLAT = 5;
 
+  static final String	directive_names[] = {
+    "DefForwDirective",			// 0
+    "LeastLoadForwDirective",		// 1
+    "PropLoadForwDirective",		// 2
+    "LeastLatencyForwDirective",	// 3
+    "PropLatencyForwDirective",		// 4
+    "PropLoadLatencyForwDirective"	// 5
+  };
+
   /// Currently selected forwarding and reforwarding directive
   int 			selected_directive = 0;
 
@@ -324,10 +333,14 @@ public class FlappsInterface extends FrameInetLayer
   // Send request
   public void propogateQuery(String request, byte []msg)
   {
-    NSpaceChain decompName = fService.decompose(request);
-    NSpaceChain               decomp_name;
-    AbsForwardToken           forw_token;
-    DemoAppData message = new DemoAppData(msg);
+    NSpaceChain 	decompName = fService.decompose(request);
+    NSpaceChain		decomp_name;
+    AbsForwardToken	forw_token;
+    DemoAppData		message = new DemoAppData(msg);
+    ForwDirective	directive = getForwardingDirective();
+    String		directive_name = getForwardingDirectiveName();
+    String		req_id_str = message.getRequestId().toString();
+
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // This is where the application sends a request. First, the resource
     // name is decomposed. Then, a forwarding token is generated via the
@@ -340,7 +353,6 @@ public class FlappsInterface extends FrameInetLayer
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     decomp_name = fService.decompose(request);
-    ForwDirective directive = getForwardingDirective();
 
     try {
       //++DEBUG++
@@ -348,8 +360,13 @@ public class FlappsInterface extends FrameInetLayer
       // fService.dump();
       //++DEBUG++
 
+      Instrumenter.message("service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str);
       forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
+      Instrumenter.message("service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str);
+
+      Instrumenter.message("service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str);
       forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
+      Instrumenter.message("service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str);
     }
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -391,49 +408,51 @@ public class FlappsInterface extends FrameInetLayer
     }
   }
 
+  /// Return forwading directive object specified by selected_directive
   public ForwDirective getForwardingDirective()
-  {  
+  {
     ForwDirective	directive = null;
-    String		directive_name = null;
 
     switch (selected_directive) {
     case USE_DEFAULT_DIRECTIVE:
       directive = new DefForwDirective();
-      directive_name = "USE_DEFAULT_DIRECTIVE";
       break;
     case USE_LEAST_LOAD:
       directive = new LeastLoadForwDirective(Service.default_context);
-      directive_name = "USE_LEAST_LOAD";
       break;
 
     case USE_PROP_LOAD:
       directive = new PropLoadForwDirective(Service.default_context);
-      directive_name = "USE_PROP_LOAD";
       break;
 
     case USE_LEAST_LATENCY:
       directive = new LeastLatencyForwDirective(Service.default_context);
-      directive_name = "USE_LEAST_LATENCY";
       break;
 
     case USE_PROP_LATENCY:
       directive = new PropLatencyForwDirective(Service.default_context);
-      directive_name = "USE_PROP_LATENCY";
       break;
 
     case USE_PROP_LOADLAT:
       directive = new PropLoadLatencyForwDirective(Service.default_context);
-      directive_name = "USE_PROP_LOADLAT";
       break;
     }
 
-    System.out.println("Using forwarding directive: " + directive_name);
     return directive;
   }
 
   public void setForwardingDirective(int type)
   {
         selected_directive = type;
+  }
+
+  /// Return pretty printed name of forwarding directive
+  public String getForwardingDirectiveName()
+  {
+    if (selected_directive >= USE_DEFAULT_DIRECTIVE && selected_directive <= USE_PROP_LOADLAT)
+      return directive_names[selected_directive];
+    else
+      return "--unknown--";
   }
 
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.4 2003/01/14 03:04:21 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.5 2003/01/15 01:50:21 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -69,7 +69,7 @@ public class FInetNetIntf
   /// Instrument when a routing update started
   public void start_send_update()
   {
-    Instrumenter.message("intf_route", "start");
+    Instrumenter.message("intf_route", "start_update");
     super.start_send_update();
   }
 
@@ -91,15 +91,14 @@ public class FInetNetIntf
   /// Instrument when application data was sent
   public synchronized void send_appdata(Service service, ForwardToken out_token, app_data_tag app_data, int hdr_type)
   {
-    DemoAppData		our_data = (DemoAppData) app_data;
-
+    Instrumenter.message("intf_appdata", "send " + ((DemoAppData) app_data).getRequestId().toString());
     super.send_appdata(service, out_token, app_data, hdr_type);
   }
 
   /// Receive application data, demux to appropriate Service object
   public void recv_appdata(XApplicationForwToken token, ByteArray_input_feed byte_feed)
   {
-    // System.out.println("In FInetIntf recv_appdata : Start");
+    Instrumenter.message("intf_appdata", "recv_appdata");
 
     try {
       // Read the forwarding header, returning the FLAPPS header type
@@ -109,11 +108,10 @@ public class FInetNetIntf
       if (header_type == ForwardToken.APP_REQUEST) {
 	// Read the request, hand off to the Service object
 
-	// System.out.println("In FInetIntf recv_appdata : APP_REQUEST");
-
 	DemoAppData  app_data = new DemoAppData();
 
 	app_data.unserialize(byte_feed);
+	Instrumenter.message("intf_appdata", "recv_request " + app_data.getRequestId().toString());
 	service.recv_request(token, app_data);
       } else if (header_type == ForwardToken.REPLY_HEADER) {
 	// Read the reply, hand off to the Service object
@@ -122,6 +120,7 @@ public class FInetNetIntf
 	DemoAppData		app_data = new DemoAppData();
 
 	app_data.unserialize(byte_feed);
+	Instrumenter.message("intf_appdata", "recv_reply " + app_data.getRequestId().toString());
 	service.recv_reply(token, app_data);
       } else if (header_type == ForwardToken.ERROR_HEADER) {
 	// System.out.println("In FInetIntf recv_appdata : APP_ERROR");
@@ -129,6 +128,7 @@ public class FInetNetIntf
 	DemoErrorData	err_data = new DemoErrorData();
 
 	err_data.unserialize(byte_feed);
+	Instrumenter.message("intf_appdata", "recv_error " + err_data.getRequestId().toString());
 	service.recv_error(token, err_data);
       }
     }

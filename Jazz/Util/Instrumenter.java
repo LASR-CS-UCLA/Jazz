@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.4 2003/01/14 04:00:26 scottm Exp $
+ * $Id: Instrumenter.java,v 1.5 2003/01/15 01:50:22 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -34,7 +34,7 @@ import java.util.LinkedList;
 public class Instrumenter
 {
   /// Default instrumentation logging file
-  static public final String	DEF_INSTRUMENT_LOG = "/tmp/Jazz.instrumentation.log";
+  static public String		DEF_INSTRUMENT_LOG = null;
 
   /// Globally visible Instrumenter
   public static Instrumenter	instrumenter_ = null;
@@ -50,6 +50,17 @@ public class Instrumenter
 
   /// Thread that writes the log queue to the log file
   LogWriter			log_writer_ = null;
+
+  //----------------------------------------------------------------------
+
+  static {
+    String			user_name = System.getProperty("user.name");
+
+    if (user_name == null)
+      user_name = "unknown";
+
+    DEF_INSTRUMENT_LOG = "/tmp/Jazz.instrument-" + user_name + ".log";
+  }
 
   //----------------------------------------------------------------------
   /// Constructor that uses the default logging file
