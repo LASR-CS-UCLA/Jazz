@@ -11,12 +11,14 @@ import Jazz.Message.*;
 
 public class ClusterPeer {
   byte [] clusterHeadAddress;
-  
-  public ClusterPeer(){
+  NetworkInterface netIntf;  
+  public ClusterPeer(NetworkInterface netInterface){
     Utilities.debug("In ClusterAgent constructor" );
+    netIntf = netInterface;
   }
 
   public void detectPeers(){
+    netIntf.detectNetworkPeers();
     Utilities.debug("In ClusterAgent detectPeers" );
   }
   
