@@ -1,23 +1,18 @@
-#------------------------------------------------------------------------
-# Makefile
-#
-# This is a convenience make file to execute builds in this subdirectory.
-# N.B. The actual rule for doing this is contained in submod.mk.
-#
-# (c) 2000-2002 Scott Michel and The Aerospace Corporation
-# All Rights Reserved.
-#
-# Licensing of this source code is not yet determined. Copying,
-# publication, or redistribution in any form is strictly prohibited.
-#
-# $Id: Makefile,v 1.1 2003/01/09 22:51:11 scottm Exp $
-#------------------------------------------------------------------------
+SUBDIRS = `find . -type d ! -name "." ! -name "CVS" -print -prune`
 
-all:
-	@(cd ../..; $(MAKE) jni-example-submod)
+JAZZ_DIRS = 
+
+all:jazz  
+	javac -g *.java
+
+jazz:
+	for i in $(JAZZ_DIRS) ; do cd $$i ; $(MAKE) ; cd .. ; done
+
+tags:
+	for i in $(SUBDIRS) ; do cd $$i ; $(MAKE) $@ ; cd .. ; done
+	find . -name CVS -prune -o -name "*.java" -print | etags -
 
 clean:
-	@(cd ../..; $(MAKE) jni-example-submod-clean)
-
-install:
-	@(cd ../..; $(MAKE) jni-example-submod-install)
+	for i in $(SUBDIRS) ; do cd $$i ; $(MAKE) $@ ; cd .. ; done
+	rm -f TAGS *.class
+	rm -f *.log *.log~ 
