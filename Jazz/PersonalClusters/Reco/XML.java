@@ -1,9 +1,10 @@
 package Jazz.PersonalClusters.Reco;
 
-
+import java.io.InputStream;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -77,6 +78,35 @@ public class XML {
 
 
   /**
+   * Helper method to parse from an input stream.  The main benefit that
+   * this method provides is the collapsing of all the different
+   * exceptions into a single XMLException.
+   *
+   * @param builder your builder.
+   * @param in an input stream with XML on it.
+   * @return A document (Same as DocumentBuilder.parse(InputStream)).
+   *
+   * @throws XMLException should parsing fail.
+   */
+  public static Document parse(DocumentBuilder builder, InputStream in) 
+    throws XML.XMLException
+  {
+    try {
+      return(builder.parse(in));
+    }
+    catch(IOException e) {
+      throw(new XMLException("I/O Error occured during parsing", e));
+    }
+    catch(SAXException e) {
+      throw(new XMLException("SAX Error occured during parsing", e));
+    }
+    catch(IllegalArgumentException e) {
+      throw(new XMLException("Illegal Arg Error occured during parsing", e));
+    }
+  }
+
+
+  /**
    * Given a snippet of well-formed XML, convert it to a node.
    * Internally we will create a document and then return the document
    * element.
@@ -137,6 +167,35 @@ public class XML {
       throw(new XMLException("toString() failure", e));
     }
   }
+
+
+
+  /**
+   * Convert a node to byte array form.  This will produce a valid XML
+   * document.  
+   *
+   * @param n a node.
+   * @param xformer your transformer.
+   * @return array of bytes.
+   */
+  public static byte[] toByteArray(Node n, Transformer xformer) 
+    throws XMLException 
+  {
+    try {
+      ByteArrayOutputStream buf = new ByteArrayOutputStream();
+      Result xout = new StreamResult(buf);
+
+      xformer.transform(new DOMSource(n), xout);
+      return(buf.toByteArray());
+    }
+    catch(TransformerConfigurationException e) {
+      throw(new XMLException("toByteArray() failure", e));
+    }
+    catch(TransformerException e) {
+      throw(new XMLException("toByteArray() failure", e));
+    }
+  }
+
 
 
 

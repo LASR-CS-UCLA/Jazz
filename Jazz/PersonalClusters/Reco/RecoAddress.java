@@ -14,4 +14,8 @@ public interface RecoAddress {
    */
   String getPseudonym();
 
+  byte[] getJazzAddress();
+
+  void setPseudonym(String nym);
+
 }

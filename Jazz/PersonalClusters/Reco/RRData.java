@@ -113,13 +113,15 @@ public class RRData extends RRMessage {
    * @param xml the raw xml message.
    * @throws RecoException if there is a parseing error.
    */
-  protected static RRData parseData(Node xml) throws RecoException {
+  protected static RRData parseData(Node xml, RecoAddress source) 
+    throws RecoException 
+  {
     if (xml.getNodeType() != Node.ELEMENT_NODE) {
       /* This shouldn't happen */
       throw(new RecoException("BAD ERROR - call to parseQuery was not passed an XML Element."));
     }
     RRData d = new RRData();
-    d.parseCommon(xml);
+    d.parseCommon(xml, source);
 
     NodeList metaitems = ((Element) xml).getElementsByTagName("item");
     d.parseMetaItems(d.getSourceAddress().toString(), metaitems);

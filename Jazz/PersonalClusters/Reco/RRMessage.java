@@ -67,13 +67,15 @@ public abstract class RRMessage {
    * This factory method parses an XML formatted reco message into the
    * appropriate RRMessage subclass.
    */
-  public static RRMessage parse(Node xml) throws RecoException {
+  public static RRMessage parse(Node xml, RecoAddress source) 
+    throws RecoException 
+  {
     String name = xml.getNodeName();
     if ("reco-query".equals(name)) {
-      return(RRQuery.parseQuery(xml));
+      return(RRQuery.parseQuery(xml, source));
     }
     if ("reco-data".equals(name)) {
-      return(RRData.parseData(xml));
+      return(RRData.parseData(xml, source));
     }
 
     throw(new RecoException("Unknown message type: " + name));
@@ -87,6 +89,7 @@ public abstract class RRMessage {
   private String _domainID;
   private String _queryID;
   private RecoAddress _srcAddr;
+  private String _srcNym;
   private int _corpusSize;
 
 
@@ -109,8 +112,7 @@ public abstract class RRMessage {
 
 
   /**
-   * Get the source address (pseudonym) in specified in the reco
-   * message.
+   * Get the source address specified in the reco message.
    *
    * @return the source address in the reco message.
    */
@@ -190,13 +192,14 @@ public abstract class RRMessage {
   /**
    * Parse attributes common to both reco-query and reco-data.
    */
-  protected void parseCommon(Node xml) throws RecoException {
+  protected void parseCommon(Node xml, RecoAddress source) 
+    throws RecoException 
+  {
+    _srcAddr = source;
     _queryID = XML.getTagValue(xml, "queryid");
     _domainID = XML.getTagValue(xml, "domain");
-    String nym = XML.getTagValue(xml, "hello");
-    if (nym != null) {
-      _srcAddr = new AddressImpl(nym);
-    }
+    _srcNym = XML.getTagValue(xml, "hello");
+    _srcAddr.setPseudonym(_srcNym);
     setCorpusSize(XML.getTagValueAsInt(xml, "corpus", NO_CORPUS));
   }
 

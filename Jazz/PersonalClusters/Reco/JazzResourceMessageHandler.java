@@ -28,7 +28,7 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
    * This method is not used.
    */
   public void receiveMessage(Message msg) { 
-    throw(new RuntimeException("Programmer error - method not written"));
+    throw(new RuntimeException("Programmer error - method not used."));
   }
 
 
@@ -44,7 +44,16 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
                         messageChannel);		
         byte []newMsg = messageChannel.receiveMessage();
         Message jazzQuery = new Message(newMsg);
-        _agent.deliver(jazzQuery);
+        Envelope env = null;
+        try {
+          env = Envelope.enclose(jazzQuery);
+        }
+        catch(RecoException e) {
+          Utilities.debug("Message discarded by Reco: " + e.getMessage());
+        } 
+        if (env != null) {
+          _agent.deliver(env);
+        }
       }
     }
     catch(Exception e) {

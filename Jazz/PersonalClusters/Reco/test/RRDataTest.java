@@ -46,7 +46,7 @@ public class RRDataTest extends TestCase {
          "  </domain-item>\n" +
          "</reco-data>\n");
 
-      RRMessage msg = RRMessage.parse(n);
+      RRMessage msg = RRMessage.parse(n, RRMessageTest.DUMMY_ADDR);
       assertNotNull(msg);
       assertTrue(msg instanceof RRData);      
       RRData data = (RRData) msg;

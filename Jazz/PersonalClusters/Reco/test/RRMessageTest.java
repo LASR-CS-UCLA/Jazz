@@ -17,6 +17,27 @@ import Jazz.PersonalClusters.Reco.*;
 public class RRMessageTest extends TestCase {
 
 
+  /**
+   * This is used by other tests too.
+   */
+  public static RecoAddress DUMMY_ADDR =
+    new RecoAddress() {
+      private String __nym;
+      public String getPseudonym() {
+        return(__nym);
+      }
+      public byte[] getJazzAddress() {
+        return(null);
+      }
+      public void setPseudonym(String nym) { 
+        __nym = nym;
+      }     
+      public String toString() {
+        return(getPseudonym());
+      }
+    };
+  
+
   public static Test suite() {
     return new TestSuite(RRMessageTest.class);
   }
@@ -29,8 +50,8 @@ public class RRMessageTest extends TestCase {
     try {
       Node n = buildQuery();
       System.out.println("Original:\n" + XML.toString(n));
-      
-      RRMessage msg = RRMessage.parse(n);
+            
+      RRMessage msg = RRMessage.parse(n, DUMMY_ADDR);
       assertNotNull(msg);
       assertEquals("music", msg.getDomainID());      
       assertEquals("julian", msg.getSourceAddress().toString());

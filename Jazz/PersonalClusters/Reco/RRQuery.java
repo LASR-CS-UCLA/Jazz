@@ -150,14 +150,16 @@ public class RRQuery extends RRMessage {
    *
    * @param xml must be an XML "reco-query" block.
    */
-  protected static RRQuery parseQuery(Node xml) throws RecoException {
+  protected static RRQuery parseQuery(Node xml, RecoAddress source) 
+    throws RecoException 
+  {
     if (xml.getNodeType() != Node.ELEMENT_NODE) {
       /* This shouldn't happen */
       throw(new RecoException("BAD ERROR - call to parseQuery was not passed an XML Element."));
     }
     RRQuery q = new RRQuery();
     try {
-      q.parseCommon(xml);
+      q.parseCommon(xml, source);
       q._maxResults = XML.getTagValueAsInt(xml, "max", NO_MAX);
 
       Iterator itr = XML.getTagValues((Element) xml, "preflevel");

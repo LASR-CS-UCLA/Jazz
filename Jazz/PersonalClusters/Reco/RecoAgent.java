@@ -39,21 +39,6 @@ import Jazz.Message.Message;
 public class RecoAgent {
 
 
-  /**
-   * Placeholder for the broadcast address: I'm not sure yet how
-   * addresses will work.
-   *
-   * This address has to make sense to jazz.
-   */
-  private RecoAddress BCAST_ADDR =
-    new RecoAddress() {
-      public String getPseudonym() {
-        return("*");
-      }      
-      public String toString() {
-        return(getPseudonym());
-      }
-    };
 
 
   /**
@@ -137,12 +122,12 @@ public class RecoAgent {
     public void run() {      
       try {
         while(__keepGoing) {
-          RRMessage msg = null;
+          Envelope msg = null;
           synchronized(_inputQueue) {
             if (_inputQueue.isEmpty()) {
               _inputQueue.wait();
               if (__keepGoing && (!_inputQueue.isEmpty())) {
-                msg = (RRMessage) _inputQueue.removeFirst();
+                msg = (Envelope) _inputQueue.removeFirst();
               }
             }
           }
@@ -268,7 +253,7 @@ public class RecoAgent {
   {
     String qid = nextQueryID();
     query.setQueryID(qid);
-    Envelope e = Envelope.enclose(addr, query, qid);
+    Envelope e = Envelope.enclose(addr, query);
     RecoReceipt r = queueForOutput(e);
     return(r);
   }
@@ -286,7 +271,7 @@ public class RecoAgent {
   public RecoReceipt sendBroadcast(RRData data) 
     throws RecoException
   {
-    Envelope e = Envelope.enclose(BCAST_ADDR, data);
+    Envelope e = Envelope.enclose(AddressImpl.BCAST_ADDR, data);
     RecoReceipt r = queueForOutput(e);
     return(r);
   }
@@ -338,11 +323,12 @@ public class RecoAgent {
    *
    * @param msg a message from the Jazz layer.
    */
-  public void deliver(Message msg) {
-    System.err.println("RECO: New message from Jazz!");
-
-    // Convert message into either en Envelope or a RRMessage.
-    // Then put the message into the inputqueue.
+  public void deliver(Envelope msg) {
+    System.err.println("RECO: New message from Jazz!");    
+    synchronized(_inputQueue) {
+      _inputQueue.addLast(msg);
+      _inputQueue.notify();
+    }
   }
 
 
@@ -369,10 +355,7 @@ public class RecoAgent {
    * @param env an Envelope with a message in it.
    */
   private void sendMessageToJazz(Envelope env) {
-    System.err.println(":::RecoAgent->Jazz::: \n" + 
-                       "     id: " + env.getID() + "\n" +
-                       "   addr: " + env.getAddress() + "\n" +
-                       "    msg: " + env.getMessage());
+    System.err.println(":::RecoAgent->Jazz:::");
 
     // If an error occurs here, I need to send the appropriate message
     // to a listener.
@@ -393,11 +376,13 @@ public class RecoAgent {
    * This method forwards a message from the Jazz (presumably) system
    * to any listeners.  
    *
-   * This method is called from the dispatch thread.
+   * This method should only be called from the dispatch thread.
    */
-  private void sendMessageToListeners(RRMessage msg) {
+  private void sendMessageToListeners(Envelope en) {
     System.err.println(":::Jazz->RecoAgent::: \n" + 
-                       "    msg: " + msg);
+                       "    msg: " + en);
+
+    RRMessage msg = en.getRRMessage();
 
     synchronized(_listenerlock) {
       // First, tell all monitors

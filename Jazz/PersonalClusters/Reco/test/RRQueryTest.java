@@ -30,7 +30,7 @@ public class RRQueryTest extends TestCase {
     try {
       Node n = buildQuery();
       
-      RRMessage msg = RRMessage.parse(n);
+      RRMessage msg = RRMessage.parse(n, RRMessageTest.DUMMY_ADDR);
       assertNotNull(msg);
       assertTrue(msg instanceof RRQuery);
       
