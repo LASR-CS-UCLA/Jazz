@@ -12,6 +12,7 @@ import Jazz.Message.*;
 public class ClusterPeer extends Thread{
   byte [] clusterHeadAddress;
   ClusterHead clusterHead;
+  boolean isClusterHead;
   NetworkInterface netIntf; 
   JazzAgent myJazzAgent;
  
@@ -20,10 +21,7 @@ public class ClusterPeer extends Thread{
     Utilities.debug("In ClusterPeer constructor" );
     netIntf = netInterface;
     myJazzAgent = jazzAgent;
-    if(head) {
-       clusterHead = new ClusterHead(netIntf,jazzAgent);
-       clusterHeadAddress = clusterHead.address();
-    }
+    isClusterHead = head;
   }
 
   public void detectPeers(){
@@ -32,7 +30,12 @@ public class ClusterPeer extends Thread{
   }
   
   public void detectClusterHead(){
-    netIntf.detectClusterHead();
+    if(isClusterHead) {
+       clusterHead = new ClusterHead(netIntf,myJazzAgent);
+       clusterHeadAddress = clusterHead.address();
+       clusterHead.start();
+    }
+    //netIntf.detectClusterHead();
     Utilities.debug("In ClusterPeer detectClusterHead" );
   }
 
