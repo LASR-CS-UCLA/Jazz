@@ -55,7 +55,7 @@ public class JTreeTable extends JTable {
         }); 
 
         // Make the tree and table row heights the same. 
-        tree.setRowHeight(getRowHeight());
+        tree.setRowHeight(this.getRowHeight());
         this.setIntercellSpacing(new Dimension(0, 0));                 
 
         // Install the tree editor renderer and editor. 
@@ -169,7 +169,7 @@ public class JTreeTable extends JTable {
         }
 
         public void paint(Graphics g) {
-            g.translate(0, -visibleRow * getRowHeight());
+            g.translate(0, -visibleRow * this.getRowHeight());
             super.paint(g);
         }
 
@@ -179,9 +179,9 @@ public class JTreeTable extends JTable {
                                                        boolean hasFocus,
                                                        int row, int column) {
             if(isSelected)
-                setBackground(table.getSelectionBackground());
+                this.setBackground(table.getSelectionBackground());
             else
-                setBackground(table.getBackground());
+                this.setBackground(table.getBackground());
        
             visibleRow = row;
             return this;

@@ -1,7 +1,7 @@
 #!/bin/sh
 unset CLASSPATH
 
-META_CLASSPATH=../../build/:
+META_CLASSPATH=../../build
 #META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/collections.jar
 #META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/freenet-ext.jar
 #META_CLASSPATH=${META_CLASSPATH}:../../needed-jars/freenet.jar

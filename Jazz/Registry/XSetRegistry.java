@@ -8,6 +8,7 @@ package Jazz.Registry;
 
 import java.io.*;
 import java.util.*;
+import org.w3c.dom.*;
 import ninja.xset.XSetServiceLocal;
 import Jazz.Util.Utilities;
 
@@ -69,7 +70,6 @@ public class XSetRegistry
     path = Utilities.getProperty("XSetRegistryStoreDir");
     if(path==null)
          Utilities.status("XSetRegistry error: storeDir not specified !");
-    System.out.println("XSetRegistry.init(): path = " + path);
     x_set_service = new XSetServiceLocal(path);
     //test (); //testing ......
   }
@@ -121,9 +121,9 @@ public class XSetRegistry
      x_set_service.EnumerateTag(pathArray);
   }
   
-  //public void RemoveDocument(Document d)  {
-  //   x_set_service.RemoveDocument(d);
-  //}
+  public void RemoveDocument(Document d)  {
+     x_set_service.RemoveDocument(d);
+  }
 
   public void RemoveDocument(String xml)  {
      x_set_service.RemoveDocument(xml);

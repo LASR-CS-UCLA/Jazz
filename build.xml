@@ -47,7 +47,6 @@
       </classpath>
 
       <include name="ninja/xset/*.java"/>
-      <exclude name="ninja/xset/XSetClientLocal.java"/>
     </javac>
   </target>
 
@@ -55,7 +54,6 @@
     <jar destfile="${build}/xset.jar">
       <fileset dir="${build}">
 	<include name="ninja/xset/*.class"/>
-	<exclude name="ninja/xset/XSetClientLocal.class"/>
       </fileset>
     </jar>
   </target>
