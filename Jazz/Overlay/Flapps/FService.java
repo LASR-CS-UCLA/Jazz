@@ -34,6 +34,7 @@ import org.aero.JFLAPPS.forward_exception;
 import org.aero.JFLAPPS.missing_forw_behavior;
 import org.aero.JFLAPPS.null_service_object;
 import org.aero.JFLAPPS.null_appdata_object;
+import org.aero.JFLAPPS.LFactorProtoCustom;
 
 import Jazz.LocalArea.MessageHandler;
 
@@ -438,6 +439,7 @@ public class FService extends Service
       }
       jazzHandler.overlayUpCall(app_data.getMessage());
       System.out.println("Returned from UPCALL");
+      LFactorProtoCustom.update_each_load_factor(layer(),this,decomp_name,null,0.9);
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
