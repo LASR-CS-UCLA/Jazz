@@ -4,7 +4,7 @@ package Jazz.PersonalClusters.Reco.test;
 import org.w3c.dom.*;
 import junit.framework.*;
 import Jazz.PersonalClusters.Reco.*;
-
+import java.util.Iterator;
 
 
 
@@ -98,6 +98,54 @@ public class XMLTest extends TestCase {
   }
 
 
+
+
+  public void testGetTagValues() {
+    try {
+      Node n = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch>one</ouch>\n" +
+         "  <ouch>2</ouch>\n" +
+         "  <ouch>ew</ouch>\n" +
+         "</spank>");
+
+      Iterator i = XML.getTagValues((Element) n, "ouch");
+      assertTrue("Nothing returned!", i.hasNext());
+      
+      assertEquals("one", i.next());
+
+      assertTrue("Missing 2 & 3", i.hasNext());      
+      assertEquals("2", i.next());
+
+      assertTrue("Missing 3", i.hasNext());      
+      assertEquals("ew", i.next());
+
+      assertFalse("Too many results", i.hasNext());      
+    }
+    catch(Exception err) {
+      err.printStackTrace();
+      fail(err.toString());
+    }
+  }
+
+
+
+  public void testGetTagAttribute() {
+    try {
+      Node n = XML.snippetToNode
+        ("<spank>\n" +
+         "  <ouch>one</ouch>\n" +
+         "  <touch id=\"xyz\">ew</touch>\n" +
+         "</spank>");
+
+      assertEquals("xyz", XML.getTagAttribute(n, "touch", "id"));
+      assertNull(XML.getTagAttribute(n, "touch", "name"));
+    }
+    catch(Exception err) {
+      err.printStackTrace();
+      fail(err.toString());
+    }
+  }
 
 
 

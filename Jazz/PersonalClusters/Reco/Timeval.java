@@ -8,4 +8,8 @@ package Jazz.PersonalClusters.Reco;
  *
  * @author mathiask@cs.ucla.edu
  */
-public class Timeval { }
+public class Timeval { 
+
+  public static final Timeval ANY = null;
+
+}

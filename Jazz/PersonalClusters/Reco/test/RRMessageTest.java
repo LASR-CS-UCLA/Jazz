@@ -22,6 +22,9 @@ public class RRMessageTest extends TestCase {
   }
 
 
+  /**
+   * Test parsing that is common to both the Query and the Data.
+   */
   public void testParse() {
     try {
       Node n = buildQuery();
@@ -32,6 +35,8 @@ public class RRMessageTest extends TestCase {
       assertEquals("music", msg.getDomainID());      
       assertEquals("julian", msg.getSourceAddress().toString());
       assertEquals(0, msg.getCorpusSize());
+
+      assertTrue("Wrong type", msg instanceof RRQuery);
     }
     catch(Exception err) {
       err.printStackTrace();

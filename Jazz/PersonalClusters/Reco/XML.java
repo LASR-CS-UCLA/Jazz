@@ -1,23 +1,23 @@
 package Jazz.PersonalClusters.Reco;
 
 
+import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
-import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedList;
 import javax.xml.parsers.*;
+import javax.xml.transform.Result;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerConfigurationException;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
-
-import javax.xml.transform.stream.StreamResult;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerConfigurationException;
-import javax.xml.transform.Result;
-import javax.xml.transform.TransformerFactory;
-
-import java.util.LinkedList;
 
 
 /**
@@ -182,6 +182,27 @@ public class XML {
   }
 
 
+
+  /**
+   * Given an element, find all the sub-nodes that have the given
+   * name and return their values in an iterator.
+   *
+   * @param n an element node.
+   * @param name the name of the tag to look for.
+   * @return the values of all the tags with the given name that are
+   * "below" n.
+   */
+  public static Iterator getTagValues(Element n, String name) {
+    ArrayList list = new ArrayList();
+    NodeList els = n.getElementsByTagName(name);
+    for(int i=0; i < els.getLength(); ++i) {
+      Node c = els.item(i);
+      list.add(getTagValue(c));
+    }
+    return(list.iterator());
+  }
+
+
   /**
    * Just like getTagValue, but will attempt to convert to an integer.
    * If there is no tag found with the given name, or if the tag is
@@ -209,6 +230,26 @@ public class XML {
 
 
   /**
+   * Lookup an attribute on a tag.
+   *
+   * @param n a base node (only children of this node are searched).
+   * @param tagname the name of the tag to look for.
+   * @param attrname the name of the attribute on the tag to return.
+   * @return the value of the attribute from the tag, or null if there
+   * is no attribute or no tag.
+   */
+  public static String getTagAttribute(Node n, String tagname, String attrname)
+  {
+    if (!n.hasChildNodes()) {
+      return(null);
+    }    
+    Node tag = findNode(n.getChildNodes(), tagname);
+    return(getAttribute(tag, attrname));
+  }
+
+
+
+  /**
    * Find a node searching level by level (breadth first).
    *
    * @param list a list of nodes
@@ -231,6 +272,27 @@ public class XML {
       }
     }
     return(null);
+  }
+
+
+  /**
+   * Given a node and the name of an attribute, return the value of
+   * the attribute.
+   *
+   * @param n a node
+   * @param name the name of an attribute
+   * @return the value of the attribute or null if there is no
+   * attribute with that name on the node.
+   */
+  private static String getAttribute(Node n, String name) {
+    if (!n.hasAttributes()) {
+      return(null);
+    }
+    Node attr = n.getAttributes().getNamedItem(name);
+    if (attr == null) {
+      return(null);
+    }
+    return(attr.getNodeValue());
   }
 
 
