@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.8 2003/01/17 01:06:07 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.9 2003/01/17 01:07:30 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -77,7 +77,8 @@ public class FInetNetIntf
   public synchronized void send_routechunk(byte[] chunk)
   {
     super.send_routechunk(chunk);
-    Instrumenter.message("intf_route", "sent|" + "|" + chunk.length + "|" + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+    Instrumenter.message("intf_route", "sent|" + chunk.length + "|" + getDestHostDotQuad() +
+    			 "/" + Integer.toString(getRoutePort()));
   }
 
   /// Instrument when a routing update was received
