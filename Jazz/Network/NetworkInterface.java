@@ -54,6 +54,7 @@ public abstract class NetworkInterface {
    */
    // detect network peers ( this will differ for each  network type 
    public abstract void detectNetworkPeers();
+   public abstract void detectClusterHead();
    // setup my node as a cluster peer
    // peerType will indicate whether its a 
    // normal peer = 0
