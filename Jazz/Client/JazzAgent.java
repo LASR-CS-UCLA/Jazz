@@ -72,6 +72,7 @@ public class JazzAgent extends JazzLayer{
      Utilities.status("Creating Network Interface.");
      agentChannel = NetworkInterface.create(myName);  // get announcement channel
      Utilities.status("Running Clustering protocol...");
+     cluster();
 
      Utilities.status("\n ---------- Jazz Agent : Initialition Complete !! ---------\n\n");
      this.start();
@@ -104,10 +105,7 @@ public class JazzAgent extends JazzLayer{
      String reg =  new String(registration.getDescriptor());
      //Utilities.debug("Sending registration to resolver....." + reg);
 
-     if (serverAddress == null) {
-       Utilities.error("Refusing to send reg message to null address!");
-     }
-     else {
+     if (serverAddress != null) {
        registration.replaceDstAddress(serverAddress);
        agentChannel.sendMessage(registration);     
      }
@@ -124,10 +122,7 @@ public class JazzAgent extends JazzLayer{
         //queryLocalCache(query);
      }
      
-     if (serverAddress == null) {
-       Utilities.error("Refusing to send query to null address");
-     }
-     else {
+     if (serverAddress != null) {
        query.replaceDstAddress(serverAddress);
        agentChannel.sendMessage(query);     
      }
@@ -163,15 +158,13 @@ public class JazzAgent extends JazzLayer{
   // Main function - for testing purposes only.
   // The class will be invoked by the Jazz Main class in practice
   public static void main(String[] args) {
-<<<<<<< JazzAgent.java
       JazzAgent agent = new JazzAgent();
-=======
-    new JazzAgent();
->>>>>>> 1.5
   }
 
   public void cluster() {
-     clusterPeer = new ClusterPeer(agentChannel,clusterHead,this);
+     
+     clusterChannel = NetworkInterface.create(myName,"ClusterChannel");  // get announcement channel
+     clusterPeer = new ClusterPeer(clusterChannel,clusterHead,this);
      clusterPeer.detectPeers();
      clusterPeer.detectClusterHead(); 
      serverAddress = clusterPeer.getClusterHead(); 
