@@ -1,0 +1,9 @@
+CLASSPATH=.:/usr/local/java/jre/lib/rt.jar:/usr/local/java/lib
+
+CLASSPATH=$CLASSPATH:$HOME/researchCode:$HOME/researchCode/Jazz
+
+CLASSPATH=$CLASSPATH:$HOME/researchCode/GnutellaClients/limewire/installation/LimeWire.jar:$HOME/researchCode/GnutellaClients/limewire/installation/xerces.jar:$HOME/researchCode/GnutellaClients/limewire/installation/collections.jar
+
+CLASSPATH=$CLASSPATH:$HOME/researchCode/xml4j-4_0_1/xercesImpl.jar:$HOME/researchCode/xml4j-4_0_1/xmlParserAPIs.jar:$HOME/researchCode/xset2.0/java/
+
+export CLASSPATH 

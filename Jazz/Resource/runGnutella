@@ -1,0 +1,3 @@
+#!/bin/sh
+
+java Jazz.Resource.ResourceAgent Gnutella

@@ -1,0 +1,142 @@
+/*------------------------------------------------------------------------
+ * DemoProperties.java
+ *
+ * (c) 2000-2002 Scott Michel and The Aerospace Corporation
+ * All Rights Reserved.
+ *
+ * Licensing of this source code is not yet determined. Copying,
+ * publication, or redistribution in any form is strictly prohibited.
+ *
+ * $Id: DemoProperties.backup,v 1.1 2003/01/09 22:51:11 scottm Exp $
+ *----------------------------------------------------------------------*/
+/**
+ * @file   jni/example/DemoProperties.java
+ * @author Scott Michel <scottm@cs.ucla.edu>
+ * @date   Sun May 26 22:57:39 2002
+ * @ingroup jni_impl
+ * 
+ * @brief  Demo application's properties class
+ */
+
+package Jazz.Overlay.Flapps;
+
+import java.lang.Integer;
+import java.lang.NumberFormatException;
+
+import java.util.Properties;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringBufferInputStream;
+
+/**
+ * Demo application properties object
+ * @ingroup jni_impl
+ */
+
+public class DemoProperties
+{
+  /// The default properties for the demo
+  static Properties		def_props_;
+  /// The non-default properties
+  static Properties		props_;
+
+  /// Topology construction manager's debug flags property name
+  static final String		TOPOMGR_DEBUG = "TopoManager.debug";
+  /// Routing protocol manager's debug flags property name
+  static final String		RTMGR_DEBUG = "RouteManager.debug";
+  /// Distance-vector protocol's default debug flags property name
+  static final String		DVPROTO_DEF_DEBUG = "DVProto.defaultDebug";
+  /// StaticTopoCon's default control port number
+  static final String		STATIC_TOPOCON_PORT = "StaticTopoCon.port";
+  /// StaticTopoCon interface name list
+  static final String		STATIC_TOPOCON_INTERFACES = "StaticTopoCon.interfaces";
+  /// StaticTopoCon interface prefix
+  static final String		STATIC_TOPOCON_INTF = "StaticTopoCon.interface";
+  /// DemoService's resource name list property
+  static final String		DEMOSERVICE_RESOURCES = "DemoService.resources";
+  /// DemoService's resource spec prefix
+  static final String		DEMOSERVICE_RES = "DemoService.resource";
+  /// DemoService's static route name list property
+  static final String		DEMOSERVICE_STATIC_ROUTES = "DemoService.static_routes";
+  /// DemoService's static route spec prefix
+  static final String		DEMOSERVICE_STATIC_ROUTE = "DemoService.static_route";
+
+  /// Static version of Properties.load()
+  public static void load(InputStream stream)
+    throws IOException
+  {
+    props_.load(stream);
+  }
+
+  /// Get a string-valued property
+  public static String getStringProperty(String prop_name)
+  {
+    return props_.getProperty(prop_name);
+  }
+
+  /// Get an integer-valued property
+  public static int getIntegerProperty(String prop_name)
+  {
+    Integer	retval;
+    String	prop_val;
+
+    prop_val = props_.getProperty(prop_name);
+    if (prop_val != null) {
+      try {
+	retval = Integer.decode(prop_val);
+      }
+
+      catch (NumberFormatException exc) {
+	retval = new Integer(-1);
+      }
+    } else
+      retval = new Integer(-1);
+
+    return retval.intValue();
+  }
+
+  /// Get a long-valued property
+  public static long getLongProperty(String prop_name)
+  {
+    Long	retval;
+    String	prop_val;
+
+    prop_val = props_.getProperty(prop_name);
+    if (prop_val != null) {
+      try {
+	retval = Long.decode(prop_val);
+      }
+
+      catch (NumberFormatException exc) {
+	retval = new Long(-1);
+      }
+    } else
+      retval = new Long(-1);
+
+    return retval.longValue();
+  }
+
+  /// Static initializer
+  /**
+   * Initializes default properties
+   */
+  static {
+    String			def_prop_strings =
+      TOPOMGR_DEBUG + ": 0x0\n" +
+      RTMGR_DEBUG + ": 0x0\n" +
+      DVPROTO_DEF_DEBUG + ": 0x2\n" +
+      STATIC_TOPOCON_PORT + ": 10542";
+
+    StringBufferInputStream	def_prop_stream = new StringBufferInputStream(def_prop_strings);
+    def_props_ = new Properties();
+
+    try {
+      def_props_.load(def_prop_stream);
+    }
+
+    catch (IOException exc) { /* ignored */ }
+
+    props_ = new Properties(def_props_);
+  }
+}
