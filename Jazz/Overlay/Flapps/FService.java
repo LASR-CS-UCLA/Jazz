@@ -1116,7 +1116,7 @@ public class FService extends Service
 	  now = timeval.getTimeOfDayDouble();
 	  update_load_factors();
 	} else
-	  sleep_intvl = Math.ceil((end_epoch - now) * 1000.0);
+	  sleep_intvl = (int) Math.ceil((end_epoch - now) * 1000.0);
       }
     }
   }
