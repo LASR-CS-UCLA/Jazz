@@ -20,6 +20,9 @@
   <!-- build: Where the class files get stashed -->
   <property name="build" location="build"/>
 
+  <!-- Jazz.dox: Where the javadoc ends up -->
+  <property name="Jazz.dox" location="build/javadoc" />
+
   <!-- package.dir: The top of the Jazz class file hierarchy -->
   <property name="Jazz.package.dir" location="build/Jazz"/>
   <property name="xset.package.dir" location="build/ninja"/>
@@ -173,12 +176,32 @@
   </target>
 
   <target name="clean"
-   description="Clean up, remove built files">
+   description="Clean up, remove built files -- leave the javadoc">
     <delete dir="${Jazz.package.dir}"/>
     <delete dir="${xset.package.dir}"/>
     <delete file="build/Jazz.jar"/>
     <delete file="build/xset.jar"/>
   </target>
 
-  </target>  
+  <target name="realclean" depends="clean"
+   description="Do a clean, pluse remove all the javadoc">
+    <delete dir="${Jazz.dox}" />
+  </target>
+
+
+  <target name="javadoc" depends="init"
+   description="Generate javadoc">
+     <mkdir dir="${Jazz.dox}" />
+
+     <javadoc packagenames="Jazz.*"
+	      excludepackagenames="Jazz.NetShare.*, Jazz.Overlay.*, Jazz.Util.Instrumenter"
+	      useexternalfile="yes"
+	      sourcepath="${Jazz.src}"
+	      destdir="${Jazz.dox}"
+	      author="true"
+	      version="true"
+	      windowtitle="Jazz">
+    </javadoc>
+  </target>
+
 </project>
