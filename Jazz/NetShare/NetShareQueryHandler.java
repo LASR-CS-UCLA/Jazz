@@ -46,7 +46,14 @@ public class NetShareQueryHandler extends Thread
   {
      clientChannel = NetworkInterface.create(myName);  
      try {
-     clientChannel.setTimeout(sleepInterval);
+	 System.err.println("NetShareQueryHandler. FIX ME!");
+	 //
+	 // I am commenting the next line out since the method does
+	 // not appear to exist.
+	 //   --mathias
+	 //
+
+	 //     clientChannel.setTimeout(sleepInterval);
      }
      catch (Exception e){
      }
