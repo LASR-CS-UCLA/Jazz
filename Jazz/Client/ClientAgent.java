@@ -10,6 +10,10 @@ import Jazz.Registry.*;
 import Jazz.Message.*;
 
 public class ClientAgent extends JazzLayer{
+
+  private byte[] serverAddress;
+
+
   public ClientAgent() {
       init();
   }
@@ -41,7 +45,7 @@ public class ClientAgent extends JazzLayer{
 
      Utilities.readPropertiesFile(home + "/.jazz-" + host + "/JazzClientAgent.properties"); 
 
-     server = Utilities.getProperty("LocalResolver");
+     String server = Utilities.getProperty("LocalResolver");
      server = server.concat(":");
      server = server.concat(Utilities.getProperty("LocalResolver.port"));
      Utilities.status("Setting Localresolver = " + server);
@@ -135,9 +139,15 @@ public class ClientAgent extends JazzLayer{
 
 
   // I added this to get this class to compile. --mathias
-  public void detectedExternalCluster() {
+  public void detectedExternalCluster(String peerAddress) {
     throw(new RuntimeException("not implemented"));
   }
+
+  // I added this to get this class to compile --mathias
+  public void forwardRequest(Message queryMsg,Vector resultsVector) {
+    throw(new RuntimeException("method not implemented"));
+  }
+
 
 } 
 
