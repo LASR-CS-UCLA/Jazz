@@ -36,6 +36,8 @@
     <tstamp/>
   </target>
 
+
+
   <target name="xset.compile" depends="init">
     <condition property="java.debug" value="on">
       <not>
@@ -64,6 +66,8 @@
       </fileset>
     </jar>
   </target>
+
+
 
   <target name="Jazz.compile" depends="xset.jar">
     <!-- Java compiler flags
@@ -102,6 +106,8 @@
       <include name="Jazz/Util/**/*.java"/>
     </javac>
   </target>
+
+
 
 
   <target name="Jazz.compile.clusters" depends="xset.jar">
@@ -149,12 +155,38 @@
   </target>
 
 
+
+  <target name="Jazz.compile.reco" depends="init">
+    <!-- Hack to compile only reco personal-cluster realted stuff -->
+    <condition property="java.debug" value="on">
+      <not>
+	<isset property="java.debug"/>
+      </not>
+    </condition>
+
+    <javac srcdir="${Jazz.src}"
+	   destdir="${build}"
+	   deprecation="off"
+	   depend="on"
+	   debug="${java.debug}">
+      <classpath>
+	<pathelement path="needed-jars/junit.jar" />
+      </classpath>
+
+      <include name="Jazz/PersonalClusters/**/*.java" />
+    </javac>
+  </target>
+
+
+
   <target name="all" depends="jazz-with-pc, jazz-without-pc" 
    description="Build the Jazz system" />
+
 
   <target name="jazz-with-pc" if="${Jazz.pc}">
     <antcall target="Jazz.compile" />
   </target>
+
 
   <target name="jazz-without-pc" unless="${Jazz.pc}">
     <antcall target="Jazz.jar.pc" />
@@ -178,12 +210,16 @@
     </jar>
   </target>
 
-  <target name="clean"
+  <target name="clean" depends="jazzclean"
    description="Clean up, remove built files -- leave the javadoc">
-    <delete dir="${Jazz.package.dir}"/>
     <delete dir="${xset.package.dir}"/>
-    <delete file="build/Jazz.jar"/>
     <delete file="build/xset.jar"/>
+  </target>
+
+  <target name="jazzclean"
+   description="Remove jazz files only">
+    <delete dir="${Jazz.package.dir}"/>
+    <delete file="build/Jazz.jar"/>
   </target>
 
   <target name="realclean" depends="clean"
