@@ -82,6 +82,24 @@ public class RecoAgent {
 
 
   /**
+   * Send a broadcast, get a receipt.  Broadcasts are sent
+   * asynchonously, as in queries.  
+   *
+   *
+   * @param data broadcast data message.
+   * @return A receipt of the operation.
+   * @throws RecoException if there is an unexpected error.
+   *
+   * @see #sendQuery
+   */
+  public RecoReceipt sendBroadcast(RRData data) 
+    throws RecoException
+  {
+    throw new RuntimeException("Method not implemented");
+  }
+
+
+  /**
    * Add a listener to the RecoAgent.  The listener will be notified
    * when messages arrive or errors occur.
    *
