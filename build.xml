@@ -11,8 +11,13 @@
   otherwise ant won't see the java files where they correspond to in
   the resulting package and the whole thing gets rebuilt each
   time... -->
- <property name="src" location=".."/>
- <property name="build" location="build"/>
+  <property name="src" location=".."/>
+
+  <!-- build: Where the class files get stashed -->
+  <property name="build" location="build"/>
+
+  <!-- package.dir: The top of the Jazz class file hierarchy -->
+  <property name="package.dir" location="build/Jazz"/>
 
   <!-- Jikes Java compiler flags (if used) -->
   <property name="build.compiler.emacs" value="true"/>
@@ -40,6 +45,13 @@
 	   deprecation="off"
 	   depend="on"
 	   debug="${java.debug}">
+      <classpath>
+        <pathelement path="${classpath}"/>
+        <fileset dir="needed-jars">
+          <include name="**/*.jar"/>
+          <include name="**/*.zip"/>
+        </fileset>
+      </classpath>
       <include name="Jazz/Client/**/*.java"/>
       <include name="Jazz/LocalArea/**/*.java"/>
       <include name="Jazz/Message/**/*.java"/>
@@ -53,8 +65,15 @@
     </javac>
   </target>
 
-  <target name="all" depends="compile"/>
+  <target name="all" depends="Jazz-jar"/>
+
+  <target name="Jazz-jar" depends="compile">
+    <jar destfile="${build}/Jazz.jar">
+      <fileset dir="${package.dir}"/>
+    </jar>
+  </target>
 
   <target name="clean">
+    <delete dir="${package.dir}"/>
   </target>
 </project>
