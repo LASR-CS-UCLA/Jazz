@@ -218,9 +218,6 @@ public class BluetoothNetworkInterface extends Jazz.Network.NetworkInterface imp
   }
 
   public void detectClusterHead(){
-    clusterHead = findJazzService(CLUSTER_HEAD);
-    clusterHeadURL = clusterHead.getConnectionURL(
-                ServiceRecord.NOAUTHENTICATE_NOENCRYPT, false);
 
   }
 

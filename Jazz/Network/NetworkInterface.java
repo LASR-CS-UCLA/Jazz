@@ -53,6 +53,52 @@ public abstract class NetworkInterface {
       return iface;
    }
   
+  /**
+   * Instantiate a NetworkInterface subclass with the name given
+   * by the <tt>NetworkInterfaceClass</tt> property.
+   *
+   * Uses properties:
+   * <ul>
+   *
+   * <li><tt>NetworkInterfaceClass</tt>: The class name of a
+   * NetworkInterface subclass.
+   *
+   * <li>The particular NetworkInterface subclass that is created will
+   * probably use some properties aswell.
+   *
+   * </ul>
+   *
+   * @param userClass a value that is passed to init().
+   * @param channelType defines the type of network channel 
+                                  1. Cluster channel
+                                  2. Communication channel.
+            This is so that the cluster channel can perform the clustering
+            and set up the cluster so that the higher layers can then use
+            a different channel if they want to.
+            E.g. Personal clusters - the cluster channel is bluetooth. Once
+            the clustering is done, then higher layers can use just the IP 
+            network-interface for the communication channel 
+   */
+ public static NetworkInterface create(String userClass,String channelType) {
+      NetworkInterface iface = null;
+      String interfaceName = Utilities.getProperty(channelType);
+
+      if (interfaceName == null) {
+        Utilities.error("NetworkInterface.CreateAndStart Error: NetworkInterfaceClass set to null");
+        return null;
+      } else {
+         try {
+            Class interfaceClass = Class.forName(interfaceName);
+            iface = (NetworkInterface) interfaceClass.newInstance();
+         } catch (Exception e) {
+            Utilities.error("Failure loading interface: " + interfaceName);
+            return null;
+         }
+      }
+      iface.init(userClass);
+      return iface;
+   }
+  
   
   /**
    * Called from the create() method with the same argument that
