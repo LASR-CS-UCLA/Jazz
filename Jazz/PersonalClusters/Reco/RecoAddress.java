@@ -2,8 +2,8 @@ package Jazz.PersonalClusters.Reco;
 
 
 /**
- * An opaque data structure used by the RecoAgent to keep track of
- * addresses.
+ * An opaque, immutable data structure used by the RecoAgent to keep
+ * track of addresses.
  */
 public interface RecoAddress { 
 
@@ -15,7 +15,5 @@ public interface RecoAddress {
   String getPseudonym();
 
   byte[] getJazzAddress();
-
-  void setPseudonym(String nym);
 
 }

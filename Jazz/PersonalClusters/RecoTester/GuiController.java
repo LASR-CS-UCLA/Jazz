@@ -17,6 +17,7 @@ import Jazz.PersonalClusters.Reco.*;
 class GuiController implements RecoActionInterface {
 
 
+  private RecoAgent _agent;
 
   private MainWin _guiMain;
   private RecvWin _guiRecv;
@@ -24,12 +25,19 @@ class GuiController implements RecoActionInterface {
 
   /* Models */
   private Document _helloModel;
-  private Document _nymModel;
-  private Document _preflevelModel;
+  private Document _addrModel;
   private Document _domainModel;
+  private Document _preflevelModel;
+  private Document _xpreflevelModel;
+
+  private Document _sourceModel;
+  private Document _xsourceModel;
+  private Document _sourcePreflevelModel;
+  private Document _xsourcePreflevelModel;
+
+
   private Document _outputModel;
 
-  private RecoAgent _agent;
 
 
 
@@ -76,20 +84,48 @@ class GuiController implements RecoActionInterface {
 
 
   public void performSendQuery() {
-    System.err.println("controller send query");
+    try {
+      RRQuery q = new RRQuery(getMyNym(), getDomain());
+      if (isPrefLevelSpecified()) {
+        q.addPrefLevel(RRMessage.PrefLevel.parse(getPrefLevel()));
+      }
+      if (isXPrefLevelSpecified()) {
+        q.addPrefLevel(RRMessage.PrefLevel.parse(getXPrefLevel()), false);
+      }
+      if (isSourceSpecified()) {
+        q.addSource(getSource());
+      }
+      if (isXSourceSpecified()) {
+        q.addSource(getXSource(), false);
+      }
+      if (isSourcePrefLevelSpecified()) {
+        q.addSourcePrefLevel(RRMessage.PrefLevel.parse(getSourcePrefLevel()));
+      }
+      if (isXSourcePrefLevelSpecified()) {
+        q.addSourcePrefLevel
+          (RRMessage.PrefLevel.parse(getXSourcePrefLevel()), false);
+      }
+      output("SEND_QUERY");
+
+      RecoAddress addr = RecoResolver.getInstance().lookup(getAddress());
+      _agent.sendQuery(q, addr);
+    }
+    catch(RecoException e) {
+      append(_outputModel, e.toString());
+      e.printStackTrace();
+    }
   }
 
   // end RecoActionInterface
 
 
-  private RecoAddress getMyAddress() {
-    String nym = getNym();
-    return(_agent.getLocalAddress(nym));
+
+  private String getMyNym() {
+    return(getText(_helloModel));
   }
 
-
-  private String getNym() {
-    return(getText(_helloModel));
+  public String getAddress() {
+    return(getText(_addrModel));
   }
 
 
@@ -97,11 +133,62 @@ class GuiController implements RecoActionInterface {
     return(getText(_domainModel));
   }
 
+  private boolean isPrefLevelSpecified() {
+    return(!isEmpty(_preflevelModel));
+  }
+
+  public String getPrefLevel() {
+    return(getText(_preflevelModel));
+  }
+
+  private boolean isXPrefLevelSpecified() {
+    return(!isEmpty(_xpreflevelModel));
+  }
+
+  public String getXPrefLevel() {
+    return(getText(_xpreflevelModel));
+  }
+
+  private boolean isSourceSpecified() {
+    return(!isEmpty(_sourceModel));
+  }
+
+  public String getSource() {
+    return(getText(_sourceModel));
+  }
+
+  private boolean isXSourceSpecified() {
+    return(!isEmpty(_xsourceModel));
+  }
+
+  public String getXSource() {
+    return(getText(_xsourceModel));
+  }
+
+  private boolean isSourcePrefLevelSpecified() {
+    return(!isEmpty(_sourcePreflevelModel));
+  }
+
+  public String getSourcePrefLevel() {
+    return(getText(_sourcePreflevelModel));
+  }
+
+  private boolean isXSourcePrefLevelSpecified() {
+    return(!isEmpty(_xsourcePreflevelModel));
+  }
+
+  public String getXSourcePrefLevel() {
+    return(getText(_xsourcePreflevelModel));
+  }
 
   private int getCorpusSize() {
     return 0;
   }
 
+
+  private boolean isEmpty(Document d) {
+    return(d.getLength() <= 0);
+  }
 
   private String getText(Document d) {
     Position start = d.getStartPosition();
@@ -117,19 +204,32 @@ class GuiController implements RecoActionInterface {
 
   private void initGui() {
     // setup models
-    _domainModel = new PlainDocument();
     _helloModel = new PlainDocument();
-    _nymModel = new PlainDocument();
+    _addrModel = new PlainDocument();
+    _domainModel = new PlainDocument();
     _preflevelModel = new PlainDocument();
+    _xpreflevelModel = new PlainDocument();
+
+    _sourceModel = new PlainDocument();
+    _xsourceModel = new PlainDocument();
+    _sourcePreflevelModel = new PlainDocument();
+    _xsourcePreflevelModel = new PlainDocument();
+
     _outputModel = new PlainDocument();
 
 
     // init gui
     _guiMain = new MainWin(this, 
                            _helloModel,
-                           _nymModel,
+                           _addrModel,
+                           _domainModel,
                            _preflevelModel,
-                           _domainModel);    
+                           _xpreflevelModel,
+                           _sourceModel,
+                           _xsourceModel,
+                           _sourcePreflevelModel,
+                           _xsourcePreflevelModel);
+
     _guiMain.addWindowListener
       (new WindowAdapter() {
           public void windowClosed(WindowEvent e) {

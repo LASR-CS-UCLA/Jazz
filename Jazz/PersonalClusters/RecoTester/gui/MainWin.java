@@ -17,34 +17,42 @@ public class MainWin extends JFrame {
   private JTabbedPane _tabber;
   private RecvWin _recvWin;
 
-  private Document _helloModel;
-  private Document _nymModel;
-  private Document _preflevelModel;
-  private Document _domainModel;
+
 
   private RecoActionInterface _controller;
 
 
   public MainWin(RecoActionInterface action,
                  Document helloModel,
-                 Document nymModel,
+                 Document addrModel,
+                 Document domainModel,
                  Document preflevelModel,
-                 Document domainModel) 
+                 Document xpreflevelModel,
+                 Document sourceModel,
+                 Document xsourceModel,
+                 Document sourcePreflevelModel,
+                 Document xsourcePreflevelModel)
+
   {
     super("Reco Tester");
     _controller = action;
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);    
 
-    _domainModel = domainModel;
-    _helloModel = helloModel;
-    _nymModel = nymModel;
-    _preflevelModel = _preflevelModel;
 
     _tabber = new JTabbedPane();
-    Component query = initQueryPanel();
+    Component query = initQueryPanel(helloModel,
+                                     addrModel,
+                                     domainModel,
+                                     preflevelModel,
+                                     xpreflevelModel,
+                                     sourceModel,
+                                     xsourceModel,
+                                     sourcePreflevelModel,
+                                     xsourcePreflevelModel);
+
     _tabber.addTab("Query", null, query, "Send a query");
     
-    Component bcast = initBcastPanel();
+    Component bcast = initBcastPanel(helloModel, domainModel);
     _tabber.addTab("B'Cast", null, bcast, "Send a broadcast");
 
     _tabber.setSelectedIndex(0);
@@ -53,40 +61,52 @@ public class MainWin extends JFrame {
 
     pack();
     setVisible(true);
-    System.err.println("mainwin created");
   }
 
 
-  private Component initQueryPanel() {
+  private Component initQueryPanel(Document helloModel,
+                                   Document addrModel,
+                                   Document domainModel,
+                                   Document preflevelModel,
+                                   Document xpreflevelModel,
+                                   Document sourceModel,
+                                   Document xsourceModel,
+                                   Document sourcePreflevelModel,
+                                   Document xsourcePreflevelModel)
+  {
     JPanel p = new JPanel();
-
-    JLabel helloLabel = new JLabel("My Nym: ");
-    JTextField helloField = new JTextField(_helloModel, null, 10);
-
-    JLabel nymLabel = new JLabel("Nym: ");
-    JTextField nymField = new JTextField(_nymModel, null, 10);
-
-    JLabel preflevelLabel = new JLabel("Preflevel: ");
-    JTextField preflevelField = new JTextField(_preflevelModel, null, 3);
-    
-    JLabel domainLabel = new JLabel("Domain: ");
-    JTextField domainField = new JTextField(_domainModel, null, 10);
     
     GridBagLayout gridbag = new GridBagLayout();
     GridBagConstraints c = new GridBagConstraints();
     p.setLayout(gridbag);
 
     JLabel[] labels = 
-      {helloLabel,
-       nymLabel, 
-       preflevelLabel,
-       domainLabel};
+      {
+        new JLabel("My Nym: "),
+        new JLabel("Target: "),
+        new JLabel("Domain: "),
+        new JLabel("Preflevel: "),
+        new JLabel("XPreflevel: "),
+
+        new JLabel("Source: "),
+        new JLabel("XSource: "),
+        new JLabel("Source-Preflevel: "),
+        new JLabel("XSource-Preflevel: "),        
+      };
 
     JTextField[] textFields = 
-      {helloField,
-       nymField,
-       preflevelField,
-       domainField};
+      {
+        new JTextField(helloModel, null, 10),
+        new JTextField(addrModel, null, 10),
+        new JTextField(domainModel, null, 10),
+        new JTextField(preflevelModel, null, 3),
+        new JTextField(xpreflevelModel, null, 3),
+
+        new JTextField(sourceModel, null, 10),
+        new JTextField(xsourceModel, null, 10),
+        new JTextField(sourcePreflevelModel, null, 10),
+        new JTextField(xsourcePreflevelModel, null, 10),
+      };
 
     addLabelTextRows(labels, textFields, gridbag, p);
 
@@ -113,14 +133,16 @@ public class MainWin extends JFrame {
   }    
 
 
-  private Component initBcastPanel() {
+  private Component initBcastPanel(Document helloModel, 
+                                   Document domainModel) 
+  {
     JPanel p = new JPanel();
 
     JLabel helloLabel = new JLabel("My Nym: ");
-    JTextField helloField = new JTextField(_helloModel, null, 10);
+    JTextField helloField = new JTextField(helloModel, null, 10);
 
     JLabel domainLabel = new JLabel("Domain: ");
-    JTextField domainField = new JTextField(_domainModel, null, 10);
+    JTextField domainField = new JTextField(domainModel, null, 10);
 
     GridBagLayout gridbag = new GridBagLayout();
     GridBagConstraints c = new GridBagConstraints();

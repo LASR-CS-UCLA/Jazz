@@ -35,6 +35,10 @@ public class RRData extends RRMessage {
   
 
 
+
+    
+
+
   /**
    * A data message might be a reply to a query, this checks to see if
    * that is the case for this one.
@@ -133,10 +137,6 @@ public class RRData extends RRMessage {
   }
 
 
-
-  private RRData() { }
-
-
   /**
    * Do data message specific parsing.
    *
@@ -166,6 +166,25 @@ public class RRData extends RRMessage {
 
     return(d);
   }
+
+
+
+  private RRData() { 
+    init();
+  }
+
+
+
+  /**
+   * Common initialization to get the object into a sane state.
+   * Should be called by all constructors.
+   */
+  private void init() {
+    _metas = new ArrayList();
+    _domainMap = new HashMap();
+    _domains = null;
+  }
+
 
 
   /**

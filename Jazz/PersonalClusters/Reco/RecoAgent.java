@@ -227,13 +227,6 @@ public class RecoAgent {
   }
 
 
-  /**
-   * Construct a local reco address using the given psudonym.
-   */
-  public RecoAddress getLocalAddress(String nym) {
-    return(new AddressImpl(nym));
-  }
-
 
   /**
    * Send a query towards an address, get a receipt.  Queries are sent
@@ -251,6 +244,7 @@ public class RecoAgent {
   public RecoReceipt sendQuery(RRQuery query, RecoAddress addr) 
     throws RecoException
   {
+    System.err.println("RecoAgent.sendQuery: Q: " + query + ", A: " + addr);
     String qid = nextQueryID();
     query.setQueryID(qid);
     Envelope e = Envelope.enclose(addr, query);

@@ -3,6 +3,7 @@ package Jazz.PersonalClusters.Reco;
 
 import Jazz.Resource.ResourceMessageHandler;
 import Jazz.Message.Message;
+import Jazz.Message.Query;
 import Jazz.Util.Utilities;
 
 
@@ -13,7 +14,24 @@ import Jazz.Util.Utilities;
  */
 public class JazzResourceMessageHandler extends ResourceMessageHandler { 
 
+
+
+  /*
+   * Copied from NetShareQueryHandler, not sure what this does.
+   */
+  private static final String JAZZ_QUERY_XML =
+    "<?xml version=\"1.0\"?>\n" +
+    "<RESOURCE>\n" +
+    "<TYPE>reco</TYPE>\n" +
+    "</RESOURCE>";
+
+
+
+
   private RecoAgent _agent;
+
+
+
 
 
   /**
@@ -29,6 +47,14 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
    */
   public void receiveMessage(Message msg) { 
     throw(new RuntimeException("Programmer error - method not used."));
+  }
+
+
+
+
+  public static Query createJazzQuery(RecoAddress destAddr) {
+    Query q = new Query(JAZZ_QUERY_XML, null, destAddr.getJazzAddress());
+    return(q);
   }
 
 

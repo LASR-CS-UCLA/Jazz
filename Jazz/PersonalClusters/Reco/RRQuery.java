@@ -23,6 +23,7 @@ public class RRQuery extends RRMessage {
   public static final int TYPE_AND = 1;
 
 
+  private static final int LIST_SIZE = 4;
   private static final int NO_MAX = -1;
 
 
@@ -46,6 +47,107 @@ public class RRQuery extends RRMessage {
   private int _excludeType;
 
 
+
+    
+
+
+  /**
+   * Construct a minimal query that includes the name of the sender and
+   * the domain of the query.  Use the various set/add methods to add more
+   * detail to the query.
+   *
+   * @param mynym the name of the sender.
+   * @param domainID the domain identifier (eg, "music").
+   *
+   * @throws RecoException if initialization fails.
+   */
+  public RRQuery(String mynym, String domainID) throws RecoException {
+    super(mynym, domainID);    
+    init();
+  }
+
+
+
+  /**
+   * Add a preference level to the query.
+   *
+   * @param level a desired preference level.
+   */
+  public void addPrefLevel(PrefLevel level) {
+    addPrefLevel(level, true);
+  }
+
+
+  /**
+   * Add a preference level (either desired or not) to the query.
+   *
+   * @param level the level
+   * @param include if true then this is a level to include, if false
+   * then this is a level to exclude.
+   */
+  public void addPrefLevel(PrefLevel level, boolean include) {
+    if (include) {
+      _includePrefLevels.add(level);
+    }
+    else {
+      _excludePrefLevels.add(level);
+    }
+  }
+
+
+  /**
+   * Add a desired source (nym) to the query.
+   *
+   * @param nym a desired nym.
+   */
+  public void addSource(String nym) {
+    addSource(nym, true);
+  }
+
+
+  /**
+   * Add a source (nym) to the query, either desired or not.
+   *
+   * @param nym a nym.
+   * @param include if true then this is a source to include, if 
+   * false then this is a source to exclude.
+   */
+  public void addSource(String nym, boolean include) {
+    if (include) {
+      _includeSources.add(nym);
+    }
+    else{
+      _excludeSources.add(nym);
+    }
+  }
+
+
+  /**
+   * Add a desired source-pref-level to the query.
+   *
+   * @param level the desired source-pref-level.
+   */
+  public void addSourcePrefLevel(PrefLevel level) {
+    addSourcePrefLevel(level, true);
+  }
+
+
+
+  /**
+   * Add a source-pref-level to the query, either desired or not.
+   *
+   * @param level the desired source-pref-level.
+   * @param include if true then include this level, if false exclude
+   * this level.
+   */
+  public void addSourcePrefLevel(PrefLevel level, boolean include) {
+    if (include) {
+      _includeSourcePrefLevels.add(level);
+    }
+    else {
+      _excludeSourcePrefLevels.add(level);
+    }
+  }
   
 
   /**
@@ -242,11 +344,33 @@ public class RRQuery extends RRMessage {
 
 
   /**
-   * We don't wan't anyone calling this.  Use the factory methods
-   * instead.
+   * We don't wan't anyone calling this.  Use the factory methods, or
+   * the two arg constructor instead.
    */
-  private RRQuery() { }
+  private RRQuery() { 
+    init();
+  }
 
+
+
+  /**
+   * Common initialization to get the object into a sane state.
+   * Should be called by all constructors.
+   */
+  private void init() {
+    _maxResults = NO_MAX;
+    _includePrefLevels = new ArrayList(LIST_SIZE);
+    _excludePrefLevels = new ArrayList(LIST_SIZE);
+    _includeSourcePrefLevels = new ArrayList(LIST_SIZE);
+    _excludeSourcePrefLevels = new ArrayList(LIST_SIZE);
+    _includeSources = new ArrayList(LIST_SIZE);
+    _excludeSources = new ArrayList(LIST_SIZE);
+    _scope = Timeval.ANY;
+    _includePayload = null;
+    _includeType = TYPE_OR;
+    _excludePayload = null;
+    _excludeType = TYPE_OR;
+  }
 
 
   /**
@@ -359,4 +483,4 @@ public class RRQuery extends RRMessage {
 
 
 
-}
+}//end class

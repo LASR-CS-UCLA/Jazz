@@ -35,9 +35,18 @@ class AddressImpl implements RecoAddress {
     };
 
 
+  public AddressImpl() {
+    _jazz = null;
+    _nym = null;
+  }
+
   public AddressImpl(byte[] jazzaddr) {
-    _jazz = new byte[jazzaddr.length];
-    System.arraycopy(jazzaddr, 0, _jazz, 0, _jazz.length);
+    copy(jazzaddr);
+  }
+
+  public AddressImpl(byte[] jazzaddr, String nym) {
+    copy(jazzaddr);
+    _nym = nym;
   }
 
 
@@ -47,9 +56,14 @@ class AddressImpl implements RecoAddress {
 
 
   public byte[] getJazzAddress() { 
-    byte[] tmp = new byte[_jazz.length];
-    System.arraycopy(_jazz, 0, tmp, 0, tmp.length);     
-    return(tmp);
+    if (_jazz == null) {
+      return(null);
+    }
+    else {
+      byte[] tmp = new byte[_jazz.length];
+      System.arraycopy(_jazz, 0, tmp, 0, tmp.length);     
+      return(tmp);
+    }
   }
 
 
@@ -63,9 +77,14 @@ class AddressImpl implements RecoAddress {
   }
 
 
-  public void setPseudonym(String nym) {
-    _nym = nym;
+  private void copy(byte[] jazzaddr) {
+    if (jazzaddr == null) {
+      _jazz = null;
+    }
+    else {
+      _jazz = new byte[jazzaddr.length];
+      System.arraycopy(jazzaddr, 0, _jazz, 0, _jazz.length);
+    }
   }
-
     
 }//end class "AddressImpl"

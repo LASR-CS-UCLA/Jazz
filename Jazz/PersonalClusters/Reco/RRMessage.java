@@ -108,7 +108,7 @@ public abstract class RRMessage {
 
   private static final int NO_CORPUS = -1;
 
-  private static DocumentBuilder _builder = null;
+  private static DocumentBuilder _builder;
 
   private String _domainID;
   private String _queryID;
@@ -120,6 +120,22 @@ public abstract class RRMessage {
 
 
     
+  /**
+   * Construct a minimal RRMessage that includes the name of the
+   * sender and the domain of the message.  Subclasses should provide
+   * set methods to add more detail to the message.
+   *
+   * @param mynym the name of the sender.
+   * @param domainID the domain identifier (eg, "music").
+   */
+  public RRMessage(String mynym, String domainID) throws RecoException {
+    init();
+    _domainID = domainID;
+    _srcNym = mynym;
+    _srcAddr = RecoResolver.getInstance().getLocalAddress(_srcNym);
+  }
+  
+
 
 
 
@@ -209,10 +225,14 @@ public abstract class RRMessage {
 
 
 
+
+
   /**
    * To be used for parsing only.
    */
-  protected RRMessage() { }
+  protected RRMessage() { 
+    init();
+  }
 
 
 
@@ -240,15 +260,31 @@ public abstract class RRMessage {
    *
    * This is a framework method: we expect the subclasses to call this
    * as part of their parse() routines.
+   *
+   * @param xml XML structure containing a reco message.
+   * @param source the source address of the xml.
    */
   protected void parseCommon(Node xml, RecoAddress source) 
     throws RecoException 
   {
+
+    //
+    // Source does not contain the pseudonym since we are only just
+    // now going to parse it.
+    //
     _srcAddr = source;
+
     _queryID = XML.getTagValue(xml, "queryid");
     _domainID = XML.getTagValue(xml, "domain");
     _srcNym = XML.getTagValue(xml, "hello");
-    _srcAddr.setPseudonym(_srcNym);
+    
+    if (! _srcNym.equals(_srcAddr.getPseudonym())) {
+      //
+      // A different pseudonym than expected.  For now just create
+      // a new address.
+      //
+      _srcAddr = RecoResolver.getInstance().createAddress(_srcAddr, _srcNym);
+    }
     setCorpusSize(XML.getTagValueAsInt(xml, "corpus", NO_CORPUS));
   }
 
@@ -300,6 +336,18 @@ public abstract class RRMessage {
     }
   }
 
+
+
+  /**
+   * Initialization routine: to be called from all constructors.
+   */
+  private void init() {
+    _domainID = null;
+    _queryID = null;
+    _srcAddr = null;
+    _srcNym = null;
+    _corpusSize = NO_CORPUS;
+  }
 
 
 

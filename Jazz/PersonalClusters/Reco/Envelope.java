@@ -24,8 +24,8 @@ import Jazz.Message.Message;
 public class Envelope {
   
 
-  private static DocumentBuilder _xmlBuilder = null;
-  private static Transformer _xformer = null;
+  private static DocumentBuilder _xmlBuilder;
+  private static Transformer _xformer;
   private static int _nextid = 1;
 
 
@@ -86,6 +86,12 @@ public class Envelope {
   public static Envelope enclose(RecoAddress addr, RRMessage msg)
     throws RecoException
   {
+    /* Assert: addr != null */
+    if (addr == null) {
+      throw(new RuntimeException
+            ("Passed null address to Envelope.enclose(r->j)"));
+    }
+
     Envelope env = new Envelope(addr, msg);
     return(env);
   }
@@ -139,9 +145,10 @@ public class Envelope {
       // 
       // Build a jazz message
       //
-      _jazzmsg = new Message();
+      _jazzmsg = JazzResourceMessageHandler.createJazzQuery(addr);
       try {
-        _jazzmsg.addPayload(XML.toByteArray(msg.toXML(), _xformer));
+        byte[] ba = XML.toByteArray(msg.toXML(), _xformer);
+        _jazzmsg.addPayload(ba);
       }
       catch(XML.XMLException e) {
         throw(new RecoException
@@ -163,7 +170,16 @@ public class Envelope {
     byte[] payload = jazzMessage.getPayload();
     Document dom = parseXML(payload);    
     Node n = dom.getDocumentElement();
-    RecoAddress source = new AddressImpl(jazzMessage.getSrcAddress());
+
+    /*
+     * At this point we know the jazz source address, but not the nym
+     * since that is encoded in the message and we are pretending we
+     * don't know anything about that here.  The parse() method in
+     * RRMessage will associate the nym with the address.
+     */
+    RecoAddress source = 
+      RecoResolver.getInstance().lookup(jazzMessage.getSrcAddress());
+
     RRMessage msg = RRMessage.parse(n, source);
 
     _rrmsg = msg;
@@ -205,6 +221,18 @@ public class Envelope {
         in = null;
       }
     }
+  }
+
+
+  private static final void debug(byte[] arr) {
+    StringBuffer buf = new StringBuffer();
+    for(int i=0; i < arr.length; ++i) {
+      buf.append(Byte.toString(arr[i])).append(" ");
+      if ((i % 16) == 0) {
+        buf.append("\n");
+      }
+    }
+    System.err.println(buf.toString());
   }
 
 }//end class "Envelope"
