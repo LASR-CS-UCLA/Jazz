@@ -85,18 +85,22 @@ public class NetShareQueryHandler extends Thread{
   }
 
   public void receiveReply() {
-     byte msgBytes[] = clientChannel.receiveMessage();
-     Message reply = new Message(msgBytes);
-     String xmlReply = new String(reply.getPayload());
-     xmlReply = xmlReply.substring(1,xmlReply.length()-1);
-     String resourceHost = XMLHelper.getAttribute(xmlReply,"ADDRESS");
-     String resourcePort = XMLHelper.getAttribute(xmlReply,"PORT");
-     Utilities.status("Sending request to resource at : " + resourceHost + ":" + resourcePort + "\n");
-     Utilities.logMessage("Jazz.NetShareClient","Reply|" + queryList.getQUID(0) +
+    byte msgBytes[] = clientChannel.receiveMessage();
+    Message reply = new Message(msgBytes);
+
+    if (reply != null) {
+      String xmlReply = new String(reply.getPayload());
+      xmlReply = xmlReply.substring(1,xmlReply.length()-1);
+      String resourceHost = XMLHelper.getAttribute(xmlReply,"ADDRESS");
+      String resourcePort = XMLHelper.getAttribute(xmlReply,"PORT");
+      Utilities.status("Sending request to resource at : " + resourceHost + ":" + resourcePort + "\n");
+      Utilities.logMessage("Jazz.NetShareClient","Reply|" + queryList.getQUID(0) +
                            "HostName=" + resourceHost + ":" + resourcePort);
-     Query q = new Query(query,sourceAddress,null);
-     q.addPayload(payload.getBytes());
-     clientChannel.sendMessage(q.getBytes(),resourceHost,resourcePort);     
+       Query q = new Query(query,sourceAddress,null);
+       q.addPayload(payload.getBytes());
+       clientChannel.sendMessage(q.getBytes(),resourceHost,resourcePort);     
+    } else
+      Utilities.logMessage("Jazz.NetShareClient", "NetShareQueryHandler: got null reply");
   }
 
   public void receiveResponse() {

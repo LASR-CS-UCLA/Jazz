@@ -87,8 +87,8 @@ public class NetShareTester
 
   public static void main(String args[])
   {
-    long	delay_time = 750;
-    long	runtime = 420 * 1000;
+    long	delay_time = 100;
+    long	runtime = 360 * 1000;
 
     if (args.length != 0) {
       try {

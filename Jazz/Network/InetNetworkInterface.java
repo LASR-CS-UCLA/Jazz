@@ -75,24 +75,29 @@ public class InetNetworkInterface extends NetworkInterface{
   // Generic receive message method
   // returns message in byte array form 
   public byte [] receiveMessage() {
-     byte []msg=null;
-     try {
-         if(socket != null)
-         {
-             DatagramPacket recvPacket = new DatagramPacket(new byte[1024],1024);
-             socket.receive(recvPacket);
+    byte[]	msg = null;
 
-             byte []data = recvPacket.getData();
-             msg = new byte[recvPacket.getLength()];
-             for(int i=0;i<msg.length;i++)
-                  msg[i] = data[i];
-         }
-     }
-     catch( Exception e)
-     {
-             Utilities.error("InetNetworkInterface : ReceiveMessage Exception error !!" + e );
-     }
-     return msg;
+    try {
+      if (socket != null) {
+	DatagramPacket recvPacket = new DatagramPacket(new byte[1024],1024);
+	socket.receive(recvPacket);
+
+	int		pack_len = recvPacket.getLength();
+
+	if (pack_len > 0) {
+	  byte[]	data = recvPacket.getData();
+
+	  msg = new byte[pack_len];
+	  System.arraycopy(data, 0, msg, 0, pack_len);
+	}
+      }
+    }
+
+    catch( Exception e) {
+      Utilities.error("InetNetworkInterface : ReceiveMessage Exception error !!" + e );
+    }
+
+    return msg;
   }
 
   // Generic receive message method
