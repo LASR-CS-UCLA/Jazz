@@ -71,6 +71,7 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
                         messageChannel);		
         byte []newMsg = messageChannel.receiveMessage();
         Message jazzQuery = new Message(newMsg);
+        Utilities.debug("Jazz messages for Reco..." + new String(jazzQuery.getPayload())); 
         Envelope env = null;
         try {
           env = Envelope.enclose(jazzQuery);

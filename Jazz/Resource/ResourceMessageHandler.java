@@ -37,7 +37,7 @@ public abstract class ResourceMessageHandler extends Thread{
   public ResourceMessageHandler() {
     // initialize all variables according to the configuration
     messageChannel = NetworkInterface.create(myName);  // get announcement channel
-    // start();
+    start();
   }
 
 

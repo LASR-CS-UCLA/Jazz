@@ -142,14 +142,16 @@ public class MessageHandler extends Thread
 
   public void forwardRequest(Message queryMsg,Vector resultsVector){
      String results = resultsVector.toString();
-     //Utilities.status("Forwarding Query ....");
-     String destAddress = XMLHelper.getAttribute(
+     Utilities.status("Forwarding Query ....");
+     String dest = XMLHelper.getAttribute(
                             (resultsVector.firstElement()).toString(),"ADDRESS");
-
+     String destPort = XMLHelper.getAttribute(
+                            (resultsVector.firstElement()).toString(),"PORT");
+     String destAddress = new String(dest+":"+destPort); 
+     Utilities.status("Forwarding Query to ...." + destAddress);
      byte []address = messageChannel.getAddressBytes(destAddress);
-     Reply replyMsg= new Reply(queryMsg,results,address);
-     //queryMsg.addPayload(results.getBytes());
-     messageChannel.sendMessage(replyMsg);
+     queryMsg.replaceDstAddress(address);
+     messageChannel.sendMessage(queryMsg);     
   }
 
   public String getMessage(Message msg) {

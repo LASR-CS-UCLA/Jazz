@@ -66,7 +66,7 @@ public abstract class ResourceAnnouncer extends Thread{
     Utilities.debug("Announcer running now ...");
     while(announcerMode){
       try {
-        System.err.println("ResourceAnnouncer: sending registration");
+        Utilities.debug("ResourceAnnouncer: sending registration");
         announcerChannel.sendMessage(registration);// send 
         sleep(announceInterval);
       }
@@ -99,11 +99,11 @@ public abstract class ResourceAnnouncer extends Thread{
     // Create dstAddress byte array
     destinationAddress = new byte[Constants.addressLength];
     try {
-      String server = Utilities.getProperty("ClientAgent");
-      Utilities.debug("\n\nClientAgent = " + server);
+      String server = Utilities.getProperty("JazzAgent");
+      Utilities.debug("\n\nJazzAgent = " + server);
       byte []dstAddress = InetAddress.getByName(server).getAddress();
       System.arraycopy(dstAddress,0,destinationAddress,0,dstAddress.length);
-      short portNumber = (short)Utilities.getIntProperty("ClientAgent.port",5000);
+      short portNumber = (short)Utilities.getIntProperty("ClientAgent.port",31337);
 
       byte port[] = Utilities.shortToBytes(portNumber);
       System.arraycopy(port,0,destinationAddress,destinationAddress.length-2,port.length);

@@ -3,7 +3,7 @@ package Jazz.Client;
 import java.util.*;
 import java.io.*;
 import java.net.*;
-import Jazz.Util.Utilities;
+import Jazz.Util.*;
 import Jazz.Network.*;
 import Jazz.Network.NetworkInterface;
 import Jazz.Registry.*;
@@ -117,7 +117,8 @@ public class JazzAgent extends JazzLayer{
      {
         resultsVector = queryLocalRegistry(new String(query.getDescriptor()));
         if(resultsVector.size() != 0 ) {
-           sendReply(query,resultsVector);
+           //sendReply(query,resultsVector);
+           forwardRequest(query,resultsVector);
         }
         //queryLocalCache(query);
      }
@@ -135,19 +136,28 @@ public class JazzAgent extends JazzLayer{
      Utilities.debug("Querying LocalRegistry...... = " + query);
      //Caching TBD -- registry.addRegistration(query);
      Vector results = localRegistry.Query(query);
-     Utilities.debug("Results from LocalRegistry = " + results.toString()); 
-     Vector tags = new Vector();
-     tags.addElement("ADDRESS");
-     results = localRegistry.Query(query,tags);
-     Utilities.debug("Results from LocalRegistry for tag = " + results.toString());
+     Utilities.debug("Results from LocalRegistry " + results.toString());
      return results; 
+  }
+
+  public void forwardRequest(Message queryMsg,Vector resultsVector){
+     String results = resultsVector.toString();
+     String dest = XMLHelper.getAttribute(
+                            (resultsVector.firstElement()).toString(),"ADDRESS");
+     String destPort = XMLHelper.getAttribute(
+                            (resultsVector.firstElement()).toString(),"PORT");
+     String destAddress = new String(dest+":"+destPort); 
+     Utilities.status("Forwarding Query to ...." + destAddress);
+     byte []address = agentChannel.getAddressBytes(destAddress);
+     queryMsg.replaceDstAddress(address);
+     agentChannel.sendMessage(queryMsg);     
   }
 
   public void sendReply(Message queryMsg,Vector resultsVector){
      String results = resultsVector.toString();
      results = results.substring(0,results.indexOf("/RESOURCE") + 10);
      results = results.concat("]");
-     //Utilities.status("Sending Results .... \n" + resultsVector.toString());
+     Utilities.status("Sending Results .... \n" + resultsVector.toString());
      Message replyMsg= new Reply(queryMsg,results);
      agentChannel.sendMessage(replyMsg);
   }

@@ -45,6 +45,7 @@ public abstract class JazzLayer extends Thread {
 
   public abstract void receiveReply(Message reply);
   public abstract void sendReply(Message queryMsg,Vector resultsVector);
+  public abstract void forwardRequest(Message queryMsg,Vector resultsVector);
 
   public abstract Vector queryLocalRegistry(String query);
 
