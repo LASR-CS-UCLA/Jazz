@@ -8,19 +8,22 @@ import Jazz.Network.*;
 import Jazz.Network.NetworkInterface;
 import Jazz.Registry.*;
 import Jazz.Message.*;
+import Jazz.LocalArea.*;
 
 public class ClusterHead extends Thread{
   byte [] address;
   NetworkInterface netIntf;  
   JazzAgent myJazzAgent;
+  MessageHandler messageHandler;
   public ClusterHead(NetworkInterface netInterface, JazzAgent jazzAgent){
     Utilities.debug("In ClusterHead constructor" );
     netIntf = netInterface;
     myJazzAgent = jazzAgent;
+    messageHandler = new MessageHandler(jazzAgent.getRegistry());
   }
 
   public boolean detectExternalClusters(){
-    Utilities.debug("In ClusterAgent detectPeers" );
+    Utilities.debug("In ClusterHead detectPeers" );
     return netIntf.detectExternalNetworkPeers();
   }
 
