@@ -1,5 +1,5 @@
 <!-- -*- html -*- -->
-<project name="Jazz" default="all" basedir=".">
+<project name="Jazz" default="Jazz.jar" basedir=".">
   <description>
     Jazz builder
 
@@ -202,12 +202,12 @@
 
 
   <target name="jazz-without-pc" unless="${Jazz.pc}">
-    <antcall target="Jazz.jar.pc" />
+    <antcall target="Jazz.compile.clusters" />
   </target>
 
 
-  <target name="Jazz.jar.pc" depends="Jazz.compile.clusters">
-  <!-- Build jazz for the PersonalClusters project. -->
+  <target name="Jazz.jar" depends="all"
+   description="Compile jazz and create a jar file">
     <jar destfile="${build}/Jazz.jar">
       <fileset dir="${build}">
 	<include name="Jazz/**/*.class"/>
@@ -215,13 +215,6 @@
     </jar>
   </target>
 
-  <target name="Jazz.jar" depends="Jazz.compile">
-    <jar destfile="${build}/Jazz.jar">
-      <fileset dir="${build}">
-	<include name="Jazz/**/*.class"/>
-      </fileset>
-    </jar>
-  </target>
 
   <target name="clean" depends="jazzclean"
    description="Clean up, remove built files -- leave the javadoc">
