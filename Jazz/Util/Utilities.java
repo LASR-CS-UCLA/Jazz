@@ -266,7 +266,7 @@ public class Utilities
       if (value == null) {
          return defaultValue;
       } else {
-         return Integer.parseInt(value);
+         return Integer.parseInt(value.trim());
       }
    }
 
@@ -360,6 +360,7 @@ public class Utilities
                                "${HOSTNAME}", hostname);
    }
 
+
   /**
    * Returns the string value of a property from the property
    * file.
@@ -368,11 +369,14 @@ public class Utilities
    *         property is not defined, null is returned.
    */
   public static String getProperty(String name) {
-    debug("seeking property: " + name);
+    StringBuffer buf = new StringBuffer("seeking property: ").append(name);
     if (props == null) {
+      debug(buf.append(" <no props file>").toString());
       return null;
     }
-    return props.getProperty(name);
+    String v = props.getProperty(name);
+    debug(buf.append("  [").append(v).append("]").toString());
+    return(v);
   }
 
 
