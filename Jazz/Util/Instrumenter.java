@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.5 2003/01/15 01:50:22 scottm Exp $
+ * $Id: Instrumenter.java,v 1.6 2003/01/15 04:15:38 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -10,7 +10,8 @@
 
 package Jazz.Util;
 
-import java.lang.Long;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 
 import java.io.FileOutputStream;
 import java.io.PrintWriter;
@@ -18,6 +19,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 
 import java.util.LinkedList;
+
+import org.aero.JFLAPPS.util.IPDotQuad;
 
 /// Instrumentation logging class
 /**
@@ -50,6 +53,9 @@ public class Instrumenter
 
   /// Thread that writes the log queue to the log file
   LogWriter			log_writer_ = null;
+
+  /// Host's name
+  String			host_name_ = null;
 
   //----------------------------------------------------------------------
 
@@ -84,10 +90,24 @@ public class Instrumenter
     log_printer_ = new PrintWriter(log_file_, true); // flush after println()
     log_msgs_ = new LinkedList();
     log_writer_ = new LogWriter();
+
     log_writer_.setName("--instrumentation log writing thread--");
     log_writer_.setPriority(Thread.MIN_PRIORITY + 1);
 
     log_writer_.start();
+
+    InetAddress		local_host_addr;
+
+    try {
+      local_host_addr = InetAddress.getLocalHost();
+      host_name_ = IPDotQuad.quad_string(local_host_addr.getAddress());
+    }
+
+    catch (UnknownHostException exc) {
+      host_name_ = "0.0.0.0";
+    }
+
+    queueMessage("start", "");
   }
 
   //----------------------------------------------------------------------
@@ -177,10 +197,13 @@ public class Instrumenter
 	    lmsg = (LogMessage) log_msgs_.removeFirst();
 	  }
 
-	  long		qtime_seconds = lmsg.queue_time_ / 1000;
-	  long		qtime_millis = lmsg.queue_time_ % 1000;
+	  String	qtime_seconds = Long.toString(lmsg.queue_time_ / 1000);
+	  String	qtime_millis = Long.toString(lmsg.queue_time_ % 1000);
 
-	  log_printer_.println(Long.toString(qtime_seconds) + "." + Long.toString(qtime_millis) + " [" +
+	  while (qtime_millis.length() < 3)
+	    qtime_millis = "0" + qtime_millis;
+
+	  log_printer_.println(host_name_ + " " + qtime_seconds + "." + qtime_millis + " [" +
 			       lmsg.msg_type_ + "] " + lmsg.msg_);
 	}
       }
