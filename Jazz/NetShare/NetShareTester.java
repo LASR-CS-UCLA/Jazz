@@ -68,7 +68,7 @@ public class NetShareTester extends Thread implements Callback{
          String ipAddress = qr.getIP();
          int port = qr.getPort();
          output("Host = " + ipAddress + ":" + port + " FileName = " + name +
-                "Size = " + size );
+                " Size = " + size );
     } 
  }
 
