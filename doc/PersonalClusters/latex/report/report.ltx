@@ -8,40 +8,8 @@
 \setlength{\evensidemargin}{0in}
 
 
-%
-%
-%
-%  To generate postscript output of the document
-%  run these commands:
-% 
-%    latex proposal.ltx
-%    bibtex proposal
-%    latex proposal.ltx
-%    latex proposal.ltx
-%    dvips -o proposal.ps proposal.dvi
-%
-%
-%
-
 
 \usepackage{graphics}
-%\usepackage{amssymb,amsmath,amsthm,amsfonts}
-
-% Make everything wider
-%\oddsidemargin0cm
-%\topmargin-2cm     %I recommend adding these three lines to increase the 
-%\textwidth16.5cm   %amount of usable space on the page (and save trees)
-%\textheight23.5cm  
-
-%\newtheorem{theorem}{Theorem}[section]
-%\newtheorem{definition}[theorem]{Definition}
-%\newtheorem{lemma}[theorem]{Lemma}
-%\newtheorem{corollary}[theorem]{Corollary}
-%\newtheorem{conjecture}[theorem]{Conjecture}
-
-% you can do definition*, equation, equation*, proof
-
-% section subsection
 
 
 \begin{document}
@@ -58,9 +26,10 @@
 
 \begin{abstract}
 
-This paper starts of describing the concepts of personal clusters, and
-then goes into some details on the CS239 project submitted by the
-authors in the spring of 2003.
+We introduce and describe the concept of a \emph{personal
+cluster}. Then we provide some details about our project, a music
+preference exchange application which operates in a personal cluster
+environment.
 
 \end{abstract}
 
@@ -70,15 +39,279 @@ authors in the spring of 2003.
 % --------------------------------------------------------
 \section{Introduction}\label{intro}
 
-Blah, blah, blah.
+In the future we will each have a set of network aware devices on or
+near our bodies.  This set of devices has been labeled a ``personal
+area network'' or PAN in the literature.  We prefer the term,
+``personal cluster'' because the PAN term has a specific technical
+meaning in the bluetooth world.  We define a \emph{cluster} as any
+grouping of devices for any purpose whatsoever.  A 
+\emph{personal cluster} is
+a group of devices that is in ones ``personal space''.  We propose to
+examine how a personal cluster might interact in a meaningful way with
+other personal clusters.
 
+In most research on personal clusters the focus is on clustering of
+devices based on physical properties: the devices are close together,
+the devices have the same owner, the devices all share a key (eg, ugly
+duckling). We imagine that clusters might also be formed based on
+semantic properties: devices will cluster because their owners all
+have indicated a preference for Indian food, another set will cluster
+because the owners are all computer science graduate students at
+UCLA. This is semantic clustering.
+
+Given a networking framework that supports adaptive, ad-hoc clustering
+of devices, we propose:
+
+\begin{itemize}
+
+\item To come up with a simple framework and protocol to enable the
+quick and easy establishment of personal clusters.
+
+\item To present an interesting application that will use the semantic
+clustering behavior to do something neat.
+
+\end{itemize}
+
+
+We will now describe some general research challenges within the field
+of personal clusters and a couple of interesting applications.
+Section~\ref{scenario} describes a motivating scenario for our
+project. The project is described in Section~\ref{impl}.
+
+
+% --------------------------------------------------------
+% research challenges
+% --------------------------------------------------------
+\section{Research Challenges}\label{research}
+
+These research challenges are those suggested by the personal clusters
+concept in general, and are not necessarily answered by our project
+research.  The questions raised here were used to guide our thinking
+during the implementation phase of the project.
+
+
+%%---------
+\subsection{Short-ranged wireless networking}
+
+The Bluetooth technologies - piconets and scatternets - offer
+short-range wireless communication that can be used to cluster
+personal devices forming personal area networks [PANs].  Wi-fi or
+802.11 technologies can offer networking across greater distances. We
+will be mainly focusing on bluetooth technologies.
+
+\textit{Problems:}
+\begin{enumerate}
+
+\item Configuration and setting up a network.
+
+\item Figure out the details of the protocol and higher-level 
+framework can control the protocol and communication between nodes.
+
+\item Security concerns: How much information does bluetooth leak?  
+Are there any protocol peculiarities, ie the local election of a
+master node, that could impact security?
+
+\end{enumerate}
+
+
+
+%%---------
+\subsection{Personal Clustering}
+
+Personal mobile devices that a user carries: a laptop, a cell-phone, a
+PDA, a watch and personal mobile disk form a mobile personal cluster
+that shares resources. While these devices can communicate at the
+network layer using the wireless networking protocols described above,
+clustering provides systems level support. This support includes
+effective sharing of resources such as network bandwidth, processor
+power, storage, content and would consider factors such as load
+balancing, power considerations. In addition a personal cluster will
+interact with the external environment where these environments may be
+trusted and un-trusted foreign environments. These interactions will
+include integrating resources offered by the environment into the
+cluster, exporting resources from the personal cluster to the
+environment and merely interacting and using resources from the
+environment.
+
+Security in the personal clustering environment is a key research
+area, but not one that we have explored for our project.  Issues of
+authentication, authorization, access control, and privacy all need to
+be explored.  We note in passing that if we restrict the personal
+cluster notion to only include devices that are near the person, the
+cluster could use a resurrecting duckling model \cite{duckling} for
+authentication.
+
+
+\textit{Problems:}
+
+\begin{enumerate}
+
+\item How will device join and leave the cluster?  Will this 
+require user mediation or will it be automatic?
+
+\item How do we adapt the personal cluster to devices being added 
+or removed from the cluster? What are the various factors on which 
+these additions or deletions are done? Initial candidates: proximity, 
+ownership etc.
+
+\item How do we adapt the personal cluster to the environment ? 
+
+\item How will a user set and monitor security in their cluster?  
+What language or protocol will different security domains use 
+for interaction?
+
+\item How do devices in a personal cluster share information?  For 
+example, how do other devices in a personal cluster find out that 
+a boombox device can play audio?
+
+\item Does all interaction between devices occur in the context of 
+a cluster or is there a broadcast or some other communications 
+medium that does have membership semantics?
+
+\end{enumerate}
+
+
+%%---------
+\subsection{Semantic inter-personal clusters}
+
+We imagine that clusters might also be formed based on various
+semantic properties. For example, devices will cluster because their
+owners all have indicated a preference for Indian food, another set
+will cluster because the owners are all computer science graduate
+students at UCLA. This is semantic clustering. These clusters are
+formed on various axes, where each node/device can participate in
+various p2p networks and manage each connection in each P2P
+network. For example, a PDA that is carried around by a person can
+participate in his/her personal cluster, a cluster of networking
+devices that can provide networking services, a cluster of display
+devices etc.
+
+\textit{Problems:}
+\begin{enumerate}
+
+\item How will personal clusters discover each other?
+
+\item What are the various axes to be considered for clustering ?
+
+\item How do we ensure that the framework is extensible and 
+allows for integrating other axes?
+
+\item How will security be maintained in an environment where 
+devices within one possibly secure cluster are also participating 
+in ad-hoc networks that cross the cluster boundary?
+
+\item What is the base level protocol that personal clusters 
+must use to communicate?
+
+\end{enumerate}
+
+
+
+%%---------
+\subsection{Routing}
+
+Working on top of existing wireless network protocols, intelligent
+routing techniques can be used to route information, advertisements
+and queries. Our solution is based on a self-organizing architecture
+that constructs and uses an underlying p2p network to propagate
+advertisements. The architecture uses these resource advertisements to
+cluster together resources based on various axes. To keep information
+dissemination scalable, the advertisements and updates generated by
+resources are propagated towards relevant nodes. The propagated
+information includes individual or an aggregation of resource
+descriptors, reachability information, a distance metric, and the
+network address. The distance metric could indicate actual geographic
+location or network proximity. As this information propagates via
+routing updates from peer to peer, each peer decides which routing
+updates to forward. Further optimization of the update forwarding
+behavior is possible: summarization and adaptive filtering, for
+example.
+
+In an intelligent routing environment, queries are routed to the
+appropriate resources or to the appropriate cluster based on the
+resource requested. This avoids the flooding-based routing algorithms
+that are usually found in peer-to-peer networks. Queries are routed through
+only those nodes that have a route to the requested resource. Informed
+query routing will yield lower response time from the clients
+perspective as well as less overhead for intermediate nodes that do
+not have to route queries that are irrelevant. This query routing is
+done in a context-aware fashion. Routing is refined over time as more
+information is collected about past behavior and usage, changing
+environment and security considerations etc. Probabilistic techniques
+can be used to route queries where only partial information about the
+environment is known.
+
+Clustering also can be used to scope queries so as to route queries
+within trusted domains or only accept queries from trusted nodes.
+
+\textit{Problems:}
+\begin{enumerate}
+
+\item What is the routing infrastructure needed to route 
+information, advertisements and queries?
+
+\item What are the different metrics that will be needed to 
+route packets? Initial metrics: geographical distance, network 
+proximity, usability based on past behavior?
+
+\item How do we taken into account factors such as probabilistic 
+or random routing?
+
+\item How do we use and adapt to behavior, usability, profile 
+information etc?
+
+\item Can scoping of packets help significantly to establish 
+boundaries for trusted or scoped domains?
+
+\end{enumerate} 
+
+
+% --------------------------------------------------------
+% Applications
+% --------------------------------------------------------
+\section{Applications}
+
+There are many applications for a personal cluster environment.  Here
+are two that we have used as the basis for our project.
+
+\subsection{Collective Digital Consciousness}
+
+\paragraph{Collective consciousness} Carl Jung proposed the theory 
+that the human
+species builds up a collective sub-consciousness of information over
+time. This information is built-up in real time as well as passed over
+generations.
+
+\paragraph{Digital counterpart} The idea is to build a collective digital
+consciousness. Each personal cluster is a source of
+information. Through a day as people interact and even pass each
+other, these clusters will interact and exchange information. Of
+course each user can decide how this information is shared: publicly
+available, only friends or colleagues etc. This is assisted by
+relevant contextual information like the environment, past
+interaction, nature, time and frequency of interaction etc. The
+information that is propagated could be opinions/information about
+movies, music, books, restaurants and other relevant and random
+things. We also think that this application has interesting
+applications in media/culture fields and are currently exploring
+these.
+
+
+\subsection{Existential Information Store}
+
+With ubiquitous connectivity and network connection as well as the
+advent of wearable computing, personal computing could assist in users
+to filter and record personal, contextual, sensory information and
+even thoughts throughout the day.
 
 
 
 % --------------------------------------------------------
 % Scenario
 % --------------------------------------------------------
-\section{Motivating Scenario}
+\section{Motivating Scenario}\label{scenario}
+
+{\itshape
 
 Sonja leaves work early in order to make it to the bait store before
 it closes.  As she leaves her office, the little music repro unit on
@@ -102,8 +335,8 @@ beverages and head for the one table that is not occupied. ... During
 a lull in the conversation, Sonja casts a discreet glance at the UB1
 and sees its little LED array flickering.  She recalls that just last
 week the intern at the office had installed a series of sentries in
-her PAN to protect her from the notorious Starbucks marketing
-automation.[7] The data running through her PAN now could only be reco
+her UBI to protect her from the notorious Starbucks marketing
+automation.[7] The data running through her UBI now could only be reco
 exchanges.  Sonja takes in the carefully dressed hipsters around her:
 tan faces, physically fit bodies, well matched accessories.
 
@@ -116,42 +349,43 @@ they both find appealing.[9] Humming contentedly, occasionally
 pointing out a remarkable feature of the landscape, Bjorn and Sonja
 speed out of town towards the bait shop, the Scandinavian day falling
 into night.
+}
 
 \vspace{1cm}
-\noindent{\textit{Scenario notes}}:
+\noindent{\textsc{scenario notes}}:
 
-[1] Sonja's PAN ``detaching'' from the bookshelf stereo.
+[1] Sonja's cluster ``detaching'' from the bookshelf stereo.
 
-[2] Sonja's PAN ``attaches'' to the car audio.
+[2] Sonja's cluster ``attaches'' to the car audio.
 
-[3] Sonja's PAN has retrieved songs recommended ``subconsciously'' by
+[3] Sonja's cluster has retrieved songs recommended ``subconsciously'' by
 others (reco'd).
 
-[4] Sonja's PAN keeps track of who reco's what.  Also, the ``humming
-along'' could trigger some mechanism of the PAN that notices that Sonja
+[4] Sonja's cluster keeps track of who reco's what.  Also, the ``humming
+along'' could trigger some mechanism of the cluster that notices that Sonja
 actually likes a song it is playing.
 
-[5] Sonja is aware of how the PAN works-- that it exchanges music
+[5] Sonja is aware of how the cluster works-- that it exchanges music
 preferences when exposed to other pans for some amount of time.
 
-[6] Well, the idea here is that Sonja can tell the PAN not to interact
+[6] Well, the idea here is that Sonja can tell the cluster not to interact
 with Anna by discreetly touching a special ``no'' (``nej'' = ``no'' in
 Swedish) button on the device when in the presence of Anna.
 
 [7] Sonja had let some computer expert intern person install some
-security software on her PAN.  There is some sort of security
-awareness in the PAN user.
+security software on her cluster.  There is some sort of security
+awareness in the cluster user.
 
 [8] Sonja and Bjorn are in the car together, and the car interacts
-with the union of their PAN's when making music selections.  The car
+with the union of their cluster's when making music selections.  The car
 can make sure to play tunes that they both like.
 
-[9] Besides just the raw music on the collective PAN, some other
+[9] Besides just the raw music on the collective cluster, some other
 meta-information is available to the car.  It can find out information
 about the music that they each like and then make inferences about
 other music that they might like.  At this point the car may be
 pulling in music from the Internet or something, so the music it is
-playing may not be on either of their PAN's.  The inferencing engine
+playing may not be on either of their cluster's.  The inferencing engine
 is an application level ability and is a major selling point of this
 particular car stereo.
 
@@ -160,11 +394,233 @@ particular car stereo.
 % --------------------------------------------------------
 % Implementation
 % --------------------------------------------------------
-\section{Implementation}
+\section{Implementation}\label{impl}
 
 For the the project we choose to implement a program for exchanging
 music preference information in a spontaneous fashion with little or
-no user interaction.  
+no user interaction.  To get a working music exchange program, some
+infrastructure work was required.  We decided to use the Jazz system
+(Reference?) as our networking layer, but it would require some
+enhancement to work in our personal clustering environment.
+
+We ended up implementing the following:
+
+\paragraph{Bluetooth Network Layer} The bluetooth network layer is some Java
+code that hooks into the Jazz system and enables Jazz messages to
+travel over bluetooth.  We also wanted to take advantage of the
+discovery modes available in bluetooth, and this required expanding
+the Jazz notion of a network interface.
+
+\paragraph{Jazz Clustering} The Jazz system was designed as a distributed
+directory service.  Some hacking was necessary to make it perform
+clustering operations for us.
+
+\paragraph{Reco} A fairly general purpose recommendation exchange service
+built on top of jazz.
+
+\paragraph{Mu} A simple music preference exchange program that uses 
+reco to exchange preference data about albums.
+
+The layering architecture of the system is depicted in
+Figure~\ref{layers}.  The remainder of this section describes each of
+the four components in a little more detail.
+
+\begin{figure}[h]
+\centerline{
+\scalebox{0.25}{\includegraphics{pcdiagram.eps}}
+}
+\caption{\label{layers}
+\footnotesize
+Mu/Reco/Jazz Layering.
+}
+\end{figure}
+
+
+
+%----------
+\subsection{Bluetooth Network Interface}
+
+The Network Interface is the interface that abstracts the network
+protocol away from the Jazz Layer. The idea is that the Jazz layer
+should be able to interface with different networking protocols using
+a fixed API.
+
+Our choice for the networking protocol was bluetooth. Bluetooth
+provides short-range wireless communication. We used the bluez
+bluetooth stack implementation for linux. While bluez provides support
+for configuring the bluetooth interface using configuration files, the
+API provided to higher level application layer is limited. We had to
+make use of configuration files and the Bnep/IP interface over
+bluetooth to perform communication and connections. While we would
+have preferred to have greater control and flexibility in the use of
+bluetooth network, we had to settle for the support provided. The
+other limiting factor of the current implementations for bluetooth
+stack is the lack of API support for java as well as open-source or
+non-proprietary implementations for handheld devices like the iPaq.
+
+
+
+
+%----------
+\subsection{Jazz Clustering}
+
+Jazz is the meta-layer at each node that acts as a common layer and
+interface to applications executing at each node. When a given node
+boots up, it loads various pieces of information from a configuration
+file. This information includes the network interface to be used,
+which is bluetooth in the case of our implementation currently and
+ownership. 
+
+The Jazz layer then participates in a clustering algorithm:
+
+\begin{enumerate}
+
+\item Using the underlying network, it detects network neighbors.
+
+\item Determine personal cluster based on shared key / ownership.
+
+\item Elect cluster-head. Currently the cluster-head is selected 
+based on pre-defined configuration. Alternatively, in the long run we
+could support more sophisticated algorithms based on device profiles
+and states (look at computational power, available network bandwidth
+within the cluster and to the outside world, energy etc)
+
+\item The cluster head of each personal cluster also activates 
+the registry so that other nodes can communicate with it to register
+and query for resources within the cluster.
+
+\end{enumerate}
+
+Once the clustering is completed, the Jazz layer transits to a mode
+where the personal cluster interacts with the external environment. In
+our case, we are very much interested in interactions with other
+personal clusters.
+
+This will include the following steps:
+
+\begin{enumerate}
+\item Detect personal clusters in the vicinity. The Jazz layer uses 
+the bluetooth layer to continuously sense for other personal clusters.
+
+\item Exchange information about resources and applications being 
+offered by each peer. 
+
+\item Inform relevant applications that there is a peer application 
+that it might be interested in communicating with. In our case - the
+Jazz layer informs the Reco service whenever it detects another
+personal cluster in the vicinity.
+
+\end{enumerate}
+
+
+
+
+
+%----------
+\subsection{Application Layer}
+
+The application layer is composed of two components.  \emph{Reco}, the
+recommendation data exchange service, and \emph{Mu} the music preference 
+exchanger.
+
+
+
+%----------
+\subsubsection{Reco}
+
+The Reco system is designed to facilitate the exchange of
+recommendation data between applications.  Conceptually it assumes the
+existence of a collection of items, each of which has a type
+(we call a \textsc{domain}), a preference level, a
+\textsc{source} and a source-preference level.  Reco offers some
+simple filtering capabilities based on these concepts.  For example,
+the query in Figure~\ref{reco_query} shows a request for items that
+have a \textsc{domain} of \texttt{music} and that \textit{are not}
+from \textsc{source} \texttt{bunny}, and that have a
+\textsc{preflevel} of \texttt{2}.  Everything inside the
+\textsc{include} tag is domain specific and is specified by a higher
+layer (in this case, by Mu).
+
+
+\begin{figure}[h]
+\small
+\begin{verbatim}
+<reco-query>
+  <queryid>101011</queryid>
+  <hello>julian</hello>
+  <max>5</max>
+  <xsource>bunny</source>
+  <preflevel>2</preflevel>
+  <domain>music</domain>
+  <include method="or">
+    <music:genre>jazz</music:genre>
+    <music:genre>rock</music:genre>
+    <music:artist op="not">weather report</music:artist>
+  </include>
+</reco-query>
+\end{verbatim}
+\caption{\label{reco_query}
+\footnotesize
+An example Reco query that might be created by Mu.
+}
+\end{figure}
+
+
+The broadcast message in Figure~\ref{reco_cast} shows how reco
+organizes data messages into meta-data (\textsc{item}) and a domain
+information (\textsc{domain-item}).  Like the query message,
+everything inside the \textsc{domain} block is specified by the upper
+layer.
+
+The XML messages created by Reco are encapsulated inside Jazz messages
+by the Jazz system before being sent out over the network.
+
+
+
+\begin{figure}[h]
+\small
+\begin{verbatim}
+<reco-data>
+  <hello>haxor</hello>
+  <domain>music</domain>
+  <item id="1">
+     <preflevel>1</preflevel>     
+     <source>raven</source>
+     <source-preflevel>2</source>
+     <type>music:album</type>
+  </item>
+  <domain-item id="1">
+     <music:artist>Led Zeppelin</music:artist>
+     <music:genre>Rock</music:genre>
+     <music:album>Led Zeppelin III</music:genre>
+  </domain-item>
+</reco-data>
+\end{verbatim}
+\caption{\label{reco_cast}
+\footnotesize
+An example Reco broadcast that might be created by Mu.
+}
+\end{figure}
+
+
+
+%----------
+\subsubsection{Mu}
+
+Mu's job is to locate music that the owner might like by interrogating
+other reco-like devices. To get the job done, Mu needs to first
+discover what the music preferences of the owner are. We can glean
+this from ID3 tags in the users existing MP3
+files. \footnote{Although it is possible to get music preference
+information from a number of sources, our current Mu implementation
+randomly assigns preference information to a sample set of album
+information.}  Mu (via Reco) is informed whenever another personal
+cluster is detected in the vicinity.  Mu sends a broadcast message to
+the detected cluster (Figure~\ref{reco_cast}) which triggers a series
+of mutual queries (Figure~\ref{reco_query}).  In short order, both
+clusters have exchanged music preference data.
+
+
 
 
 
@@ -179,7 +635,7 @@ no user interaction.
 %  This includes the bibliography
 % 
 \bibliographystyle{alpha}
-\bibliography{../bibli.bib}
+\bibliography{../report.bib}
 
 
 \end{document}
