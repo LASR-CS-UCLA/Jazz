@@ -21,6 +21,7 @@ public abstract class JazzLayer extends Thread {
   NetworkInterface clusterChannel = null;
   ClusterPeer clusterPeer = null;
   boolean isClusterHead = true;
+  String clusterOwner=null;
 
      // Initialize all variables according to the configuration
      // *** Steps are :-
