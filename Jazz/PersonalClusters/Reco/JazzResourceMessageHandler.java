@@ -84,7 +84,7 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
     }
     catch(Exception e) {
       e.printStackTrace();
-      System.err.println("JazzResouceMessageHandler has failed");
+      Utilities.error("JazzResouceMessageHandler has failed");
     }
   }
 

@@ -6,6 +6,7 @@ import java.util.LinkedList;
 import java.util.Iterator;
 import Jazz.Message.Message;
 import Jazz.Resource.ResourceMessageHandler;
+import Jazz.Util.Utilities;
 
 
 /**
@@ -104,7 +105,7 @@ public class RecoAgent {
       catch(Exception e) {
         // The output thread has died, this is a fatal error.
         // TODO: notify listeners.
-        System.err.println("Reco output thread has died!");
+        Utilities.error("Reco output thread has died!");
         e.printStackTrace();
       }
     }
@@ -148,7 +149,7 @@ public class RecoAgent {
       catch(Exception e) {
         // The dispatch thread has died, this is a fatal error.
         // TODO: notify listeners.
-        System.err.println("Reco dispatch thread has died!");
+        Utilities.error("Reco dispatch thread has died!");
         e.printStackTrace();
       }
     }
@@ -281,7 +282,7 @@ public class RecoAgent {
   public RecoReceipt sendQuery(RRQuery query, RecoAddress addr) 
     throws RecoException
   {
-    System.err.println("RecoAgent.sendQuery: Q: " + query + ", A: " + addr);
+    Utilities.status("RecoAgent.sendQuery: Q: " + query + ", A: " + addr);
     String qid = nextQueryID();
     query.setQueryID(qid);
     Envelope e = Envelope.enclose(addr, query);
@@ -355,7 +356,7 @@ public class RecoAgent {
    * @param msg a message from the Jazz layer.
    */
   public void deliver(Envelope msg) {
-    System.err.println("RECO: New message from Jazz!");    
+    Utilities.status("RECO: New message from Jazz!");    
     synchronized(_inputQueue) {
       _inputQueue.addLast(msg);
       _inputQueue.notify();
@@ -386,7 +387,7 @@ public class RecoAgent {
    * @param env an Envelope with a message in it.
    */
   private void sendMessageToJazz(Envelope env) {
-    System.err.println(":::RecoAgent->Jazz:::");
+    Utilities.status(":::RecoAgent->Jazz:::");
 
     // TODO: If an error occurs here, I need to send the appropriate
     // message to a listener.
@@ -403,8 +404,8 @@ public class RecoAgent {
    * This method should only be called from the dispatch thread.
    */
   private void sendMessageToListeners(Envelope en) {
-    System.err.println(":::Jazz->RecoAgent::: \n" + 
-                       "    msg: " + en);
+    Utilities.status(":::Jazz->RecoAgent::: \n" + 
+                     "    msg: " + en);
 
     RRMessage msg = en.getRRMessage();
 

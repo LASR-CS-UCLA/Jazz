@@ -78,8 +78,8 @@ public class InetNetworkInterface extends NetworkInterface
     DatagramPacket sendPacket;
     int destPort = new Integer(secondAddr).intValue();
     try {
-      System.err.println("InetNetworkInterface: sending to '" + netAddr + "'" +
-                         ", port: " + destPort);
+      Utilities.debug("InetNetworkInterface: sending to '" + netAddr + "'" +
+                      ", port: " + destPort);
       InetAddress destAddress = InetAddress.getByName(netAddr);
       sendPacket = new DatagramPacket(msg, msg.length,destAddress,destPort);
       socket.send(sendPacket);
@@ -101,14 +101,14 @@ public class InetNetworkInterface extends NetworkInterface
     int destPort = Utilities.byteToInt(dstaddr[dstaddr.length-2],dstaddr[dstaddr.length-1]);
 
     if (destPort == 0) {
-      System.err.println("InetNetworkInterface.sendMessage: port is 0!");
+      Utilities.error("InetNetworkInterface.sendMessage: port is 0!");
     }
     try {
       InetAddress destAddress = Utilities.byteToInetAddress(dstaddr,0);
       sendPacket = new DatagramPacket(msgBytes, msgBytes.length,destAddress,destPort);
-      System.err.println("InetNetworkInterface: Dest: " + destAddress + 
-                         ", port: " + destPort +
-                         ", len: " + msgBytes.length);
+      Utilities.debug("InetNetworkInterface: Dest: " + destAddress + 
+                      ", port: " + destPort +
+                      ", len: " + msgBytes.length);
       socket.send(sendPacket);
     }
     catch(Exception e) {
