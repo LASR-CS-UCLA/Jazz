@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoAppData.java,v 1.2 2003/01/15 03:27:33 scottm Exp $
+ * $Id: DemoAppData.java,v 1.3 2003/01/15 03:40:10 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoAppData.java
@@ -69,7 +69,7 @@ public class DemoAppData extends app_data_tag
   static MessageDigest	digest_ = null;
 
   /// Entropy pool that generates identifiers
-  static Random			entropy_ = null;
+  static Random		entropy_ = null;
 
   /// Request flag base
   static final int	FLAG_BASE = 1;
@@ -87,7 +87,6 @@ public class DemoAppData extends app_data_tag
     req_flags_ = REQUEST_FLAG;	// By default, all requests are requests
     msg_ = null;
     valid_req_ = true;		// All requests are valid, by default.
-    updateRequestId();
   }
 
   /// User supplied message constructor
@@ -97,6 +96,7 @@ public class DemoAppData extends app_data_tag
     req_flags_ = REQUEST_FLAG;	// By default, all requests are requests
     msg_ = msg;
     valid_req_ = true;		// All requests are valid, by default.
+    updateRequestId();
   }
 
   /// Get the message string
@@ -130,7 +130,6 @@ public class DemoAppData extends app_data_tag
     if (req_id_ == null) {
       // Update the MD5 digest
       byte[]		salt = new byte[16];
-      byte[]		msg_bytes = msg_;
 
       // Compute request ID
 
@@ -138,7 +137,7 @@ public class DemoAppData extends app_data_tag
 
       digest_.reset();
       digest_.update(salt);
-      digest_.update(msg_bytes);
+      digest_.update(msg_);
       req_id_ = new DemoReqId(digest_.digest());
     } 
   }
