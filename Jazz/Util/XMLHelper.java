@@ -42,6 +42,7 @@ public class XMLHelper {
       ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
       parser.parse(new InputSource(bais));
       d = parser.getDocument();
+      parser = null;
     } 
 
     catch (Exception e) {
@@ -74,6 +75,7 @@ public class XMLHelper {
 	ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
 	parser.parse(new InputSource(bais));
 	d = parser.getDocument();
+	parser = null;
       } 
 
       catch (Exception e) {
@@ -109,6 +111,7 @@ public class XMLHelper {
       ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes());
       parser.parse(new InputSource(bais));
       d = parser.getDocument();
+      parser = null;
     } 
 
     catch (Exception e) {

@@ -11,7 +11,8 @@ import Jazz.Message.*;
 import com.limegroup.gnutella.QueryRequest;
 
 
-public class NetShareService extends Thread{
+public class NetShareService extends Thread
+{
   String myName = "NetShareService";
   int sleepInterval = 100000000;
   short defaultPortValue = 5000;

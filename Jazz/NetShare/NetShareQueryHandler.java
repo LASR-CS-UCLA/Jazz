@@ -41,13 +41,19 @@ public class NetShareQueryHandler extends Thread
   String payload2 = "</TITLE><ARTIST>*</ARTIST><GENRE>ROCK</GENRE></AUDIO>";
 
   String payload=null;
-  public NetShareQueryHandler(Callback callback ) {
+
+  public NetShareQueryHandler(Callback callback )
+  {
      clientChannel = NetworkInterface.create(myName);  
      sourceAddress = clientChannel.getAddressBytes();
      isConnected = true;
      vcc = callback;
      queryList = new QueryList(3);
 
+  }
+
+  public void finalize()
+  {
   }
 
   public void triggerSearch(byte []quid,String title,String contentType) {
@@ -129,7 +135,6 @@ public class NetShareQueryHandler extends Thread
     receiveReply();
     receiveResponse();
   }
-
   
   public boolean isConnected() {
      return isConnected;
