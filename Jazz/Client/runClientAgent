@@ -27,5 +27,6 @@ META_CLASSPATH=${SUBDIR}/build
 META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xmlParserAPIs.jar
 META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xerces.jar
 META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/xercesImpl.jar
+META_CLASSPATH=${META_CLASSPATH}:${SUBDIR}/needed-jars/jbluez.jar
 
-java ${DEBUG_FLAG} -cp ${META_CLASSPATH}:${CLASSPATH} Jazz.Client.JazzAgent
+LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${SUBDIR}/needed-jars/ java ${DEBUG_FLAG} -cp ${META_CLASSPATH}:${CLASSPATH} Jazz.Client.JazzAgent
