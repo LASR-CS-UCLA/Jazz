@@ -11,7 +11,7 @@ import java.io.*;
 import java.net.*;
 
 public class Utilities {
-   public static boolean debug = true;
+   public static boolean debug = false;
    static boolean status = true;
    private static String hostname = null;
    private static Properties props;
