@@ -99,6 +99,8 @@ public class Test implements RecoListener {
     _controller.output("QUERY", query);
   }
 
+  public void handleClusterDetect() throws RecoHandlerException { }
+
   // end RecoListener interface
 
 
