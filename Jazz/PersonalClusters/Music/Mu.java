@@ -24,17 +24,17 @@ public class Mu implements MuController {
 
 
   /**
-   * Requires one command line arg: the name of a file that holds
-   * a list of album names, one per line.
+   * Requires two command line args: a resource name, and the name of
+   * a file that holds a list of album names, one per line.
    */
   public static final void main(String[] args) {
-    if (args.length < 1) {
-      System.err.println("Usage: java Mu <filename>");
+    if (args.length < 2) {
+      System.err.println("Usage: java Mu <rsrcName> <filename>");
       System.exit(1);
     }
     try {
-      Mu m = new Mu();
-      m.init(args[0]);
+      Mu m = new Mu(args[0]);
+      m.init(args[1]);
     }
     catch(Exception e) {
       e.printStackTrace();
@@ -42,8 +42,8 @@ public class Mu implements MuController {
   }
 
 
-  public Mu() {   
-    _mach = new MuStateMachine();
+  public Mu(String rsrcName) {   
+    _mach = new MuStateMachine(rsrcName);
     Thread t = new Thread(_mach, "MuStateMachine");
     t.setDaemon(true);
     t.start();    
@@ -61,6 +61,7 @@ public class Mu implements MuController {
     // to cast here.
     //
     _db = (MuDBImpl) MuDBFactory.createSampleDB(albumFile, 25);
+    _mach.setDatabaseReference(_db);
 
     _gui = new MuGui("Mu", this, _db, _nymModel, _statusModel);
   }

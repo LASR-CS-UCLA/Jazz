@@ -356,7 +356,7 @@ public class RecoAgent {
    * @param msg a message from the Jazz layer.
    */
   public void deliver(Envelope msg) {
-    Utilities.status("RECO: New message from Jazz!");    
+    Utilities.status("RECO: New message from Jazz!");         
     synchronized(_inputQueue) {
       _inputQueue.addLast(msg);
       _inputQueue.notify();
@@ -404,8 +404,7 @@ public class RecoAgent {
    * This method should only be called from the dispatch thread.
    */
   private void sendMessageToListeners(Envelope en) {
-    Utilities.status(":::Jazz->RecoAgent::: \n" + 
-                     "    msg: " + en);
+    Utilities.status(":::Jazz->RecoAgent:::");
 
     RRMessage msg = en.getRRMessage();
 

@@ -68,7 +68,7 @@ public class MuDBImpl implements MuDB, TableModel {
                  String recommender, 
                  RRMessage.PrefLevel level) 
     {
-      _album = e.getAlbum();
+      _album = e.getAlbumName();
       _genre = e.getGenre();
       _preflevel = level;
       _recommender = recommender;
@@ -76,7 +76,7 @@ public class MuDBImpl implements MuDB, TableModel {
     }
 
 
-    public String getAlbum() {
+    public String getAlbumName() {
       return(_album);
     }
     public String getGenre() {
@@ -134,7 +134,7 @@ public class MuDBImpl implements MuDB, TableModel {
         if (e != null) {
           switch(col) {
           case 0:
-            return(e.getAlbum());
+            return(e.getAlbumName());
           case 1:
             return(e.getGenre());
           case 2:

@@ -157,6 +157,18 @@ public class RRData extends RRMessage {
     }
   }
 
+  protected void subclassAddXMLBlockStart(StringBuffer buf) 
+    throws RecoException 
+  {
+    buf.append("<reco-data>\n");
+  }
+
+
+  protected void subclassAddXMLBlockEnd(StringBuffer buf) 
+    throws RecoException
+  {
+    buf.append("</reco-data>");
+  }
 
 
   /**

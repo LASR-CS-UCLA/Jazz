@@ -26,6 +26,8 @@ public interface MuDB {
 
   /**
    * Method to to search for at most max of the most popular titles.
+   *
+   * @return a list of MuDBEntry objects.
    */
   public List searchForPopular(int max);
 

@@ -318,6 +318,9 @@ public class XML {
       return(null);
     }    
     Node tag = findNode(n.getChildNodes(), tagname);
+    if (tag == null) {
+      return(null);
+    }
     return(getAttribute(tag, attrname));
   }
 

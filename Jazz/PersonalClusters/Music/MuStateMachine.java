@@ -1,16 +1,26 @@
 package Jazz.PersonalClusters.Music;
 
-
+import java.util.List;
+import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.HashSet;
+import Jazz.PersonalClusters.Reco.RecoAgent;
+import Jazz.PersonalClusters.Reco.RRData;
+import Jazz.PersonalClusters.Reco.RRQuery;
+import Jazz.PersonalClusters.Reco.RecoException;
+import Jazz.PersonalClusters.Reco.RecoHandlerException;
+import Jazz.PersonalClusters.Reco.RecoListener;
+import Jazz.Resource.ResourceAgent;
 
 
 /**
- * Single threaded state machine for the Music app.
+ * Single threaded state machine for the Music app.  This runs on
+ * MuEvent objects.
  *
  *
  * @author mathiask@cs.ucla.edu 
  */
-public class MuStateMachine implements Runnable {
+public class MuStateMachine implements Runnable, RecoListener {
 
 
   /* TODO */
@@ -21,30 +31,58 @@ public class MuStateMachine implements Runnable {
   }//end class "MuEventSendQuery"
 
 
+  private static final String DOMAIN = "music";
+  private static final String TYPE_ID = "music:album";
+
 
 
   private LinkedList _eventQ;
+  private RecoAgent _reco;
+  private MuDB _db;
+  private HashSet _nyms;
 
 
-  public MuStateMachine() {
+
+  public MuStateMachine(String resourceName) {
     _eventQ = new LinkedList();
+    _nyms = new HashSet();
+    _reco = RecoAgent.getInstance();
+
+    // connect reco to jazz.
+    ResourceAgent ra = ResourceAgent.create(resourceName);
+    if (ra == null) {
+      throw(new RuntimeException("Unable to load reco_agent Jazz interface"));
+    }
+
+    _reco.setMessageHandler(ra.getMessageHandler());
+
+    _reco.addRecoListener(DOMAIN, this);
   }
 
 
 
   public void run() {
     try {
-      MuEvent evt = null;
-      synchronized(_eventQ) {
-        if (_eventQ.isEmpty()) {
-          _eventQ.wait();
+      while(true) {
+        MuEvent evt = null;
+        synchronized(_eventQ) {
+          if (_eventQ.isEmpty()) {
+            _eventQ.wait();
+          }
+          if (!_eventQ.isEmpty()) {
+            evt = (MuEvent) _eventQ.removeFirst();
+          }
         }
-        if (!_eventQ.isEmpty()) {
-          evt = (MuEvent) _eventQ.removeFirst();
+        if (evt != null) {
+          try {
+            evt.dispatch(this);
+          }
+          catch(Exception e) {
+            // TODO: report to user
+            debug("Dispatch error!");
+            e.printStackTrace();
+          }
         }
-      }
-      if (evt != null) {
-        evt.dispatch(this);
       }
     }
     catch(Exception e) {
@@ -52,6 +90,11 @@ public class MuStateMachine implements Runnable {
     }
   }
 
+
+
+  public void setDatabaseReference(MuDB db) {
+    _db = db;
+  }    
 
 
   public void fireEvent(MuEvent e) {
@@ -64,7 +107,7 @@ public class MuStateMachine implements Runnable {
 
   
 
-  public void handleSendQuery(MuEventSendQuery e) {
+  public void handleSendQuery(MuEventSendQuery e) throws Exception {
     //
     // Extract nym to send to from param.
     // Ask RecoAgent to send a query.
@@ -72,7 +115,7 @@ public class MuStateMachine implements Runnable {
   }
 
 
-  public void handleRecvQuery(MuEventRecvQuery e) {
+  public void handleRecvQuery(MuEventRecvQuery e) throws Exception {
     //
     // If the nym in 'e' is "ours" (or has this already been checked?)
     // Search our database for proper entries
@@ -82,19 +125,37 @@ public class MuStateMachine implements Runnable {
   }
 
 
-  public void handleSendBcast(MuEventSendBcast e) {
+  public void handleSendBcast(MuEventSendBcast e) throws Exception {
     //
     // The user has requested a brodcast to be sent.
     // Extract nym from arg
     // Extract data to send from database
     // Ask RecoAgent to send it.
     //
-    String nym = e.getNym();
-    System.err.println("MyStateMachine: ready to send broadcast from " + nym);
+    String nym = e.getNym();    
+    if ((nym == null) || (nym.length() < 1)) {
+      debug("Can't send broadcast: no nym");
+    }
+    else {
+      _nyms.add(nym);
+      List pop = getDatabase().searchForPopular(5);
+      debug("Got " + pop.size() + " items to broadcast from database");
+      RRData bcast = new RRData(nym, DOMAIN);
+      for(Iterator i = pop.iterator(); i.hasNext(); ) {
+        MuDBEntry ent = (MuDBEntry) i.next();
+        StringBuffer xml = new StringBuffer();
+        xml.append("<album>\n");
+        xml.append("<name>").append(ent.getAlbumName()).append("</name>\n");
+        xml.append("<genre>").append(ent.getGenre()).append("</genre>\n");
+        xml.append("</album>");
+        bcast.addRecommendation(ent.getPrefLevel(), TYPE_ID, xml.toString());
+      }
+      _reco.sendBroadcast(bcast);
+    }
   }
 
 
-  public void handleRecvBcast(MuEventRecvBcast e) {
+  public void handleRecvBcast(MuEventRecvBcast e) throws Exception {
     //
     // Note the nym on the broadcast.
     // If we have not sent to this nym "lately", then:
@@ -107,7 +168,61 @@ public class MuStateMachine implements Runnable {
   }
 
 
-  
+
+  /* begin RecoListener interface */
+
+  public void handleRecoReply(RRData reply) throws RecoHandlerException {
+    if (isMyNym(reply.getNym())) {
+      debug("Discarding message I sent");
+    }
+    else {
+      debug("Got a reply, what now?");
+    }
+  }
+
+  public void handleRecoBroadcast(RRData bcast) throws RecoHandlerException {
+    if (isMyNym(bcast.getNym())) {
+      debug("Discarding broadcast I sent");
+    }
+    else {
+      debug("Got a broadcast, what now?");
+    }
+  }
+
+  public void handleRecoQuery(RRQuery query) throws RecoHandlerException {
+    if (isMyNym(query.getNym())) {
+      debug("Discarding query I sent");
+    }
+    else {
+      debug("Got a query, what now?");
+    }
+  }
+
+  /* end RecoListener interface */
+
+
+
+
+  private MuDB getDatabase() {
+    if (_db == null) {
+      throw
+        (new RuntimeException("Error: Must set database before calling this"));
+    }
+    return(_db);
+  }
+
+
+  private boolean isMyNym(String nym) {
+    if (nym == null) {
+      return(false);
+    }
+    return(_nyms.contains(nym));
+  }
+
+
+  private void debug(String msg) {
+    System.out.println("MuStateMachine: " + msg);
+  }
 
 
 

@@ -167,15 +167,15 @@ public abstract class RRMessage {
    */
   public final Node toXML() throws RecoException {
     StringBuffer buf = new StringBuffer();
-    buf.append("<reco-query>\n");
+    subclassAddXMLBlockStart(buf);
     setIfNotNull(_queryID, buf, "queryid");
     setIfNotNull(_srcNym, buf, "hello");
     setIfNotNull(_domainID, buf, "domain");
     setIfNot(_corpusSize, NO_CORPUS, buf, "corpus");
     
     subclassAddXML(buf);
-
-    buf.append("</reco-query>");
+    
+    subclassAddXMLBlockEnd(buf);
 
     if (Utilities.isDebug()) {
       Utilities.debug("RRMessage: toXML()\n" + buf.toString() + "\n");
@@ -329,6 +329,33 @@ public abstract class RRMessage {
    * @throws RecoException if it is not possible to convert to XML.
    */
   protected abstract void subclassAddXML(StringBuffer partial)
+    throws RecoException;
+
+
+  /**
+   * Subclasses must implement this method and use it to add their
+   * specific XML opening tag(s) to an XML string passed in.  This is
+   * a framework method; it is called by RRMessage.toXML().
+   *
+   * @param buf a fresh buffer to start the XML string in.
+   *
+   * @throws RecoException if it is not possible to convert to XML.
+   */
+  protected abstract void subclassAddXMLBlockStart(StringBuffer buf)
+    throws RecoException;
+
+
+  /**
+   * Subclasses must implement this method and use it to add their
+   * specific XML closing tag(s) to the XML string passed in.  This is a
+   * framework method; it is called by RRMessage.toXML().
+   *
+   * @param partial a partially complete XML structure in string form.
+   * Child is should to add to this.
+   *
+   * @throws RecoException if it is not possible to convert to XML.
+   */
+  protected abstract void subclassAddXMLBlockEnd(StringBuffer buf)
     throws RecoException;
 
 

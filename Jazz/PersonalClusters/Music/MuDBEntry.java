@@ -14,4 +14,8 @@ public interface MuDBEntry {
 
   public RRMessage.PrefLevel getPrefLevel();
 
+  public String getAlbumName();
+  
+  public String getGenre();
+
 }

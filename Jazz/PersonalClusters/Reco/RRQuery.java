@@ -306,6 +306,19 @@ public class RRQuery extends RRMessage {
 
 
 
+  protected void subclassAddXMLBlockStart(StringBuffer buf) 
+    throws RecoException 
+  {
+    buf.append("<reco-query>\n");
+  }
+
+  protected void subclassAddXMLBlockEnd(StringBuffer buf) 
+    throws RecoException
+  {
+    buf.append("</reco-query>");
+  }
+
+
   /**
    * Add RRQuery specific XML to the message.
    */

@@ -71,13 +71,14 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
                         messageChannel);		
         byte []newMsg = messageChannel.receiveMessage();
         Message jazzQuery = new Message(newMsg);
-        Utilities.debug("Jazz messages for Reco..." + new String(jazzQuery.getPayload())); 
+        Utilities.debug("Got Jazz messages for Reco...\n" + 
+                        new String(jazzQuery.getPayload())); 
         Envelope env = null;
         try {
           env = Envelope.enclose(jazzQuery);
         }
         catch(RecoException e) {
-          Utilities.debug("Message discarded by Reco: " + e.getMessage());
+          Utilities.debug("Jazz Message discarded by Reco: " + e.getMessage());
         } 
         if (env != null) {
           _agent.deliver(env);
