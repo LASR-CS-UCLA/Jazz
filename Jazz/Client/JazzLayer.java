@@ -12,14 +12,15 @@ import Jazz.Message.*;
 public abstract class JazzLayer extends Thread {
 
   String myName = "ClientAgent";
-  String server = null;
-  byte []serverAddress = null;
+  String clusterHead = null;
+  byte []clusterHeadAddress = null;
+  byte []clusterPeerAddress = null;
   RegistryInterface localRegistry = null;
   RegistryInterface cache = null;
   NetworkInterface agentChannel = null;
   NetworkInterface clusterChannel = null;
   ClusterPeer clusterPeer = null;
-  boolean clusterHead = true;
+  boolean isClusterHead = true;
 
      // Initialize all variables according to the configuration
      // *** Steps are :-
@@ -37,7 +38,7 @@ public abstract class JazzLayer extends Thread {
   public abstract void init();
 
   public abstract void cluster();
-  public abstract void detectedExternalCluster();
+  public abstract void detectedExternalCluster(String peerAddress);
 
   public abstract void register(Message registration);
 

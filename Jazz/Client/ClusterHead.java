@@ -46,7 +46,10 @@ public class ClusterHead extends Thread{
                  Utilities.error("BlueTooth Init : " + e);
               }
            }
-           myJazzAgent.detectedExternalCluster();
+           // !!HACK!!
+           // Hardcoding peer address right now for demo
+           String clusterPeer = Utilities.getProperty("ClusterPeer");
+           myJazzAgent.detectedExternalCluster(clusterPeer);
            try{
                sleep(1000000);
            }

@@ -105,8 +105,8 @@ public class JazzAgent extends JazzLayer{
      String reg =  new String(registration.getDescriptor());
      Utilities.debug("Sending registration to resolver....." + reg);
 
-     if (serverAddress != null) {
-       registration.replaceDstAddress(serverAddress);
+     if (clusterHeadAddress != null) {
+       registration.replaceDstAddress(clusterHeadAddress);
        agentChannel.sendMessage(registration);     
      }
   }
@@ -120,11 +120,18 @@ public class JazzAgent extends JazzLayer{
            //sendReply(query,resultsVector);
            forwardRequest(query,resultsVector);
         }
-        //queryLocalCache(query);
      }
-     
-     if (serverAddress != null) {
-       query.replaceDstAddress(serverAddress);
+     propagateQuery(query); 
+  }
+
+  public void propagateQuery(Message query) {
+     if(!isClusterHead){
+       query.replaceDstAddress(clusterHeadAddress);
+       agentChannel.sendMessage(query);     
+       return;
+     }
+     if(isClusterHead && clusterPeerAddress!=null){
+       query.replaceDstAddress(clusterPeerAddress);
        agentChannel.sendMessage(query);     
      }
   }
@@ -174,14 +181,15 @@ public class JazzAgent extends JazzLayer{
   public void cluster() {
      
      clusterChannel = NetworkInterface.create(myName,"ClusterChannel");  // get announcement channel
-     clusterPeer = new ClusterPeer(clusterChannel,clusterHead,this);
+     clusterPeer = new ClusterPeer(clusterChannel,isClusterHead,this);
      clusterPeer.detectPeers();
      clusterPeer.detectClusterHead(); 
-     //serverAddress = clusterPeer.getClusterHead(); 
+     //clusterHeadAddress = clusterPeer.getClusterHead(); 
   }
 
-  public void detectedExternalCluster() {
-     Utilities.debug("\nClusterHead detected external cluster\n");
+  public void detectedExternalCluster(String peerAddress) {
+     Utilities.debug("\nClusterHead detected external cluster" + peerAddress);
+     clusterPeerAddress = agentChannel.getAddressBytes(peerAddress);
   }
 } 
 
