@@ -1,6 +1,7 @@
 package Jazz.NetShare.Tabs;
 
 import Jazz.NetShare.*; 
+import Jazz.NetShare.SettingsManager; 
 import com.limegroup.gnutella.*; 
 import java.lang.reflect.*;
 import javax.swing.*;
