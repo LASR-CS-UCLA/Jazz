@@ -27,8 +27,8 @@ public class RecvWin extends JFrame {
   private Dimension _size;
 
 
-  public RecvWin(RecoActionInterface action, Document model) {
-    super("Received Data");
+  public RecvWin(RecoActionInterface action, String title, Document model) {
+    super(title + ":Received Data");
     _size = new Dimension(300,200);
     _controller = action;
     setDefaultCloseOperation(HIDE_ON_CLOSE);    

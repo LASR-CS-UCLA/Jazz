@@ -23,6 +23,7 @@ public class MainWin extends JFrame {
 
 
   public MainWin(RecoActionInterface action,
+                 String title,
                  Document helloModel,
                  Document addrModel,
                  Document domainModel,
@@ -31,10 +32,12 @@ public class MainWin extends JFrame {
                  Document sourceModel,
                  Document xsourceModel,
                  Document sourcePreflevelModel,
-                 Document xsourcePreflevelModel)
+                 Document xsourcePreflevelModel,
+                 Document artistModel,
+                 Document songModel)
 
   {
-    super("Reco Tester");
+    super(title + ":Reco Tester");
     _controller = action;
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);    
 
@@ -52,7 +55,12 @@ public class MainWin extends JFrame {
 
     _tabber.addTab("Query", null, query, "Send a query");
     
-    Component bcast = initBcastPanel(helloModel, domainModel);
+    Component bcast = initBcastPanel(helloModel, 
+                                     domainModel,
+                                     preflevelModel,
+                                     artistModel,
+                                     songModel);
+
     _tabber.addTab("B'Cast", null, bcast, "Send a broadcast");
 
     _tabber.setSelectedIndex(0);
@@ -134,27 +142,35 @@ public class MainWin extends JFrame {
 
 
   private Component initBcastPanel(Document helloModel, 
-                                   Document domainModel) 
+                                   Document domainModel,
+                                   Document prefModel,
+                                   Document artistModel,
+                                   Document songModel) 
   {
     JPanel p = new JPanel();
-
-    JLabel helloLabel = new JLabel("My Nym: ");
-    JTextField helloField = new JTextField(helloModel, null, 10);
-
-    JLabel domainLabel = new JLabel("Domain: ");
-    JTextField domainField = new JTextField(domainModel, null, 10);
 
     GridBagLayout gridbag = new GridBagLayout();
     GridBagConstraints c = new GridBagConstraints();
     p.setLayout(gridbag);
 
     JLabel[] labels = 
-      {helloLabel,
-       domainLabel};
+      {
+        new JLabel("My Nym: "),
+        new JLabel("Domain: "),
+        new JLabel("Pref: "),
+        new JLabel("Artist: "),
+        new JLabel("Song: ")
+      };
+
 
     JTextField[] textFields = 
-      {helloField,
-       domainField};
+      {
+        new JTextField(helloModel, null, 10),
+        new JTextField(domainModel, null, 10),
+        new JTextField(prefModel, null, 10),
+        new JTextField(artistModel, null, 10),
+        new JTextField(songModel, null, 10)
+      };
 
     addLabelTextRows(labels, textFields, gridbag, p);
 

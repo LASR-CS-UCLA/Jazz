@@ -27,15 +27,62 @@ public class RRData extends RRMessage {
   /* A list of Recommendation objects */
   private List _metas;
 
-  /* Map object ID's to indexes into _domains */
+  /* Map object ID's to indexes in _domains */
   private HashMap _domainMap;
 
   /* The domain-item nodes */
-  private NodeList _domains;
+  private ArrayList _domains;
   
 
 
 
+
+  /**
+   * Construct a minimal data message that includes the name of the
+   * sender and the domain of the message.  Use the various set/add
+   * methods to add more detail to the data.
+   *
+   * @param mynym the name of the sender.
+   * @param domainID the domain identifier (eg, "music").
+   *
+   * @throws RecoException if initialization fails.
+   */
+  public RRData(String nym, String domain) throws RecoException {
+    super(nym, domain);
+    init();
+  }
+
+
+
+  /**
+   * Add a single recommendation to this data message.
+   *
+   * @param level the pref level of this recommendation.
+   * @param typeID some type identifier of the passed XML.
+   * @param xmlstr an arbitrary XML block to include.
+   */
+  public void addRecommendation(PrefLevel level,
+                                String typeID,
+                                String xmlblock)
+    throws RecoException
+  {
+    try {
+      Node n = snippetToNode(xmlblock);
+      
+      // TODO: Check that node.id == oid
+
+      int sz = _domains.size();
+      _domains.add(n);
+      _domainMap.put(new Integer(sz), new Integer(sz));
+
+      Recommendation reco = new Recommendation(sz, typeID, getNym(), level);
+      _metas.add(reco);
+    }
+    catch(XML.XMLException e) {
+      throw(new RecoException("XML parsing failure", e));
+    }    
+  }
+                                
     
 
 
@@ -81,7 +128,7 @@ public class RRData extends RRMessage {
     if (index == null) {
       return(null);
     }
-    return(_domains.item(index.intValue()));
+    return((Node) _domains.get(index.intValue()));
   }
 
 
@@ -123,16 +170,20 @@ public class RRData extends RRMessage {
       setIfNotNull(r.getSourcePseudonym(), partial, "source");
       setIfNotNull(r.getSourcePrefLevel(), partial, "source-preflevel");
       setIfNotNull(r.getTypeID(), partial, "type");
+      partial.append("</item>\n");
     }
 
     for(Iterator i = _domainMap.entrySet().iterator(); i.hasNext(); ) {
       Map.Entry ent = (Map.Entry) i.next();
       partial.append("<domain-item id=\"").append(ent.getKey()).append("\"");
       partial.append(">\n");
-      Node entNode = _domains.item(((Integer) ent.getValue()).intValue());
+      Node entNode = 
+        (Node) _domains.get(((Integer) ent.getValue()).intValue());
 
       // TODO: convert entNode to string.
       partial.append(entNode.toString());
+      
+      partial.append("</domain-item>\n");
     }
   }
 
@@ -182,7 +233,7 @@ public class RRData extends RRMessage {
   private void init() {
     _metas = new ArrayList();
     _domainMap = new HashMap();
-    _domains = null;
+    _domains = new ArrayList();
   }
 
 
@@ -242,10 +293,9 @@ public class RRData extends RRMessage {
    * Fills in the domainMap and the domains variable.
    */
   private void parseDomainItems(NodeList list) throws RecoException {
-    _domainMap = new HashMap();
-    _domains = list;
     for(int i=0; i < list.getLength(); ++i) {
       Node item = list.item(i);
+      _domains.add(item);
       int id = XML.getAttributeAsInt(item, "id", NO_ID);
       if (id == NO_ID) {
         throw(new RecoException

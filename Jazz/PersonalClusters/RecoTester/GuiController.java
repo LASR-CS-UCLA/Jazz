@@ -16,6 +16,7 @@ import Jazz.PersonalClusters.Reco.*;
  */
 class GuiController implements RecoActionInterface {
 
+  private String _title;
 
   private RecoAgent _agent;
 
@@ -34,6 +35,9 @@ class GuiController implements RecoActionInterface {
   private Document _xsourceModel;
   private Document _sourcePreflevelModel;
   private Document _xsourcePreflevelModel;
+  private Document _artistModel;
+
+  private Document _songModel;
 
 
   private Document _outputModel;
@@ -41,7 +45,9 @@ class GuiController implements RecoActionInterface {
 
 
 
-  public void GuiController() { }
+  public GuiController(String title) {
+    _title = title;
+  }
 
 
   public void init(RecoAgent agent) {
@@ -67,19 +73,21 @@ class GuiController implements RecoActionInterface {
 
 
   public void performSendBroadcast() {
-    /*
-    RRData msg = 
-      RRMessage.createBroadcast(getMyAddress(), getDomain());
-    msg.setCorpusSize(getCorpusSize());
     try {
-      _agent.sendBroadcast(msg);
+      RRData d = new RRData(getMyNym(), getDomain());
+      d.addRecommendation(RRMessage.PrefLevel.parse(getPrefLevel()),
+                          "music:song",
+                          "<music:song>\n" +
+                          "<artist>" + getArtist() + "</artist>\n" +
+                          "<song>" + getSong() + "</song>\n" +
+                          "</music:song>");
+
+      _agent.sendBroadcast(d);
     }
     catch(RecoException e) {
       append(_outputModel, e.toString());
       e.printStackTrace();
     }
-    output("SEND_BROADCAST");
-    */
   }
 
 
@@ -124,7 +132,7 @@ class GuiController implements RecoActionInterface {
     return(getText(_helloModel));
   }
 
-  public String getAddress() {
+  private String getAddress() {
     return(getText(_addrModel));
   }
 
@@ -137,7 +145,7 @@ class GuiController implements RecoActionInterface {
     return(!isEmpty(_preflevelModel));
   }
 
-  public String getPrefLevel() {
+  private String getPrefLevel() {
     return(getText(_preflevelModel));
   }
 
@@ -145,7 +153,7 @@ class GuiController implements RecoActionInterface {
     return(!isEmpty(_xpreflevelModel));
   }
 
-  public String getXPrefLevel() {
+  private String getXPrefLevel() {
     return(getText(_xpreflevelModel));
   }
 
@@ -153,7 +161,7 @@ class GuiController implements RecoActionInterface {
     return(!isEmpty(_sourceModel));
   }
 
-  public String getSource() {
+  private String getSource() {
     return(getText(_sourceModel));
   }
 
@@ -161,7 +169,7 @@ class GuiController implements RecoActionInterface {
     return(!isEmpty(_xsourceModel));
   }
 
-  public String getXSource() {
+  private String getXSource() {
     return(getText(_xsourceModel));
   }
 
@@ -169,7 +177,7 @@ class GuiController implements RecoActionInterface {
     return(!isEmpty(_sourcePreflevelModel));
   }
 
-  public String getSourcePrefLevel() {
+  private String getSourcePrefLevel() {
     return(getText(_sourcePreflevelModel));
   }
 
@@ -177,8 +185,16 @@ class GuiController implements RecoActionInterface {
     return(!isEmpty(_xsourcePreflevelModel));
   }
 
-  public String getXSourcePrefLevel() {
+  private String getXSourcePrefLevel() {
     return(getText(_xsourcePreflevelModel));
+  }
+
+  private String getArtist() {
+    return(getText(_artistModel));
+  }
+
+  private String getSong() {
+    return(getText(_songModel));
   }
 
   private int getCorpusSize() {
@@ -214,12 +230,16 @@ class GuiController implements RecoActionInterface {
     _xsourceModel = new PlainDocument();
     _sourcePreflevelModel = new PlainDocument();
     _xsourcePreflevelModel = new PlainDocument();
+    _artistModel = new PlainDocument();
+
+    _songModel = new PlainDocument();
 
     _outputModel = new PlainDocument();
 
 
     // init gui
     _guiMain = new MainWin(this, 
+                           _title,
                            _helloModel,
                            _addrModel,
                            _domainModel,
@@ -228,7 +248,9 @@ class GuiController implements RecoActionInterface {
                            _sourceModel,
                            _xsourceModel,
                            _sourcePreflevelModel,
-                           _xsourcePreflevelModel);
+                           _xsourcePreflevelModel,
+                           _artistModel,
+                           _songModel);
 
     _guiMain.addWindowListener
       (new WindowAdapter() {
@@ -237,7 +259,7 @@ class GuiController implements RecoActionInterface {
           }
         });
 
-    _guiRecv = new RecvWin(this, _outputModel);    
+    _guiRecv = new RecvWin(this, _title, _outputModel);    
   }
 
 

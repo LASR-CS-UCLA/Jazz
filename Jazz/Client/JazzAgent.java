@@ -104,8 +104,13 @@ public class JazzAgent extends JazzLayer{
      String reg =  new String(registration.getDescriptor());
      //Utilities.debug("Sending registration to resolver....." + reg);
 
-     registration.replaceDstAddress(serverAddress);
-     agentChannel.sendMessage(registration);     
+     if (serverAddress == null) {
+       Utilities.error("Refusing to send reg message to null address!");
+     }
+     else {
+       registration.replaceDstAddress(serverAddress);
+       agentChannel.sendMessage(registration);     
+     }
   }
 
   public void query(Message query,int mode) {
@@ -114,10 +119,14 @@ public class JazzAgent extends JazzLayer{
         queryLocalRegistry(new String(query.getDescriptor()));
         //queryLocalCache(query);
      }
-      
-     query.replaceDstAddress(serverAddress);
-
-     agentChannel.sendMessage(query);     
+     
+     if (serverAddress == null) {
+       Utilities.error("Refusing to send query to null address");
+     }
+     else {
+       query.replaceDstAddress(serverAddress);
+       agentChannel.sendMessage(query);     
+     }
   }
 
   public void receiveReply(Message reply) {

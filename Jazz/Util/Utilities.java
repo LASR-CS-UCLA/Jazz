@@ -137,6 +137,17 @@ public class Utilities
      }
    }
 
+
+  /**
+   * Check if debugging is enabled.
+   *
+   * @return true if debugging is enabled.
+   */
+  public static boolean isDebug() {
+    return(debug);
+  }
+
+
    // Print out Error Message
    public static void error(String msg){
       print(msg);

@@ -4,7 +4,7 @@ package Jazz.PersonalClusters.Reco;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import javax.xml.parsers.DocumentBuilder;
-
+import Jazz.Util.Utilities;
 
 
 /**
@@ -163,6 +163,10 @@ public abstract class RRMessage {
     subclassAddXML(buf);
 
     buf.append("</reco-query>");
+
+    if (Utilities.isDebug()) {
+      Utilities.debug("RRMessage: toXML()\n" + buf.toString() + "\n");
+    }
     
     synchronized(_builder) {
       try {
@@ -212,6 +216,17 @@ public abstract class RRMessage {
   }
 
 
+  /**
+   * Get the source pseudonym of this message.  This is the one passed
+   * to the constructor or specified in the "hello" block.
+   *
+   * @return the creator of the message.
+   */
+  public String getNym() {
+    return(_srcNym);
+  }
+
+
 
 
   /**
@@ -223,7 +238,6 @@ public abstract class RRMessage {
    */
   public abstract void notifyListener(RecoListener l) 
     throws RecoHandlerException;
-
 
 
 
@@ -334,6 +348,21 @@ public abstract class RRMessage {
     if (v != skipv) {
       buf.append("<").append(tag).append(">").append(Integer.toString(v));
       buf.append("</").append(tag).append(">\n");
+    }
+  }
+
+
+  /**
+   * Helper method provided to subclasses to convert an XML block
+   * into a Node object using our shared builder.
+   *
+   * @param snippet the XML snippet.
+   * @return a Node object.
+   * @throws RecoException if parsing fails.
+   */
+  protected Node snippetToNode(String snippet) throws XML.XMLException {
+    synchronized(_builder) {
+      return(XML.snippetToNode(snippet, _builder));
     }
   }
 
