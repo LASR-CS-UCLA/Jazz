@@ -107,7 +107,7 @@ public class ClientAgent extends JazzLayer{
   }
 
 
-  public void queryLocalRegistry(String query) {
+  public Vector queryLocalRegistry(String query) {
      Utilities.debug("Querying LocalRegistry...... = " + query);
      //Caching TBD -- registry.addRegistration(query);
      Vector results = localRegistry.Query(query);
@@ -116,11 +116,14 @@ public class ClientAgent extends JazzLayer{
      tags.addElement("ADDRESS");
      results = localRegistry.Query(query,tags);
      Utilities.debug("Results from LocalRegistry for tag = " + results.toString()); 
+     return results; 
   }
 
   public void queryLocalCache(String query) {
   }
 
+  public void sendReply(Message queryMsg,Vector resultsVector){
+  }
   // Main function - for testing purposes only.
   // The class will be invoked by the Jazz Main class in practice
   public static void main(String[] args) {
