@@ -8,6 +8,9 @@ import java.lang.Comparable;
 
 import java.util.StringTokenizer;
 import java.util.TreeMap;
+import java.util.LinkedList;
+import java.util.Iterator;
+import java.util.Set;
 
 import org.aero.JFLAPPS.Layer;
 import org.aero.JFLAPPS.Service;
@@ -63,10 +66,14 @@ public class FService extends Service
   // Jazz Handler
   Jazz.LocalArea.MessageHandler jazzHandler;
 
-  double lastQueryTime=0;
-  double newQueryTime=0;
-  double alpha=0.5;
-  double load_factor=0.1;
+  /// Last query time (secs.usecs from timeval)
+  double 		lastQueryTime = 0.0;
+
+  /// Time a new query arrived (secs.usecs from timeval)
+  double 		newQueryTime = 0.0;
+
+  /// Load factor decay thread
+  DecayThread		decayer_;
 
   /// Constructor
   /**
@@ -86,6 +93,9 @@ public class FService extends Service
     resources_ = new TreeMap();
     // Create empty request queue
     requests_ = new TreeMap();
+
+    // Create the decay thread
+    decayer_ = new DecayThread();
   }
 
   public FService(Layer layer,Jazz.LocalArea.MessageHandler msgHandler)
@@ -190,9 +200,7 @@ public class FService extends Service
 
 	logger_.logmsg(status_msg);
 
-	logger_.logmsg("Jai: I'm about to add a load factor!");
-        LFactorProtoCustom.add_each_load_factor(layer(),this,decomp_name,null,0.1);
-        logger_.logmsg("Jai: I added load factor = 0.1");
+        LFactorProtoCustom.add_each_load_factor(layer(),this,decomp_name,null,0.0);
       }
     }
 
@@ -545,12 +553,19 @@ public class FService extends Service
 
       jazzHandler.overlayUpCall(app_data.getMessage());
     
-      newQueryTime = timeval.getTimeOfDayDouble();
-      load_factor = ( 1 - alpha) * load_factor + alpha * ( 1 / (newQueryTime - lastQueryTime)); 
-      lastQueryTime = newQueryTime;
+      LoadFactorState	lfstate;
+      double		load_factor;
+      timeval		timeval_now = new timeval();
+      double		now;
+
+      timeval_now.getTimeOfDay();
+      now = timeval_now.toDouble();
+
+      lfstate = res.getLoadFactor(Service.default_context);
+      load_factor = lfstate.update(now);
 
       LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, Service.default_context, load_factor);
-
+      Instrumenter.message(timeval_now, "qload", "update|" + Double.toString(load_factor) + "|" + decomp_name.toString());
       
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
@@ -920,7 +935,7 @@ public class FService extends Service
     elem = (NSpaceElem) decomp_name.tail();
     res = null;
 
-    while (elem != null & !elem.is_wildcard()) {
+    while (elem != null && !elem.is_wildcard()) {
       String		key;
 
       key = ((StringComponent) elem.component()).toString();
@@ -978,6 +993,82 @@ public class FService extends Service
   {
     return tok_wildcard_;
   }
+
+  //--------------------------------------------------------------------
+
+  void decay_load()
+  {
+    timeval	timeval_now = new timeval();
+
+    timeval_now.getTimeOfDay();
+    decay_load_xx(resources_, new NSpaceChain(), timeval_now, timeval_now.toDouble());
+  }
+
+  /// Walk through resources_ map, decaying load factors as they are found
+
+  void decay_load_xx(TreeMap childmap, NSpaceChain decomp_name, timeval timeval_now, double now)
+  {
+    Set				childnames = childmap.keySet();
+    Iterator			iter;
+
+    for (iter = childnames.iterator(); iter.hasNext(); /* empty */) {
+      String			name = (String) iter.next();
+      StringComponent		scomp = new StringComponent(name);
+      NSpaceElem		component = new NSpaceElem(scomp);
+      ServiceResource		res = (ServiceResource) childmap.get(name);
+
+      decomp_name.add(component);
+
+      if (res.children_ != null)
+	decay_load_xx(res.children_, decomp_name, timeval_now, now);
+
+      if (res.decay_contexts_ != null) {
+	synchronized(res.decay_contexts_) {
+	  Iterator		d_iter;
+
+	  for (d_iter = res.decay_contexts_.iterator(); d_iter.hasNext(); /* empty */) {
+	    LoadFactorState	lfstate = (LoadFactorState) d_iter.next();
+
+	    if (lfstate.load_factor_ > 0.0) {
+	      double		load_factor = lfstate.decay(now);
+
+	      LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, lfstate.context_, load_factor);
+	      Instrumenter.message(timeval_now, "qload", "decay|" + Double.toString(load_factor) + "|" + decomp_name.toString());
+	    }
+	  }
+	}
+      }
+
+      decomp_name.rmv();
+    }
+  }
+
+  //--------------------------------------------------------------------
+
+  class DecayThread
+    extends Thread
+  {
+    /// Sleep time between scans
+    static final long	sleep_time_ = 1000;	// ms
+
+    /// Venerable constructor
+    public DecayThread()
+    {
+    }
+
+    /// The Thread run method
+    public void run()
+    {
+      while (true) {
+	try {
+	  wait(sleep_time_);
+	  decay_load();
+	}
+
+	catch (InterruptedException irq) { /* ignored */ }
+      }
+    }
+  }
 }
 
 //----------------------------------------------------------------------
@@ -989,7 +1080,10 @@ public class FService extends Service
 class ServiceResource
 {
   /// Subsidiary resource tree
-  TreeMap		children_;
+  TreeMap		children_ = null;
+
+  /// LoadFactorStates linked list
+  LinkedList		decay_contexts_ = null;
 
   /// Default constructor
   public ServiceResource()
@@ -1013,6 +1107,9 @@ class ServiceResource
   }
 
   /// Remove a resource from our set
+  /**
+   * FIXME!
+   */
 
   /// Lookup remainder of NSpaceChain, determine if resource is in our set
   public ServiceResource lookupResource(String key)
@@ -1021,6 +1118,82 @@ class ServiceResource
       return (ServiceResource) children_.get(key);
     else
       return null;
+  }
+
+  public TreeMap children()
+  {
+    return children_;
+  }
+
+  /// Get a resource's load factor
+  public LoadFactorState getLoadFactor(String context)
+  {
+    LoadFactorState	lfstate = null;
+
+    if (decay_contexts_ != null) {
+      synchronized(decay_contexts_) {
+	Iterator		iter;
+
+	for (iter = decay_contexts_.iterator(); iter.hasNext() && lfstate == null; /* empty */) {
+	  LoadFactorState	item = (LoadFactorState) iter.next();
+
+	  if (item.context_ == context)
+	    lfstate = item;
+	}
+      }
+    } else
+      decay_contexts_ = new LinkedList();
+
+    if (lfstate == null) {
+      lfstate = new LoadFactorState(context);
+      decay_contexts_.addLast(lfstate);
+    }
+
+    return lfstate;
+  }
+}
+
+//------------------------------------------------------------------------
+
+class LoadFactorState
+{
+  public String		context_;
+  public double		load_factor_;
+  public double		last_updated_;
+
+  /// EWMA multiplier (w[t] = (1-alpha) w[t-1] + alpha W)
+  static final double 	alpha = 0.5;
+
+  public LoadFactorState(String context)
+  {
+    context_ = context;
+    load_factor_ = 0.0;
+    last_updated_ = timeval.getTimeOfDayDouble();
+  }
+
+  public LoadFactorState(String context, double load_factor, double last_updated)
+  {
+    context_ = context;
+    load_factor_ = load_factor;
+    last_updated_ = last_updated;
+  }
+
+  public double update(double now)
+  {
+    load_factor_ = (1.0 - alpha) * load_factor_ + alpha * (1.0 / (now - last_updated_)); 
+    last_updated_ = now;
+
+    return load_factor_;
+  }
+
+  public double decay(double now)
+  {
+    if (now - last_updated_ > 1.0) {
+      load_factor_ = ((1.0-alpha) / (now - last_updated_)) * load_factor_;
+      last_updated_ = now;
+    }
+
+    return load_factor_;
   }
 }
 
