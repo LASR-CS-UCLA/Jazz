@@ -1033,8 +1033,9 @@ public class FService extends Service
 	    LoadFactorState	lfstate = (LoadFactorState) d_iter.next();
 
 	    if (lfstate.load_factor_ > 0.0) {
-	      double		load_factor = lfstate.decay(now);
+	      double		load_factor;
 
+	      load_factor = lfstate.decay(now);
 	      LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, lfstate.context_, load_factor);
 	      Instrumenter.message(timeval_now, "qload", "decay|" + Double.toString(load_factor) + "|" + decomp_name.toString());
 	    }
@@ -1064,7 +1065,7 @@ public class FService extends Service
     {
       while (true) {
 	try {
-	  wait(sleep_time_);
+	  sleep(sleep_time_);
 	  decay_load();
 	}
 
