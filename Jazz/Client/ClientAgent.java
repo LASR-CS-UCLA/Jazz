@@ -53,7 +53,7 @@ public class ClientAgent extends JazzLayer{
      localRegistry = RegistryInterface.create();
 
      Utilities.status("Creating Network Interface.");
-     agentChannel = InetNetworkInterface.create(myName);  // get announcement channel
+     agentChannel = NetworkInterface.create(myName);  // get announcement channel
      serverAddress = agentChannel.getAddressBytes(server);
      Utilities.status("\n ---------- Jazz : Initialition Complete !! ---------\n\n");
      this.start();

@@ -18,6 +18,7 @@ public abstract class JazzLayer extends Thread {
   RegistryInterface cache = null;
   NetworkInterface agentChannel = null;
   ClusterPeer clusterPeer = null;
+  boolean clusterHead = true;
 
      // Initialize all variables according to the configuration
      // *** Steps are :-
@@ -35,6 +36,7 @@ public abstract class JazzLayer extends Thread {
   public abstract void init();
 
   public abstract void cluster();
+  public abstract void detectedExternalCluster();
 
   public abstract void register(Message registration);
 

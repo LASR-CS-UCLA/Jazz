@@ -124,12 +124,15 @@ public class JazzAgent extends JazzLayer{
   }
 
   public void cluster() {
-     clusterPeer = new ClusterPeer(agentChannel);
+     clusterPeer = new ClusterPeer(agentChannel,clusterHead,this);
      clusterPeer.detectPeers();
      clusterPeer.detectClusterHead(); 
      serverAddress = clusterPeer.getClusterHead(); 
   }
 
+  public void detectedExternalCluster() {
+     Utilities.debug("\nClusterHead detected external cluster\n");
+  }
 } 
 
 

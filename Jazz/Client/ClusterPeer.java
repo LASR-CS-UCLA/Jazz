@@ -9,12 +9,21 @@ import Jazz.Network.NetworkInterface;
 import Jazz.Registry.*;
 import Jazz.Message.*;
 
-public class ClusterPeer {
+public class ClusterPeer extends Thread{
   byte [] clusterHeadAddress;
-  NetworkInterface netIntf;  
-  public ClusterPeer(NetworkInterface netInterface){
+  ClusterHead clusterHead;
+  NetworkInterface netIntf; 
+  JazzAgent myJazzAgent;
+ 
+  public ClusterPeer(NetworkInterface netInterface,boolean head,
+                     JazzAgent jazzAgent){
     Utilities.debug("In ClusterAgent constructor" );
     netIntf = netInterface;
+    myJazzAgent = jazzAgent;
+    if(head) {
+       clusterHead = new ClusterHead(netIntf,jazzAgent);
+       clusterHeadAddress = clusterHead.address();
+    }
   }
 
   public void detectPeers(){
@@ -30,6 +39,9 @@ public class ClusterPeer {
   public byte[] getClusterHead(){
     Utilities.debug("In ClusterAgent getClusterHead" );
     return clusterHeadAddress;
+  }
+
+  public void run(){
   }
 } 
 
