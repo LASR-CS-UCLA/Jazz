@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.6 2003/01/15 04:15:38 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.7 2003/01/16 18:13:05 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -83,17 +83,21 @@ public class FInetNetIntf
   /// Instrument when a routing update was received
   public synchronized void recv_routechunk(PeerAddress addr, byte[] chunk)
   {
-    Instrumenter.message("intf_route", "recv|start|" + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+    String	desthost = getDestHostDotQuad() + "/" + Integer.toString(getRoutePort());
+    Instrumenter.message("intf_route", "recv|start|" + desthost);
     super.recv_routechunk(addr, chunk);
-    Instrumenter.message("intf_route", "recv|done|" + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+    Instrumenter.message("intf_route", "recv|done|" + desthost);
   }
 
   /// Instrument when application data was sent
   public synchronized void send_appdata(Service service, ForwardToken out_token, app_data_tag app_data, int hdr_type)
   {
-    Instrumenter.message("intf_appdata", "send|start|" + ((DemoAppData) app_data).getRequestId().toString());
+    String	req_id_str = ((DemoAppData) app_data).getRequestId().toString();
+    String	desthost = getDestHostDotQuad() + "/" + Integer.toString(getForwPort());
+
+    Instrumenter.message("intf_appdata", "send|start|" + req_id_str + "|" + desthost);
     super.send_appdata(service, out_token, app_data, hdr_type);
-    Instrumenter.message("intf_appdata", "send|done|" + ((DemoAppData) app_data).getRequestId().toString());
+    Instrumenter.message("intf_appdata", "send|done|" + req_id_str + "|" + desthost);
   }
 
   /// Receive application data, demux to appropriate Service object
