@@ -51,8 +51,8 @@ public abstract class NetworkInterface {
    public abstract byte[] getAddressBytes();
    public abstract String getAddressString();
    
-
    public abstract void init(String userClass);
+   public abstract void setTimeout(int timeout)throws SocketException;
 } 
 
 

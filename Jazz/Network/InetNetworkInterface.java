@@ -10,6 +10,7 @@ package Jazz.Network;
 import java.util.*;
 import java.io.*;
 import java.net.*;
+import java.net.*;
 import Jazz.Util.*;
 import Jazz.Message.Message;
 
@@ -215,6 +216,9 @@ public class InetNetworkInterface extends NetworkInterface
      return address; 
   }
 
+  public void setTimeout(int timeout)throws SocketException{
+     socket.setSoTimeout(timeout);
+  }
 } 
 
 
