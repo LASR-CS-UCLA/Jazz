@@ -457,6 +457,9 @@ public class FService extends Service
   public void send_request(String res_name, byte []msg)
     throws forward_exception, missing_forw_behavior
   {
+    // Dump service's routing and forwarding store:
+    dump();
+
     // Decompose the resource name
     NSpaceChain		decomp_name = decompose(res_name);
     // Create the DemoAppData request
