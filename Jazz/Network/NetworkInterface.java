@@ -13,17 +13,8 @@ import Jazz.Util.Utilities;
 import Jazz.Message.*;
 
 public abstract class NetworkInterface {
-  
-   // Generic send message method
-  public abstract void sendMessage(byte []msg, String netAddr, String secondAddr);
-  
-   // Send message method - using Class Jazz.Message.Message
-  public abstract void sendMessage(Message m);
-
-  // Generic receive message method
-  public abstract byte[] receiveMessage(); 
-
-  public static NetworkInterface create(String userClass) {
+ 
+ public static NetworkInterface create(String userClass) {
       String interfaceName = Utilities.getProperty("NetworkInterfaceClass");
       NetworkInterface iface = null;
 
@@ -43,16 +34,21 @@ public abstract class NetworkInterface {
       return iface;
    }
   
-   // cant declare method both static and abstract which is 
-   // what we want ...so write a empty implementation  
-   public abstract byte[] getAddressBytes(String addressString);
-   
+   // init method 
+   public abstract void init(String userClass);
+  
+   // Send message
+  public abstract void sendMessage(byte []msg, String netAddr, String secondAddr);
+  public abstract void sendMessage(Message m);
 
+  // Generic receive message method
+  public abstract byte[] receiveMessage(); 
+
+   // get NetworkAddress 
+   public abstract byte[] getAddressBytes(String addressString);
    public abstract byte[] getAddressBytes();
    public abstract String getAddressString();
    
-   public abstract void init(String userClass);
-   public abstract void setTimeout(int timeout)throws SocketException;
 } 
 
 
