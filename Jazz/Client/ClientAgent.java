@@ -130,6 +130,12 @@ public class ClientAgent extends JazzLayer{
   public void cluster() {
   }
 
+
+  // I added this to get this class to compile. --mathias
+  public void detectedExternalCluster() {
+    throw(new RuntimeException("not implemented"));
+  }
+
 } 
 
 
