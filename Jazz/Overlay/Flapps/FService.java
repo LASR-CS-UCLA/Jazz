@@ -63,9 +63,9 @@ public class FService extends Service
   Jazz.LocalArea.MessageHandler jazzHandler;
 
   double lastQueryTime=0;
-  double newQueryTime;
+  double newQueryTime=0;
   double alpha=0.5;
-  double load_factor=1;
+  double load_factor=0.1;
 
   /// Constructor
   /**
