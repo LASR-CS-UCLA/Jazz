@@ -9,14 +9,7 @@ import Jazz.Network.NetworkInterface;
 import Jazz.Registry.*;
 import Jazz.Message.*;
 
-public class ClientAgent extends Thread{
-  String myName = "ClientAgent";
-  String server;
-  byte []serverAddress;
-  RegistryInterface localRegistry;
-  RegistryInterface cache;
-  NetworkInterface agentChannel = null;
-
+public class ClientAgent extends JazzLayer{
   public ClientAgent() {
       init();
   }
@@ -29,7 +22,7 @@ public class ClientAgent extends Thread{
      // *** 5 - Start Thread
      //  *****/
 
-  private void init() {
+  public void init() {
      String home = System.getProperty("user.home");
      Utilities.status("\n ---------- Jazz : Initializing ClientAgent ------- \n");
      String host = null;
@@ -114,7 +107,7 @@ public class ClientAgent extends Thread{
   }
 
 
-  private void queryLocalRegistry(String query) {
+  public void queryLocalRegistry(String query) {
      Utilities.debug("Querying LocalRegistry...... = " + query);
      //Caching TBD -- registry.addRegistration(query);
      Vector results = localRegistry.Query(query);
@@ -125,14 +118,16 @@ public class ClientAgent extends Thread{
      Utilities.debug("Results from LocalRegistry for tag = " + results.toString()); 
   }
 
-  private void queryLocalCache(String query) {
- 
+  public void queryLocalCache(String query) {
   }
 
   // Main function - for testing purposes only.
   // The class will be invoked by the Jazz Main class in practice
   public static void main(String[] args) {
       ClientAgent agent = new ClientAgent();
+  }
+
+  public void cluster() {
   }
 
 } 
