@@ -72,7 +72,9 @@ public class JazzAgent extends JazzLayer{
      Utilities.status("Creating Network Interface.");
      agentChannel = NetworkInterface.create(myName);  // get announcement channel
      Utilities.status("Running Clustering protocol...");
-     cluster();
+     //cluster();
+     String clusterPeer = Utilities.getProperty("ClusterPeer");
+     clusterPeerAddress = agentChannel.getAddressBytes(clusterPeer);
 
      Utilities.status("\n ---------- Jazz Agent : Initialition Complete !! ---------\n\n");
      this.start();
