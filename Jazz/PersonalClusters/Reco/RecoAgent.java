@@ -70,7 +70,7 @@ public class RecoAgent {
    * @return A receipt of the operation.
    * @throws RecoException if there is an unexpected error.
    */
-  public RecoReceipt sendQuery(RecoQuery query, RecoAddress addr) 
+  public RecoReceipt sendQuery(RRQuery query, RecoAddress addr) 
     throws RecoException
   {
     // keep 2 tables:
