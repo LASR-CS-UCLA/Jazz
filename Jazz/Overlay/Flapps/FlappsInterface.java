@@ -352,8 +352,11 @@ public class FlappsInterface extends FrameInetLayer
   public void propogateQuery(String request, byte[] msg)
   {
     prop_queries_.addLast(new PropQueryRequest(request, msg));
-    if (prop_queries_.size() == 1)
-      prop_queries_.notify();		// Kick the thread
+    if (prop_queries_.size() == 1) {
+      synchronized(prop_queries_) {
+	prop_queries_.notify();		// Kick the thread
+      }
+    }
   }
 
   /// Return forwading directive object specified by selected_directive
