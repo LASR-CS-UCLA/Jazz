@@ -63,7 +63,7 @@ public class FlappsInterface extends FrameInetLayer
   /// Point-to-point topology construction protocol
   StaticTopoCon		static_topo_;
   /// Passive cluster topology construction
-  PasvClusterTopoCon            pasvcluster_topo_;
+  PasvClusterTopoCon		pasvcluster_topo_;
 
   /// InetPeerAddr factory
   InetPeerAddrFactory	inet_addr_factory_;
@@ -97,7 +97,7 @@ public class FlappsInterface extends FrameInetLayer
   };
 
   /// Currently selected forwarding and reforwarding directive
-  int 			selected_directive = 0;
+  int			selected_directive = 0;
 
   /// The constructor
   public FlappsInterface(Jazz.LocalArea.MessageHandler msgHandler)
@@ -206,9 +206,9 @@ public class FlappsInterface extends FrameInetLayer
     intf_factory_.setLogger(logger_);
     String topoConProtocol = Utilities.getProperty("OverlayTopoConProtocol");
     if(topoConProtocol.equalsIgnoreCase("StaticTopoCon"))  
-        enableStaticTopo();
+	enableStaticTopo();
     if(topoConProtocol.equalsIgnoreCase("PasvClusteringTopoCon"))  
-        enablePassiveClustering();
+	enablePassiveClustering();
     int forwDirectiveType = Utilities.getIntProperty("ForwardingDirective",0);
     setForwardingDirective(forwDirectiveType);
 
@@ -301,39 +301,39 @@ public class FlappsInterface extends FrameInetLayer
   public void propogateResource(String resourceName){
     NSpaceChain decompName = fService.decompose(resourceName);
     try {
-        fService.addResource(decompName);
+	fService.addResource(decompName);
     }
     catch(Exception e){
-        Utilities.error("FlappsInterface exception : " + e);
+	Utilities.error("FlappsInterface exception : " + e);
     }
   }
 
   /// "Add Static Route" action method
   public void actionStaticRoute(String route)
   {
-      NSpaceChain       decomp_name = fService.decompose(route);
+      NSpaceChain	decomp_name = fService.decompose(route);
 
       insert_static(fService, decomp_name, Service.default_context); 
       LFactorProtoCustom.add_each_load_factor(this,
-                                                 fService,
-                                                 decomp_name,
-                                                 Service.default_context,
-                                                 0.1);
+						 fService,
+						 decomp_name,
+						 Service.default_context,
+						 0.1);
   }
 
   public void connectPeer(String desthost, int destport) {
      try {
-          static_topo_.connectPeer(desthost,destport);
+	  static_topo_.connectPeer(desthost,destport);
      }
      catch(Exception e){
-           Utilities.error("FlappsInterface.connectPeer exception : " + e);
+	   Utilities.error("FlappsInterface.connectPeer exception : " + e);
      }
   }
   
   // Send request
   public void propogateQuery(String request, byte []msg)
   {
-    NSpaceChain 	decompName = fService.decompose(request);
+    NSpaceChain		decompName = fService.decompose(request);
     NSpaceChain		decomp_name;
     AbsForwardToken	forw_token;
     DemoAppData		message = new DemoAppData(msg);
@@ -377,7 +377,7 @@ public class FlappsInterface extends FrameInetLayer
     catch (Throwable java_exc) {
       if (java_exc instanceof forward_exception) {
 	forward_exception     forw_exc = (forward_exception) java_exc;
-	String                reason;
+	String		      reason;
 
 	reason = "Mystery forwarding exception";
 	switch (forw_exc.reasonCode()) {
@@ -394,7 +394,7 @@ public class FlappsInterface extends FrameInetLayer
 	  reason = "Forwarding prevented, no next-hop peer selected";
 	  break;
 	case forward_exception.STATIC_ENTRY:
-		    reason = "Forwarding prevented, static resource name exists";
+	  reason = "Forwarding prevented, static resource name exists";
 	  break;
 	case forward_exception.WOULD_LOOP:
 	  reason = "Forwarding prevented, would create one-hop loop";
@@ -443,7 +443,7 @@ public class FlappsInterface extends FrameInetLayer
 
   public void setForwardingDirective(int type)
   {
-        selected_directive = type;
+	selected_directive = type;
   }
 
   /// Return pretty printed name of forwarding directive
@@ -480,7 +480,7 @@ public class FlappsInterface extends FrameInetLayer
     Double		dvalue;
     dvalue = Utilities.getDoubleProperty("MCastTTL");
     if (dvalue != null)
-        pasvcluster_topo_.setPowerLevel(dvalue.doubleValue());
+	pasvcluster_topo_.setPowerLevel(dvalue.doubleValue());
     pasvcluster_topo_.setDebugConnection(Utilities.debug);
  }
   
@@ -490,8 +490,8 @@ public class FlappsInterface extends FrameInetLayer
  private void enableStaticTopo() { 
     Utilities.debug("Enablng Static Topology Construction");
     try { 
-        static_topo_ = enableStaticTopoCon("__jazz__",logger_,intf_factory_,fService);
-        static_topo_.setDebugFlag(true);
+	static_topo_ = enableStaticTopoCon("__jazz__",logger_,intf_factory_,fService);
+	static_topo_.setDebugFlag(true);
      }
      catch (Exception exc) {
 	System.out.println("-- Got java.io.IOException initializing JPasvClusterTopoCon");
@@ -502,10 +502,10 @@ public class FlappsInterface extends FrameInetLayer
    // initialize localized overlay from properties file
      int connections = Utilities.getIntProperty("StaticConnections",0);
      for(int i=0;i<connections;i++){
-         String nodeNumber= new String("Node" + new Integer(i+1).toString());
-         String hostname = Utilities.getProperty(nodeNumber);
-         int defaultPort = Utilities.getIntProperty("StaticTopoPort",10542);
-         connectPeer(hostname,defaultPort);
+	 String nodeNumber= new String("Node" + new Integer(i+1).toString());
+	 String hostname = Utilities.getProperty(nodeNumber);
+	 int defaultPort = Utilities.getIntProperty("StaticTopoPort",10542);
+	 connectPeer(hostname,defaultPort);
      }
  }
 }

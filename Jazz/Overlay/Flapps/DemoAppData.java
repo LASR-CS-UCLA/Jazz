@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoAppData.java,v 1.1 2003/01/09 22:51:11 scottm Exp $
+ * $Id: DemoAppData.java,v 1.2 2003/01/15 03:27:33 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoAppData.java
@@ -87,10 +87,11 @@ public class DemoAppData extends app_data_tag
     req_flags_ = REQUEST_FLAG;	// By default, all requests are requests
     msg_ = null;
     valid_req_ = true;		// All requests are valid, by default.
+    updateRequestId();
   }
 
   /// User supplied message constructor
-  public DemoAppData(byte []msg)
+  public DemoAppData(byte[] msg)
   {
     req_id_ = null;
     req_flags_ = REQUEST_FLAG;	// By default, all requests are requests
@@ -123,31 +124,29 @@ public class DemoAppData extends app_data_tag
     return req_flags_;
   }
 
-  /// Application data length method
-  public long appdata_length()
+  /// Update request ID
+  void updateRequestId()
   {
     if (req_id_ == null) {
       // Update the MD5 digest
-	byte[]		salt = new byte[16];
-	//byte[]		msg_bytes = msg_.getBytes("UTF8");
-	byte[]		msg_bytes = msg_;
+      byte[]		salt = new byte[16];
+      byte[]		msg_bytes = msg_;
 
-	// Compute request ID
+      // Compute request ID
 
-	entropy_.nextBytes(salt);
+      entropy_.nextBytes(salt);
 
-	digest_.reset();
-	digest_.update(salt);
-	digest_.update(msg_bytes);
-	req_id_ = new DemoReqId(digest_.digest());
+      digest_.reset();
+      digest_.update(salt);
+      digest_.update(msg_bytes);
+      req_id_ = new DemoReqId(digest_.digest());
     } 
-    //--------------------------------------------------------------------
-    // message length + 2, request id length + 1, request flags length
-    //
-    // DataOutputStream tacks a 2-byte length to the front of the msg_
-    // string.
-    //--------------------------------------------------------------------
-    //return (msg_.length + 2) + req_id_.getByteArray().length + 1 + 4 ;
+  }
+
+  /// Application data length method
+  public long appdata_length()
+  {
+    updateRequestId();
     return (msg_.length + 4) + req_id_.getByteArray().length + 1 + 4 ;
   }
 
