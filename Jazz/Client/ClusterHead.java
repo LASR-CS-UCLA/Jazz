@@ -33,6 +33,12 @@ public class ClusterHead extends Thread{
   
   public void run(){
     while(true) {
+      try{
+              sleep(20000);
+      }
+      catch (java.lang.InterruptedException e){
+             Utilities.error("ClusterHead thread interrupted " + e );
+      }
       boolean found = detectExternalClusters();
       if(found) {
            Utilities.debug("ClusterHead detected external cluster" );
@@ -50,12 +56,6 @@ public class ClusterHead extends Thread{
            // Hardcoding peer address right now for demo
            String clusterPeer = Utilities.getProperty("ClusterPeer");
            myJazzAgent.detectedExternalCluster(clusterPeer);
-           try{
-               sleep(1000000);
-           }
-           catch (java.lang.InterruptedException e){
-              Utilities.error("ClusterHead thread interrupted " + e );
-           }
       }
       // test code --remove --
       else {
