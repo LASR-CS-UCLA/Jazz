@@ -46,7 +46,7 @@ public class Test implements RecoListener {
     _agent = RecoAgent.getInstance();
 
     // connect agent to jazz.
-    ResourceAgent ra = ResourceAgent.create("reco_agent");
+    ResourceAgent ra = ResourceAgent.create("reco");
     if (ra == null) {
       throw(new RuntimeException("Unable to load reco_agent Jazz interface"));
     }

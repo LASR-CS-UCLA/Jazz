@@ -21,8 +21,10 @@ public class InetNetworkInterface extends NetworkInterface
   int defaultPortValue=7000; // JAI - default Port Value for now,change later  
   String userName;
 
-  // Initializer function 
-  // Sets port number on which the channel should be opened 
+  /**
+   * Initializer function 
+   * Sets port number on which the channel should be opened 
+   */
   public void init(String userClass){
      userName = new String(userClass);
      String portString = new String(userClass + ".port" ); 
@@ -40,7 +42,9 @@ public class InetNetworkInterface extends NetworkInterface
      }    
   }
 
-  /// Clean up after the sockets
+  /**
+   * Clean up after the sockets
+   */
   public void finalize()
   {
     if (socket != null) {
@@ -52,8 +56,11 @@ public class InetNetworkInterface extends NetworkInterface
     socket = null;
   }
  
-  // Generic send message method
-  // accepts message in byte array form and destination address and port pair 
+
+  /**
+   * Generic send message method accepts message in byte array form
+   * and destination address and port pair
+   */
   public void sendMessage(byte []msg, String netAddr, String secondAddr) {
        DatagramPacket sendPacket;
        int destPort = new Integer(secondAddr).intValue();
@@ -67,8 +74,10 @@ public class InetNetworkInterface extends NetworkInterface
        }
   }
 
-  // Send message method - used Class Jazz.Message.Message
-  // accepts message in byte array form and destination address and port pair 
+  /**
+   * Send message method - used Class Jazz.Message.Message accepts
+   * message in byte array form and destination address and port pair
+   */
   public void sendMessage( Message msg) {
        DatagramPacket sendPacket;
        byte msgBytes[] = msg.getBytes();
@@ -83,11 +92,14 @@ public class InetNetworkInterface extends NetworkInterface
        }
        catch(Exception e) {
              Utilities.error("InetNetworkInterface" + userName + " : SendMessage Exception !!" + e);
+             e.printStackTrace();
        }
   }
 
-  // Generic receive message method
-  // returns message in byte array form 
+
+  /**
+   * Generic receive message method returns message in byte array form
+   */
   public byte [] receiveMessage() {
     byte[]	msg = null;
 
@@ -114,8 +126,9 @@ public class InetNetworkInterface extends NetworkInterface
     return msg;
   }
 
-  // Generic receive message method
-  // returns message in byte array form 
+  /**
+   * Generic receive message method returns message in byte array form
+   */
   public byte [] receiveMessage(String sourceAddr,String port) {
      byte []msg=null;
      try {
@@ -139,10 +152,12 @@ public class InetNetworkInterface extends NetworkInterface
      return msg;
   }
 
-  // convert address:port pair into bytes
-  // netString is in string format
-  //     for e.g. "sacajawea.cs.ucla.edu:9000"
 
+  /**
+   * convert address:port pair into bytes
+   * netString is in string format
+   *     for e.g. "sacajawea.cs.ucla.edu:9000"
+   */
   public byte[] getAddressBytes(String netString){
      byte[] address = new byte[Constants.addressLength];
 
@@ -167,10 +182,12 @@ public class InetNetworkInterface extends NetworkInterface
           return address; 
   }
 
-  // convert Channel->address:port pair into bytes
-  // netString is in string format
-  //     for e.g. "sacajawea.cs.ucla.edu:9000"
 
+  /**
+   *  convert Channel->address:port pair into bytes
+   * netString is in string format
+   *     for e.g. "sacajawea.cs.ucla.edu:9000"
+   */
   public byte[] getAddressBytes(){
     
      byte[] address = new byte[Constants.addressLength];
