@@ -75,6 +75,7 @@ public class JazzAgent extends JazzLayer{
      //cluster();
      String clusterPeer = Utilities.getProperty("ClusterPeer");
      clusterPeerAddress = agentChannel.getAddressBytes(clusterPeer);
+     clusterOwner = Utilities.getProperty("ClusterOwner");
 
      Utilities.status("\n ---------- Jazz Agent : Initialition Complete !! ---------\n\n");
      this.start();
@@ -113,18 +114,24 @@ public class JazzAgent extends JazzLayer{
      }
   }
 
-  public void query(Message query,int mode) {
+  public void query(Message queryMessage,int mode) {
      Vector resultsVector;
-     if(mode==0)
+     String query = new String(queryMessage.getDescriptor());
+     String queryOwner = XMLHelper.getAttribute(
+                            query,"OWNER");
+     //if(mode==0)
+     if(queryOwner.equals(clusterOwner)){
+         propagateQuery(queryMessage); 
+     }
+     else 
      {
-        resultsVector = queryLocalRegistry(new String(query.getDescriptor()));
+        resultsVector = queryLocalRegistry(query);
         if(resultsVector.size() != 0 ) {
            //sendReply(query,resultsVector);
-           forwardRequest(query,resultsVector);
+           forwardRequest(queryMessage,resultsVector);
            return;
         }
      }
-     propagateQuery(query); 
   }
 
   public void propagateQuery(Message query) {
