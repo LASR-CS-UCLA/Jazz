@@ -23,6 +23,7 @@ public class ClusterPeer {
   }
   
   public void detectClusterHead(){
+    netIntf.detectClusterHead();
     Utilities.debug("In ClusterAgent detectClusterHead" );
   }
 
