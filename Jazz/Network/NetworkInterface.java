@@ -49,6 +49,19 @@ public abstract class NetworkInterface {
    public abstract byte[] getAddressBytes();
    public abstract String getAddressString();
    
+   /*
+    * Clustering Methods
+   */
+   // detect network peers ( this will differ for each  network type 
+   public abstract void detectNetworkPeers();
+   // setup my node as a cluster peer
+   // peerType will indicate whether its a 
+   // normal peer = 0
+   // clusterhead = 1 
+   // Again, each network type might have additional uses for this 
+   public abstract void setupAsClusterPeer(int peerType);
+   protected int CLUSTER_PEER= 0;
+   protected int CLUSTER_HEAD =1;
 } 
 
 
