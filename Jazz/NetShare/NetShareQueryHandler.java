@@ -13,7 +13,7 @@ public class NetShareQueryHandler extends Thread
 {
   NetworkInterface clientChannel = null;
   String myName = "NetShareQueryHandler";
-  int sleepInterval = 100000000;
+  int sleepInterval = 10000;
   short defaultPortValue = 5000;
   byte[] sourceAddress, destinationAddress;
   boolean isConnected = false;
@@ -45,15 +45,20 @@ public class NetShareQueryHandler extends Thread
   public NetShareQueryHandler(Callback callback )
   {
      clientChannel = NetworkInterface.create(myName);  
+     try {
+     clientChannel.setTimeout(sleepInterval);
+     }
+     catch (Exception e){
+     }
      sourceAddress = clientChannel.getAddressBytes();
      isConnected = true;
      vcc = callback;
      queryList = new QueryList(3);
-
   }
 
   public void finalize()
   {
+    System.out.println("Destroying NetShareQueryHandler---####------");
   }
 
   public void triggerSearch(byte []quid,String title,String contentType) {
@@ -131,9 +136,14 @@ public class NetShareQueryHandler extends Thread
   
   public void run()
   {
-    query();
-    receiveReply();
-    receiveResponse();
+    try { 
+       query();
+       receiveReply();
+       receiveResponse();
+    }
+    catch (Exception e ){
+       System.out.println("Unblocking NetShareQueryHandler--->>>>>>>>>>");
+    }
   }
   
   public boolean isConnected() {
