@@ -47,7 +47,6 @@ public class NetShareTester extends Thread implements Callback{
      String stext = queryStrings[counter++];
      if ( counter > MAX_QUERY_STRINGS)
         counter =0;
-     netShareService.query(quid, stext,contentType);
      netShareService.query(quid, stext,contentType,name,specialty);
   }
   
