@@ -16,7 +16,7 @@ public class Response {
 
     /** Creates a fresh new response.
      *
-     * @requires index and size can fit in 4 unsigned bytes, i.e.,
+     * Requires index and size can fit in 4 unsigned bytes, i.e.,
      *  0 <= index, size < 2^32
      */
     public Response(long index, long size, String name) {
