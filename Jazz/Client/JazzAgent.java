@@ -10,21 +10,43 @@ import Jazz.Registry.*;
 import Jazz.Message.*;
 
 public class JazzAgent extends JazzLayer{
-  public JazzAgent() {
-      init();
-  }
-     // Initialize all variables according to the configuration
-     // *** Steps are :-
-     // *** 1 - Detect local environment
-     // *** 2 - Load relevant cache
-     // *** 3 - Load Local Registry
-     // *** 4 - Get Network Channel
-     // *** 5 - Start Thread
-     //  *****/
 
+
+  /**
+   * Calls init()
+   */
+  public JazzAgent() {
+    setName("JazzAgent");
+    init();
+  }
+
+
+
+  /**
+   * Initialize and start the JazzAgent thread.  This reads from
+   * the properties file:
+   * <tt>~/.jazz-hostname/JazzClientAgent.properties</tt>.
+   *
+   * <P>
+   * Properties used:
+   * <ul>
+   * <li>All properties needed by RegistryInterface
+   * <li>NetworkInterface key'd to "ClientAgent"
+   * </ul>
+   * 
+   *<P>
+   * <pre>
+   * *** Steps are :-
+   * *** 1 - Detect local environment
+   * *** 2 - Load relevant cache
+   * *** 3 - Load Local Registry
+   * *** 4 - Get Network Channel
+   * *** 5 - Start Thread
+   * </pre>
+   */  
   public void init() {
      String home = System.getProperty("user.home");
-     Utilities.status("\n ---------- Jazz : Initializing ClientAgent ------- \n");
+     Utilities.status("\n ---------- Jazz : Initializing JazzAgent ------- \n");
      String host = null;
      try {
          host = (InetAddress.getLocalHost()).getHostName();
@@ -37,9 +59,9 @@ public class JazzAgent extends JazzLayer{
          Utilities.error("Localresolver error: " + e);
      }
 
-     Utilities.status("Reading Jazz Client properties." + home + "/.jazz-" + host + "/JazzClient.properties");
 
-     Utilities.readPropertiesFile(home + "/.jazz-" + host + "/JazzClientAgent.properties"); 
+     Utilities.readPropertiesFile(home + "/.jazz-" + host + 
+                                  "/JazzClientAgent.properties"); 
 
      Utilities.status("Loading relevant cache.");
      cache = RegistryInterface.create();
@@ -120,7 +142,7 @@ public class JazzAgent extends JazzLayer{
   // Main function - for testing purposes only.
   // The class will be invoked by the Jazz Main class in practice
   public static void main(String[] args) {
-      ClientAgent agent = new ClientAgent();
+    new JazzAgent();
   }
 
   public void cluster() {
