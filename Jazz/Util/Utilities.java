@@ -10,8 +10,9 @@ import java.util.*;
 import java.io.*;
 import java.net.*;
 
-public class Utilities {
-   public static boolean debug = false;
+public class Utilities
+{
+   public static boolean debug = true;
    static boolean status = true;
    private static String hostname = null;
    private static Properties props;
@@ -381,7 +382,4 @@ public class Utilities {
 
       return propsFilename;
    }
-
- 
 }
-

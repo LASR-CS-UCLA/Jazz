@@ -525,7 +525,7 @@ public class FService extends Service
       }
       jazzHandler.overlayUpCall(app_data.getMessage());
       System.out.println("Returned from UPCALL");
-      LFactorProtoCustom.update_each_load_factor(layer(),this,decomp_name,null,0.9);
+      LFactorProtoCustom.update_each_load_factor(layer(),this,decomp_name,Service.default_context,0.9);
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

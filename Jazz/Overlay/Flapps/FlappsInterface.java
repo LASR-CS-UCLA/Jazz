@@ -319,102 +319,111 @@ public class FlappsInterface extends FrameInetLayer
   }
   
   // Send request
-  public void propogateQuery(String request, byte []msg){
+  public void propogateQuery(String request, byte []msg)
+  {
     NSpaceChain decompName = fService.decompose(request);
     NSpaceChain               decomp_name;
     AbsForwardToken           forw_token;
     DemoAppData message = new DemoAppData(msg);
-      //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-      // This is where the application sends a request. First, the resource
-      // name is decomposed. Then, a forwarding token is generated via the
-      // Service's get_forwardtoken() method. The token's send_appdata() method
-      // actually figures out which interfaces over which the request gets sent
-      // and calls the interface's send_appdata() method on our behalf.
-      //
-      // Should probably make sure that the token isn't null, but it should
-      // be sufficient to catch the exception that'll get raised instead.
-      //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // This is where the application sends a request. First, the resource
+    // name is decomposed. Then, a forwarding token is generated via the
+    // Service's get_forwardtoken() method. The token's send_appdata() method
+    // actually figures out which interfaces over which the request gets sent
+    // and calls the interface's send_appdata() method on our behalf.
+    //
+    // Should probably make sure that the token isn't null, but it should
+    // be sufficient to catch the exception that'll get raised instead.
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-      decomp_name = fService.decompose(request);
-      ForwDirective directive = getForwardingDirective();
+    decomp_name = fService.decompose(request);
+    ForwDirective directive = getForwardingDirective();
 
-      try {
-        //fService.dump();
-        forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
-        forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
-      }
+    try {
+      //++DEBUG++
+      System.out.println("forwarding using decomposed name " + decomp_name);
+      fService.dump();
 
-      //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-      // NOTE: This is a workaround until SWIG allows exception annotations
-      // to Java methods (this is apparently in the works...)
-      //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-      catch (Throwable java_exc) {
-        if (java_exc instanceof forward_exception) {
-          forward_exception     forw_exc = (forward_exception) java_exc;
-          String                reason;
-
-          reason = "Mystery forwarding exception";
-          switch (forw_exc.reasonCode()) {
-          case forward_exception.NO_SUCH_NAME:
-            reason = "No such name in forwarding table.";
-            break;
-          case forward_exception.NO_CTX_SELECTOR:
-            reason = "Invalid/unknown context or selector";
-            break;
-          case forward_exception.NO_FORWARD_NOTES:
-            reason = "No forwarding notes found, cannot forward request";
-            break;
-          case forward_exception.FORWARD_PREVENTED:
-            reason = "Forwarding prevented, no next-hop peer selected";
-            break;
-          case forward_exception.STATIC_ENTRY:
-                      reason = "Forwarding prevented, static resource name exists";
-            break;
-          case forward_exception.WOULD_LOOP:
-            reason = "Forwarding prevented, would create one-hop loop";
-            break;
-          }
-
-          System.out.println("Cannot send request coz " + reason);
-        } else {
-          System.out.println("Cannot send request" + java_exc);
-        }
-      }
+      forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
+      forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
     }
 
-     public ForwDirective getForwardingDirective(){
-        ForwDirective directive = null;
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // NOTE: This is a workaround until SWIG allows exception annotations
+    // to Java methods (this is apparently in the works...)
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    catch (Throwable java_exc) {
+      if (java_exc instanceof forward_exception) {
+	forward_exception     forw_exc = (forward_exception) java_exc;
+	String                reason;
+
+	reason = "Mystery forwarding exception";
+	switch (forw_exc.reasonCode()) {
+	case forward_exception.NO_SUCH_NAME:
+	  reason = "No such name in forwarding table.";
+	  break;
+	case forward_exception.NO_CTX_SELECTOR:
+	  reason = "Invalid/unknown context or selector";
+	  break;
+	case forward_exception.NO_FORWARD_NOTES:
+	  reason = "No forwarding notes found, cannot forward request";
+	  break;
+	case forward_exception.FORWARD_PREVENTED:
+	  reason = "Forwarding prevented, no next-hop peer selected";
+	  break;
+	case forward_exception.STATIC_ENTRY:
+		    reason = "Forwarding prevented, static resource name exists";
+	  break;
+	case forward_exception.WOULD_LOOP:
+	  reason = "Forwarding prevented, would create one-hop loop";
+	  break;
+	}
+
+	System.out.println("Cannot send request coz " + reason);
+      } else {
+	System.out.println("Cannot send request" + java_exc);
+      }
+    }
+  }
+
+  public ForwDirective getForwardingDirective()
+  {  
+        ForwDirective	directive = null;
+        String		directive_name = null;
+
         switch (selected_directive) {
         case USE_DEFAULT_DIRECTIVE:
           directive = new DefForwDirective();
-          System.out.println("Using forwarding directive:  + USE_DEFAULT_DIRECTIVE");
+          directive_name = "USE_DEFAULT_DIRECTIVE";
           break;
         case USE_LEAST_LOAD:
           directive = new LeastLoadForwDirective(Service.default_context);
-          System.out.println("Using forwarding directive:  + USE_LEAST_LOAD");
+          directive_name = "USE_LEAST_LOAD";
           break;
 
         case USE_PROP_LOAD:
           directive = new PropLoadForwDirective(Service.default_context);
-          System.out.println("Using forwarding directive:  + USE_PROP_LOAD");
+          directive_name = "USE_PROP_LOAD";
           break;
 
         case USE_LEAST_LATENCY:
           directive = new LeastLatencyForwDirective(Service.default_context);
-          System.out.println("Using forwarding directive:  + USE_LEAST_LATENCY");
+          directive_name = "USE_LEAST_LATENCY";
           break;
 
         case USE_PROP_LATENCY:
           directive = new PropLatencyForwDirective(Service.default_context);
-          System.out.println("Using forwarding directive:  + USE_PROP_LATENCY");
+          directive_name = "USE_PROP_LATENCY";
           break;
 
         case USE_PROP_LOADLAT:
           directive = new PropLoadLatencyForwDirective(Service.default_context);
-          System.out.println("Using forwarding directive:  + USE_PROP_LOADLAT");
+          directive_name = "USE_PROP_LOADLAT";
           break;
         }
+
+	System.out.println("Using forwarding directive: " + directive_name);
         return directive;
   }
 
