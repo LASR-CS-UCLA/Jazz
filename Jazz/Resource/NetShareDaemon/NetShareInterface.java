@@ -80,10 +80,14 @@ public class NetShareInterface{
       return id;
     }
 
-  public int sendJazzResponse(String results,int queryID) {
-      Message query = queryList.getQuery(queryID); 
-      QueryResponse queryResponse = new QueryResponse(query,results);
-      netShareMessageHandler.sendReply(queryResponse);
+  public int sendJazzResponse(String results,int queryID)
+  {
+      if (queryID >= 0) {
+	Message query = queryList.getQuery(queryID); 
+	QueryResponse queryResponse = new QueryResponse(query,results);
+	netShareMessageHandler.sendReply(queryResponse);
+      }
+
       return 0;
   } 
 
