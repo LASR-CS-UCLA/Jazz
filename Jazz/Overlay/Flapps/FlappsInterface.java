@@ -131,10 +131,8 @@ public class FlappsInterface extends FrameInetLayer
       }
 
       catch (FileNotFoundException fnf_exc) {
-	if (instrument_file == null)
-	  instrument_file = Instrumenter.DEF_INSTRUMENT_LOG;
-
-	System.out.println("Could not open " + instrument_file);
+	System.out.println("Could not open instrumentation file");
+	System.out.println(fnf_exc);
 	System.exit(1);
       }
     }
