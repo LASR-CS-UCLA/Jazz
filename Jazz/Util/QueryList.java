@@ -17,8 +17,8 @@ public class QueryList{
   private static Random rand=new Random();
 
   public QueryList(){
-      queryArray = new Message[10];
-      queryID = new byte[10][];
+      queryArray = new Message[50];
+      queryID = new byte[50][];
       currentPtr = 0;
   }
 
@@ -28,6 +28,8 @@ public class QueryList{
       queryID[currentPtr] = new byte[idLength];
       System.arraycopy(id,0,queryID[currentPtr],0,id.length);
       currentPtr++;
+      if(currentPtr == 50)
+         currentPtr = 0; 
   }
 
   public int matchID(byte []id) {
