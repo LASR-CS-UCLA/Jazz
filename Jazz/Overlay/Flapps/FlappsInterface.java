@@ -42,6 +42,7 @@ import org.aero.JFLAPPS.PropLatencyForwDirective;
 import org.aero.JFLAPPS.PropLoadLatencyForwDirective;
 import org.aero.JFLAPPS.forward_exception;
 import org.aero.JFLAPPS.LFactorProtoCustom;
+import org.aero.JFLAPPS.missing_forw_behavior;
 import org.aero.JFLAPPS.timeval;
 
 import Jazz.LocalArea.MessageHandler;
@@ -294,23 +295,33 @@ public class FlappsInterface extends FrameInetLayer
   }
 
   public void propogateResource(String resourceName){
-    NSpaceChain decompName = fService.decompose(resourceName);
+    NSpaceChain decompName = null;
+
     try {
-	fService.addResource(decompName);
+      decompName = fService.decompose(resourceName);
+      fService.addResource(decompName);
     }
+
     catch(Exception e){
 	Utilities.error("FlappsInterface exception : " + e);
+    }
+
+    finally {
+      if (decompName != null)
+	decompName.delete();
     }
   }
 
   /// "Add Static Route" action method
   public void actionStaticRoute(String route)
   {
-      NSpaceChain	decomp_name = fService.decompose(route);
+    NSpaceChain	decomp_name;
 
-      insert_static(fService, decomp_name, Service.default_context); 
-      // Put an initial load factor in for this name
-      LFactorProtoCustom.add_load_factor(this, fService, decomp_name, Service.default_context, 0.0);
+    decomp_name = fService.decompose(route);
+    insert_static(fService, decomp_name, Service.default_context); 
+    // Put an initial load factor in for this name
+    LFactorProtoCustom.add_load_factor(this, fService, decomp_name, Service.default_context, 0.0);
+    decomp_name.delete();
   }
 
   public void connectPeer(String desthost, int destport) {
@@ -325,8 +336,7 @@ public class FlappsInterface extends FrameInetLayer
   // Send request
   public void propogateQuery(String request, byte []msg)
   {
-    NSpaceChain		decompName = fService.decompose(request);
-    NSpaceChain		decomp_name;
+    NSpaceChain		decomp_name = null;
     AbsForwardToken	forw_token;
     DemoAppData		message = new DemoAppData(msg);
     ForwDirective	directive = getForwardingDirective();
@@ -344,9 +354,9 @@ public class FlappsInterface extends FrameInetLayer
     // be sufficient to catch the exception that'll get raised instead.
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-    decomp_name = fService.decompose(request);
-
     try {
+      decomp_name = fService.decompose(request);
+
       //++DEBUG++
       // System.out.println("forwarding using decomposed name " + decomp_name);
       // fService.dump();
@@ -374,42 +384,21 @@ public class FlappsInterface extends FrameInetLayer
       Instrumenter.message(svc_app_end, "service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
     }
 
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // NOTE: This is a workaround until SWIG allows exception annotations
-    // to Java methods (this is apparently in the works...)
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    catch (forward_exception forw_exc) {
+      System.out.println("Cannot send request coz " + forw_exc.toString());
+    }
+
+    catch (missing_forw_behavior behav_exc) {
+      System.out.println("Cannot send request coz " + behav_exc.toString());
+    }
 
     catch (Throwable java_exc) {
-      if (java_exc instanceof forward_exception) {
-	forward_exception     forw_exc = (forward_exception) java_exc;
-	String		      reason;
+      System.out.println("Cannot send request coz " + java_exc.toString());
+    }
 
-	reason = "Mystery forwarding exception";
-	switch (forw_exc.reasonCode()) {
-	case forward_exception.NO_SUCH_NAME:
-	  reason = "No such name in forwarding table.";
-	  break;
-	case forward_exception.NO_CTX_SELECTOR:
-	  reason = "Invalid/unknown context or selector";
-	  break;
-	case forward_exception.NO_FORWARD_NOTES:
-	  reason = "No forwarding notes found, cannot forward request";
-	  break;
-	case forward_exception.FORWARD_PREVENTED:
-	  reason = "Forwarding prevented, no next-hop peer selected";
-	  break;
-	case forward_exception.STATIC_ENTRY:
-	  reason = "Forwarding prevented, static resource name exists";
-	  break;
-	case forward_exception.WOULD_LOOP:
-	  reason = "Forwarding prevented, would create one-hop loop";
-	  break;
-	}
-
-	System.out.println("Cannot send request coz " + reason);
-      } else {
-	System.out.println("Cannot send request" + java_exc);
-      }
+    finally {
+      if (decomp_name != null)
+	decomp_name.delete();
     }
   }
 

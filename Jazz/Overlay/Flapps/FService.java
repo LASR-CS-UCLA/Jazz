@@ -182,6 +182,8 @@ public class FService extends Service
 	logger_.logmsg(status_msg);
 
         LFactorProtoCustom.add_each_load_factor(layer(),this,decomp_name,null,0.0);
+
+	decomp_name.delete();
       }
     }
 
@@ -231,11 +233,11 @@ public class FService extends Service
 	  msg = "Invalid load factor specification: " + spec;
 	  System.out.println(msg);
 	} else {
-	  try {
-	    Layer		layer = layer();
-	    NSpaceChain		decomp_name;
-	    double		lfactor;
+	  Layer		layer = layer();
+	  NSpaceChain	decomp_name = null;
+	  double	lfactor;
 
+	  try {
 	    decomp_name = decompose(toks.nextToken());
 	    lfactor = Double.parseDouble(toks.nextToken());
 
@@ -258,6 +260,11 @@ public class FService extends Service
 	    msg = "Caught exception processing load factor spec " + prop + "\n" + generic_exc;
 
 	    System.out.println(msg);
+	  }
+
+	  finally {
+	    if (decomp_name != null)
+	      decomp_name.delete();
 	  }
 	}
       }
@@ -466,6 +473,7 @@ public class FService extends Service
 
     // Decompose the resource name
     NSpaceChain		decomp_name = decompose(res_name);
+
     // Create the DemoAppData request
     DemoAppData		request = new DemoAppData(msg);
     DemoReqId		req_id = request.getRequestId();
@@ -495,21 +503,6 @@ public class FService extends Service
       Instrumenter.message(getforw_end, "service", "send_request|get_forwtoken|return|DefForwDirective|" + req_id_str);
       Instrumenter.message(setapp_start, "service", "send_request|send_appdata|call|" + req_id.toString());
       Instrumenter.message(setapp_end, "service", "send_request|send_appdata|return|" + req_id.toString());
-
-      // Dispose of forwarding token, now that it's no longer needed
-      forw_token.dispose();
-
-      // Add the request to the service's outstanding request map,
-      // expecting a reply in the future. Local outstanding requests and
-      // remote outstanding requests are disambiguated by a null
-      // vs. non-null forwarding token.
-
-      //requests_.put(req_id, new OutstandingRequest(request, null));
-
-      /*
-	System.out.println("Sent request ID:");
-	HexDump.dump(System.out, req_id.getByteArray());
-      */
     }
 
     catch (null_service_object svc_exc) {
@@ -523,6 +516,9 @@ public class FService extends Service
     finally {
       if (forw_token != null)
 	forw_token.dispose();
+
+      // Allow Java GC to reap the decomposed name
+      decomp_name.delete();
     }
   }
 
@@ -744,83 +740,6 @@ public class FService extends Service
   /// Reply receiver method
   public synchronized void recv_reply(ForwardToken in_token, app_data_tag app_data)
   {
-/*-------------------------
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // Got a reply back from someone: is it a local request or remote
-    // request?
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-    DemoAppData		request = (DemoAppData) app_data;
-    DemoReqId		req_id = request.getRequestId();
--------------------------*/
-
-    /*
-    System.out.println("Reply request ID:");
-    HexDump.dump(System.out, req_id.getByteArray());
-    */
-
-/*-------------------------
-    OutstandingRequest	outstanding = (OutstandingRequest) requests_.get(req_id);
-
-    if (outstanding != null) {
-      DemoAppData		reply_data = outstanding.getRequest();
-      XApplicationForwToken	reply_token = outstanding.getReplyToken();
-
-      if (reply_token == null) {
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	// Reply was sent for a local request
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	if (logger_ != null) {
-	  logger_.logmsg("Reply received for locally originated request");
-	  logger_.continue_line("DemoAppData payload: '" + reply_data.getMessage() + "'");
-	}
-
-	requests_.remove(request.getRequestId());
-      } else {
-
-	if (logger_ != null) {
-	  logger_.logmsg("Reply received for remotely originated request, sending reply");
-	}
-
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	// Set the DemoAppData reply flag
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	reply_data.setReplyFlag();
-
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	// Send the reply to original sender
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	try {
-	  reply_token.send_appdata(this, reply_data, ForwardToken.REPLY_HEADER);
-
-
-	  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	  // Remove request from the outstanding request queue
-	  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	  requests_.remove(req_id);
-	}
-
-	catch (null_service_object svc_exc) {
-	  System.out.println("Caught unexpected null_service_object exception.");
-	  requests_.remove(req_id);
-	}
-
-	catch (null_appdata_object appdata_exc) {
-	  System.out.println("Caught unexpected null_appdata_object exception.");
-	  requests_.remove(req_id);
-	}
-      }
-    } else {
-      if (logger_ != null) {
-	//logger_.logmsg("Reply received, but not found in oustanding request map.");
-      }
-    }
--------------------------*/
-
     System.out.println("FService.recv_reply invoked by accident.");
   }
 
@@ -829,77 +748,6 @@ public class FService extends Service
 
   public synchronized void recv_error(ForwardToken in_token, ErrorData err_data)
   {
-/*-------------------------
-    DemoErrorData		derr_data = (DemoErrorData) err_data;
-    DemoReqId			req_id = derr_data.getRequestId();
-    OutstandingRequest		out_req;
-
-    out_req = (OutstandingRequest) requests_.get(req_id);
-    if (out_req != null) {
-      // Remove from requests_ map
-      requests_.remove(req_id);
-
-      ForwardToken		err_token = out_req.getReplyToken();
-
-      if (err_token == null) {
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	// locally originated request, and we got the error:
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	if (logger_ != null) {
-	  String		res_name = serialize((AbsNSpaceChain) in_token.name_chain());
-
-	  logger_.logmsg("Error reply received for request for " + res_name + ": ");
-	  logger_.continue_line("-- " + derr_data.reasonString());
-	}
-      } else {
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	// remotely originated request, propagate the error message
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	try {
-	  err_token.send_appdata(this, derr_data, ForwardToken.ERROR_HEADER);
-
-	  if (logger_ != null) {
-	    String		res_name = serialize((AbsNSpaceChain) in_token.name_chain());
-
-	    logger_.logmsg("Error reply received for request for " + res_name + ": ");
-	    logger_.continue_line("-- " + derr_data.reasonString());
-	    logger_.continue_line("-- Returning to sender.");
-	  }
-	}
-
-	catch (null_service_object svc_exc) {
-	  String	msg = "FService.recv_error caught unexpected null_service_object exception";
-
-	  if (logger_ != null) {
-	    logger_.logmsg(msg);
-	  } else {
-	    System.out.println(msg);
-	  }
-	}
-
-	catch (null_appdata_object appdata_exc) {
-	  String	msg = "FService.recv_error caught unexpected null_appdata_object exception";
-
-	  if (logger_ != null) {
-	    logger_.logmsg(msg);
-	  } else {
-	    System.out.println(msg);
-	  }
-	}
-      }
-    } else {
-      if (logger_ != null) {
-	String		res_name = serialize((AbsNSpaceChain) in_token.name_chain());
-	  
-	logger_.logmsg("Error reply received for request for " + res_name + ": ");
-	logger_.continue_line("-- " + derr_data.reasonString());
-	logger_.continue_line("-- Unable to return to sender.");
-      }
-    }
--------------------------*/
-
     System.out.println("FService.recv_error invoked accidentally");
   }
 
