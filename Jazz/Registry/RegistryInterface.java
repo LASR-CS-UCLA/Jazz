@@ -13,7 +13,7 @@ import Jazz.Util.Utilities;
 
 public abstract class RegistryInterface {
   
-   // Generic send message method
+  // Generic send message method
   public abstract void addRegistration(String registration);
   
   // Generic query method
@@ -22,27 +22,46 @@ public abstract class RegistryInterface {
   // Query for specific tags method
   public abstract Vector Query( String query,Vector tagVector); 
 
-  public static RegistryInterface create() {
-      String interfaceName = Utilities.getProperty("RegistryInterfaceClass");
-      Utilities.status("Creating RegistryInterface = " + interfaceName + "\n");
-      RegistryInterface iface = null;
 
-      if (interfaceName == null) {
-        Utilities.error("RegistryInterface.create Error: RegistryInterfaceClass set to null");
+
+
+
+  /**
+   * Instantiate a new RegistryInterface subclass.  
+   *
+   * <P>
+   * Properties used:
+   * <ul>
+   *
+   * <li><tt>RegistryInterfaceClass</tt>: The class name of the class
+   * (RegistryInterface subclass) we will instantiate.  In most cases
+   * this is likely to be "Jazz.Registry.XSetRegistry"
+   *
+   * </ul>
+   *
+   *
+   */
+  public static RegistryInterface create() {
+    String interfaceName = Utilities.getProperty("RegistryInterfaceClass");
+    Utilities.status("Creating RegistryInterface = " + interfaceName + "\n");
+    RegistryInterface iface = null;
+
+    if (interfaceName == null) {
+      Utilities.error("RegistryInterface.create Error: RegistryInterfaceClass set to null");
+      return null;
+    } else {
+      try {
+        Class interfaceClass = Class.forName(interfaceName);
+        iface = (RegistryInterface) interfaceClass.newInstance();
+      } catch (Exception e) {
+        Utilities.error("Failure loading interface: " + interfaceName);
         return null;
-      } else {
-         try {
-            Class interfaceClass = Class.forName(interfaceName);
-            iface = (RegistryInterface) interfaceClass.newInstance();
-         } catch (Exception e) {
-            Utilities.error("Failure loading interface: " + interfaceName);
-            return null;
-         }
       }
-      return iface;
-   }
+    }
+    return iface;
+  }
    
-   public abstract void init();
+  public abstract void init();
 } 
 
 

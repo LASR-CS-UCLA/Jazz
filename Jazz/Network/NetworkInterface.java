@@ -12,8 +12,27 @@ import java.net.*;
 import Jazz.Util.Utilities;
 import Jazz.Message.*;
 
+
 public abstract class NetworkInterface {
- 
+
+
+  /**
+   * Instantiate a NetworkInterface subclass with the name given
+   * by the <tt>NetworkInterfaceClass</tt> property.
+   *
+   * Uses properties:
+   * <ul>
+   *
+   * <li><tt>NetworkInterfaceClass</tt>: The class name of a
+   * NetworkInterface subclass.
+   *
+   * <li>The particular NetworkInterface subclass that is created will
+   * probably use some properties aswell.
+   *
+   * </ul>
+   *
+   * @param userClass a value that is passed to init().
+   */
  public static NetworkInterface create(String userClass) {
       String interfaceName = Utilities.getProperty("NetworkInterfaceClass");
       NetworkInterface iface = null;
@@ -34,9 +53,16 @@ public abstract class NetworkInterface {
       return iface;
    }
   
-   // init method 
-   public abstract void init(String userClass);
   
+  /**
+   * Called from the create() method with the same argument that
+   * is passed into create().
+   *
+   * @param userClass the argument passed to create()
+   */
+  public abstract void init(String userClass);
+  
+
    // Send message
   public abstract void sendMessage(byte []msg, String netAddr, String secondAddr);
   public abstract void sendMessage(Message m);

@@ -92,6 +92,9 @@ public abstract class RRMessage {
 
 
 
+  private static DocumentBuilder _builder;
+
+
   /*
    * Class initialization.  This could throw a runtime exception.
    */
@@ -107,8 +110,6 @@ public abstract class RRMessage {
 
 
   private static final int NO_CORPUS = -1;
-
-  private static DocumentBuilder _builder;
 
   private String _domainID;
   private String _queryID;

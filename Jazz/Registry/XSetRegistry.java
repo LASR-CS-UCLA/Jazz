@@ -13,7 +13,15 @@ import ninja.xset.XSetServiceLocal;
 import Jazz.Util.Utilities;
 
 /**
- ** A sample client class for the XSet project
+ * An implementation of the RegsitryInterface that uses the
+ * xset system.
+ *
+ * <p>
+ * Properties used:
+ * <ul>
+ * <li><tt>XSetRegistryStoreDir</tt>
+ * </ul>
+ *
  **/
 public class XSetRegistry
   extends RegistryInterface

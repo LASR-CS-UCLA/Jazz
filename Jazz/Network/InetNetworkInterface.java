@@ -22,8 +22,19 @@ public class InetNetworkInterface extends NetworkInterface
   String userName;
 
   /**
-   * Initializer function 
-   * Sets port number on which the channel should be opened 
+   * Initializer function.  This is a framework method that is called
+   * by the NetworkInterface.create() method.
+   *
+   * <p>
+   * Properties used:
+   * <ul>
+   *
+   * <li><tt>userClass.port</tt>: Where <tt>userClass</tt> is the
+   * string passed as the argument to this method.
+   *
+   * </ul>
+   *
+   * This Sets port number on which the channel should be opened 
    */
   public void init(String userClass){
      userName = new String(userClass);
@@ -41,6 +52,8 @@ public class InetNetworkInterface extends NetworkInterface
           Utilities.error("Socket creation error for " + userName + "->" + e);
      }    
   }
+
+
 
   /**
    * Clean up after the sockets
@@ -62,38 +75,46 @@ public class InetNetworkInterface extends NetworkInterface
    * and destination address and port pair
    */
   public void sendMessage(byte []msg, String netAddr, String secondAddr) {
-       DatagramPacket sendPacket;
-       int destPort = new Integer(secondAddr).intValue();
-       try {
-           InetAddress destAddress = InetAddress.getByName(netAddr);
-           sendPacket = new DatagramPacket(msg, msg.length,destAddress,destPort);
-           socket.send(sendPacket);
-       }
-       catch(Exception e) {
-             Utilities.error("InetNetworkInterface" + userName + " : SendMessage Exception !!" + e);
-       }
+    DatagramPacket sendPacket;
+    int destPort = new Integer(secondAddr).intValue();
+    try {
+      System.err.println("InetNetworkInterface: sending to '" + netAddr + "'" +
+                         ", port: " + destPort);
+      InetAddress destAddress = InetAddress.getByName(netAddr);
+      sendPacket = new DatagramPacket(msg, msg.length,destAddress,destPort);
+      socket.send(sendPacket);
+    }
+    catch(Exception e) {
+      Utilities.error("InetNetworkInterface" + userName + " : SendMessage Exception !!" + e);
+    }
   }
+
 
   /**
    * Send message method - used Class Jazz.Message.Message accepts
    * message in byte array form and destination address and port pair
    */
-  public void sendMessage( Message msg) {
-       DatagramPacket sendPacket;
-       byte msgBytes[] = msg.getBytes();
-       byte dstaddr[] = msg.getDstAddress();
-       int destPort = Utilities.byteToInt(dstaddr[dstaddr.length-2],dstaddr[dstaddr.length-1]);
+  public void sendMessage( Message msg) {    
+    DatagramPacket sendPacket;
+    byte msgBytes[] = msg.getBytes();
+    byte dstaddr[] = msg.getDstAddress();
+    int destPort = Utilities.byteToInt(dstaddr[dstaddr.length-2],dstaddr[dstaddr.length-1]);
 
-       try {
-           InetAddress destAddress = Utilities.byteToInetAddress(dstaddr,0);
-           sendPacket = new DatagramPacket(msgBytes, msgBytes.length,destAddress,destPort);
-           socket.send(sendPacket);
-           //Utilities.debug("Sending message to " + destAddress + ":" + destPort);
-       }
-       catch(Exception e) {
-             Utilities.error("InetNetworkInterface" + userName + " : SendMessage Exception !!" + e);
-             e.printStackTrace();
-       }
+    if (destPort == 0) {
+      System.err.println("InetNetworkInterface.sendMessage: port is 0!");
+    }
+    try {
+      InetAddress destAddress = Utilities.byteToInetAddress(dstaddr,0);
+      sendPacket = new DatagramPacket(msgBytes, msgBytes.length,destAddress,destPort);
+      System.err.println("InetNetworkInterface: Dest: " + destAddress + 
+                         ", port: " + destPort +
+                         ", len: " + msgBytes.length);
+      socket.send(sendPacket);
+    }
+    catch(Exception e) {
+      Utilities.error("InetNetworkInterface" + userName + " : SendMessage Exception !!" + e);
+      e.printStackTrace();
+    }
   }
 
 

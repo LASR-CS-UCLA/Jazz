@@ -146,6 +146,7 @@ public class Envelope {
       // Build a jazz message
       //
       _jazzmsg = JazzResourceMessageHandler.createJazzQuery(addr);
+      System.err.println("Envelope: created Jazz message: " + _jazzmsg);
       try {
         byte[] ba = XML.toByteArray(msg.toXML(), _xformer);
         _jazzmsg.addPayload(ba);

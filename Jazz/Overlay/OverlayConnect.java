@@ -15,28 +15,40 @@ import Jazz.Message.*;
 import Jazz.LocalArea.MessageHandler;
 
 public abstract class OverlayConnect {
-  
-  public static OverlayConnect create() {
-      String interfaceName = Utilities.getProperty("OverlayConnectClass");
-      int connections = Utilities.getIntProperty("StaticConnections",0);
-      Utilities.status("Creating OverlayConnect = " + interfaceName + " with connections = " + connections + "\n");
-      OverlayConnect iface = null;
 
-      if (interfaceName == null || connections == 0) {
-        Utilities.error("OverlayConnect.Create : Either interfaceName or connections set to null" );
+
+  /**
+   * Instantiate a new OverlayConnect subclass as named in the
+   * properties.
+   *
+   * <p>
+   * Properties used:
+   * <ul>
+   * <li><tt>OverlayConnectClass</tt>
+   * <li><tt>StaticConnections</tt>
+   * </ul>
+   */
+  public static OverlayConnect create() {
+    String interfaceName = Utilities.getProperty("OverlayConnectClass");
+    int connections = Utilities.getIntProperty("StaticConnections",0);
+    Utilities.status("Creating OverlayConnect = " + interfaceName + " with connections = " + connections + "\n");
+    OverlayConnect iface = null;
+
+    if (interfaceName == null || connections == 0) {
+      Utilities.error("OverlayConnect.Create : Either interfaceName or connections set to null" );
+      return null;
+    } else {
+      try {
+        Class interfaceClass = Class.forName(interfaceName);
+        iface = (OverlayConnect) interfaceClass.newInstance();
+      } catch (Exception e) {
+        Utilities.error("Failure loading interface: " + interfaceName);
         return null;
-      } else {
-         try {
-            Class interfaceClass = Class.forName(interfaceName);
-            iface = (OverlayConnect) interfaceClass.newInstance();
-         } catch (Exception e) {
-            Utilities.error("Failure loading interface: " + interfaceName);
-            return null;
-         }
       }
-      //iface.init(jazzHandler);
-      return iface;
-   }
+    }
+    //iface.init(jazzHandler);
+    return iface;
+  }
    
    public abstract void init(Jazz.LocalArea.MessageHandler jazzHandler);
    public abstract void propogateResource(String xmlString);

@@ -80,6 +80,7 @@ public class Utilities
     
   public static InetAddress byteToInetAddress(byte[] address, int offset)
     throws UnknownHostException{
+
     StringBuffer buffer = new StringBuffer(15);
     int tmp;
     for(int i=0;i<4;i++){
@@ -91,9 +92,36 @@ public class Utilities
       if(i!=3)
         buffer.append('.');
     }
-    return InetAddress.getByName(buffer.toString());
+    InetAddress a = InetAddress.getByName(buffer.toString());
+    return(a);
   }
  
+
+  /**
+   * Convert an ip address in a byte array into standard form.
+   */
+  public static String byteAddrToString(byte[] address) {
+    if (address.length != 4) {
+      throw(new RuntimeException("address[] must be of length 4! (got " +
+                                 address.length  + ")"));
+    }
+    StringBuffer buffer = new StringBuffer(15);
+    int tmp;
+    for(int i=0;i<4;i++){
+      tmp = address[i] & 0x7F;
+      if((address[i]&80000000)!=0) {
+        tmp = tmp | 0x80;
+      }
+      
+      buffer.append(tmp);
+      if(i!=3)
+        buffer.append('.');
+    }
+    return buffer.toString();
+  }
+
+
+
    // Print out Status Message
    public static void status(String msg){
       if(status)
@@ -192,7 +220,7 @@ public class Utilities
          return defaultValue;
       }
 
-      String value = props.getProperty(name);
+      String value = getProperty(name);
       if (value == null) {
          return defaultValue;
       } else {
@@ -217,7 +245,7 @@ public class Utilities
          return defaultValue;
       }
 
-      String value = props.getProperty(name);
+      String value = getProperty(name);
       if (value == null) {
          return defaultValue;
       } else {
@@ -231,7 +259,7 @@ public class Utilities
     Long        retval = new Long(-1);
     String      prop_val;
 
-    prop_val = props.getProperty(prop_name);
+    prop_val = getProperty(prop_name);
     if (prop_val != null) {
       try {
         retval = Long.decode(prop_val);
@@ -255,7 +283,7 @@ public class Utilities
     Long        retval = new Long(0);
     String      prop_val;
 
-    prop_val = props.getProperty(prop_name);
+    prop_val = getProperty(prop_name);
     if (prop_val != null) {
       try {
         retval = Long.decode(prop_val);
@@ -279,7 +307,7 @@ public class Utilities
     Double      retval = null;
     String      prop_val;
 
-    prop_val = props.getProperty(prop_name);
+    prop_val = getProperty(prop_name);
     if (prop_val != null) {
       try {
         retval = new Double(prop_val);
@@ -315,37 +343,41 @@ public class Utilities
                                "${HOSTNAME}", hostname);
    }
 
-   /**
-    * Returns the string value of a property from the property
-    * file.
-    * @param name The name of the property to fetch.
-    * @return If the property is defined, it's value is returned.  If the
-    *         property is not defined, null is returned.
-    */
-   public static String getProperty(String name) {
-      if (props == null) {
-         return null;
-      }
-      return props.getProperty(name);
-   }
+  /**
+   * Returns the string value of a property from the property
+   * file.
+   * @param name The name of the property to fetch.
+   * @return If the property is defined, it's value is returned.  If the
+   *         property is not defined, null is returned.
+   */
+  public static String getProperty(String name) {
+    System.err.println("seeking property: " + name);
+    if (props == null) {
+      return null;
+    }
+    return props.getProperty(name);
+  }
 
-      /**
-    * Returns the string value of a property from the property
-    * file.
-    * @param name The name of the property to fetch.
-    * @param defaultValue The default value to return if the property is
-    *                     not defined.
-    * @return If the property is defined, it's value is returned.
+
+  /**
+   * Returns the string value of a property from the property
+   * file.
+   * @param name The name of the property to fetch.
+   * @param defaultValue The default value to return if the property is
+   *                     not defined.
+   * @return If the property is defined, it's value is returned.
     *         If the property is not defined, the value passed
     *         as defaultValue is returned.
     */
-   public static String getProperty(String name, String defaultValue) {
-      if (props == null) {
-         return null;
-      }
-      return props.getProperty(name, defaultValue);
-   }
+  public static String getProperty(String name, String defaultValue) {
+    if (props == null) {
+      return null;
+    }
+    String v = getProperty(name);
+    return((v == null) ? defaultValue : v);
+  }
   
+
    /**
     * Reads the properties file into the <code>props</code> variable.
     * If the file is not found or is inaccessible, no properties are loaded
