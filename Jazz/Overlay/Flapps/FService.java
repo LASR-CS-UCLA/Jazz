@@ -560,13 +560,15 @@ public class FService extends Service
       double		now;
 
       lfstate = res.getLoadFactor(Service.default_context);
+      if (lfstate != null) {
+	timeval_now.getTimeOfDay();
+	now = timeval_now.toDouble();
+	load_factor = lfstate.update(now);
 
-      timeval_now.getTimeOfDay();
-      now = timeval_now.toDouble();
-      load_factor = lfstate.update(now);
-
-      LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, Service.default_context, load_factor);
-      Instrumenter.message(timeval_now, "qload", "update|" + Double.toString(load_factor) + "|" + decomp_name.toString());
+	LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, Service.default_context, load_factor);
+	Instrumenter.message(timeval_now, "qload", "update|" + Double.toString(load_factor) + "|" + decomp_name.toString());
+      } else
+	res.addLoadFactor(Service.default_context);
       
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
@@ -1142,15 +1144,18 @@ class ServiceResource
 	    lfstate = item;
 	}
       }
-    } else
-      decay_contexts_ = new LinkedList();
-
-    if (lfstate == null) {
-      lfstate = new LoadFactorState(context);
-      decay_contexts_.addLast(lfstate);
     }
 
     return lfstate;
+  }
+
+  /// Add load factor state to a name
+  public void addLoadFactor(String context)
+  {
+    if (decay_contexts_ == null)
+      decay_contexts_ = new LinkedList();
+
+    decay_contexts_.addLast(new LoadFactorState(context));
   }
 }
 
