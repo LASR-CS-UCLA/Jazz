@@ -35,6 +35,17 @@ public class ClusterHead extends Thread{
     while(true) {
       boolean found = detectExternalClusters();
       if(found) {
+           Utilities.debug("ClusterHead detected external cluster" );
+           String interClusterScript = Utilities.getProperty("InterClusterScript");
+           Utilities.debug("Bringing up cluster peer from - " + interClusterScript);
+           if(interClusterScript !=null){   
+              try{
+                 Runtime.getRuntime().exec(interClusterScript); 
+              }
+              catch(Exception e){
+                 Utilities.error("BlueTooth Init : " + e);
+              }
+           }
            myJazzAgent.detectedExternalCluster();
            try{
                sleep(100000);

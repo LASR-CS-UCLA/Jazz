@@ -25,7 +25,7 @@ public class ClusterPeer extends Thread{
   }
 
   public void detectPeers(){
-    netIntf.detectNetworkPeers();
+   // netIntf.detectNetworkPeers();
     Utilities.debug("In ClusterPeer detectPeers" );
   }
   
