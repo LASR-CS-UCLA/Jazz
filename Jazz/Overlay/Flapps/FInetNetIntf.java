@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.2 2003/01/10 05:34:53 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.3 2003/01/14 01:21:50 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -91,6 +91,8 @@ public class FInetNetIntf
   public synchronized void send_appdata(Service service, ForwardToken out_token, app_data_tag app_data, int hdr_type)
   {
     DemoAppData		our_data = (DemoAppData) app_data;
+
+    super.send_appdata(service, out_token, app_data, hdr_type);
   }
 
   /// Receive application data, demux to appropriate Service object
