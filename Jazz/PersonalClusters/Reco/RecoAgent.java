@@ -282,7 +282,8 @@ public class RecoAgent {
   public RecoReceipt sendQuery(RRQuery query, RecoAddress addr) 
     throws RecoException
   {
-    Utilities.status("RecoAgent.sendQuery: Q: " + query + ", A: " + addr);
+    Utilities.status("Preparing to send a query: Q: " + query + 
+                     ", A: " + addr);
     String qid = nextQueryID();
     query.setQueryID(qid);
     Envelope e = Envelope.enclose(addr, query);
@@ -303,6 +304,7 @@ public class RecoAgent {
   public RecoReceipt sendBroadcast(RRData data) 
     throws RecoException
   {
+    Utilities.debug("Preparing to send a broadcast");
     Envelope e = Envelope.enclose(AddressImpl.BCAST_ADDR, data);
     RecoReceipt r = queueForOutput(e);
     return(r);
@@ -319,6 +321,7 @@ public class RecoAgent {
   public RecoReceipt sendReply(RRQuery query, RRData reply) 
     throws RecoException
   {
+    Utilities.debug("Preparing to send a reply");
     reply.setQueryID(query.getQueryID());
     //    Envelope e = Envelope.enclose(query.getSourceAddress(), reply);
     Envelope e = Envelope.enclose(AddressImpl.BCAST_ADDR, reply);
@@ -464,6 +467,7 @@ public class RecoAgent {
     }
     else {
       /* HACK : Deal with notification Envelope */
+      Utilities.debug("Dispatching a notification event");
       synchronized(_listenerlock) {
         for(Iterator i = _listeners.keySet().iterator(); i.hasNext(); ) {
           String dom = (String) i.next();

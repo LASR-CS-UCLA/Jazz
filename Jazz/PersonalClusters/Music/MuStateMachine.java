@@ -395,6 +395,7 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Discarding message I sent");
     }
     else {
+      debug("We have a reply message from RECO");
       MuEvent event = new MuEventRecvReply(reply);
       fireEvent(event);
     }
@@ -405,6 +406,7 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Discarding broadcast I sent");
     }
     else {
+      debug("Broadcast message recieved from RECO");
       MuEvent event = new MuEventRecvBcast(bcast);
       fireEvent(event);
     }
@@ -415,12 +417,14 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Discarding query I sent");
     }
     else {
+      debug("Query recieved from RECO");
       MuEvent event = new MuEventRecvQuery(query);
       fireEvent(event);
     }
   }
 
   public void handleClusterDetect() throws RecoHandlerException {
+    debug("Cluster detect alarm from RECO");
     MuEvent evt = new MuEventSendBcast(_nym);
     fireEvent(evt);
   }
