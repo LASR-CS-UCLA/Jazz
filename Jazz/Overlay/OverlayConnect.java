@@ -41,4 +41,5 @@ public abstract class OverlayConnect {
    public abstract void init(Jazz.LocalArea.MessageHandler jazzHandler);
    public abstract void propogateResource(String xmlString);
    public abstract void propogateQuery(String xmlString,byte []message);
+   public abstract void logMessage(String sender,String message);
 } 

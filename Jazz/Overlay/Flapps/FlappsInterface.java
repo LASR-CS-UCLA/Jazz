@@ -124,7 +124,7 @@ public class FlappsInterface extends FrameInetLayer
     // Initialize the instrumenter object
 
     if (Instrumenter.instrumenter() == null) {
-      String		instrument_file = DemoProperties.getStringProperty(DemoProperties.DEMO_INSTRUMENT_LOG);
+      String		instrument_file = Utilities.getProperty("InstrumentLog");
 
       try {
 	Instrumenter.newInstrumenter(instrument_file);

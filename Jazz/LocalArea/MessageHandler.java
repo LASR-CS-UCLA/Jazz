@@ -98,6 +98,7 @@ public class MessageHandler extends Thread{
 
   public void propogateQuery(String resourceDescriptor,byte []packetBytes){
      //Utilities.debug("\nPropogate query.. ");
+     overlayConnect.logMessage("Jazz.LocalArea.MessageHandler", "propogateQuery");
      overlayConnect.propogateQuery(resourceDescriptor,packetBytes);
   }
 
@@ -119,7 +120,6 @@ public class MessageHandler extends Thread{
      byte []address = messageChannel.getAddressBytes(destAddress);
      Reply replyMsg= new Reply(queryMsg,results,address);
      //queryMsg.addPayload(results.getBytes());
-
      messageChannel.sendMessage(replyMsg);
   }
 

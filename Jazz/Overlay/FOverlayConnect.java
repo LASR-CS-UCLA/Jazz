@@ -21,6 +21,7 @@ import Jazz.Util.Utilities;
 import Jazz.Util.XMLHelper;
 import Jazz.Overlay.Flapps.FlappsInterface;
 import Jazz.LocalArea.MessageHandler;
+import Jazz.Util.Instrumenter;
 /// FOverlayConnect
 
 public class FOverlayConnect extends OverlayConnect 
@@ -77,5 +78,11 @@ public class FOverlayConnect extends OverlayConnect
   public static void main(String[] args)
   {
     FOverlayConnect 		fconnect;
+  }
+
+  
+  public void logMessage(String sender,String message) {
+     Instrumenter.message(sender,message);
+ 
   }
 }
