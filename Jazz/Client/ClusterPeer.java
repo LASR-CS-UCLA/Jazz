@@ -17,7 +17,7 @@ public class ClusterPeer extends Thread{
  
   public ClusterPeer(NetworkInterface netInterface,boolean head,
                      JazzAgent jazzAgent){
-    Utilities.debug("In ClusterAgent constructor" );
+    Utilities.debug("In ClusterPeer constructor" );
     netIntf = netInterface;
     myJazzAgent = jazzAgent;
     if(head) {
@@ -28,16 +28,16 @@ public class ClusterPeer extends Thread{
 
   public void detectPeers(){
     netIntf.detectNetworkPeers();
-    Utilities.debug("In ClusterAgent detectPeers" );
+    Utilities.debug("In ClusterPeer detectPeers" );
   }
   
   public void detectClusterHead(){
     netIntf.detectClusterHead();
-    Utilities.debug("In ClusterAgent detectClusterHead" );
+    Utilities.debug("In ClusterPeer detectClusterHead" );
   }
 
   public byte[] getClusterHead(){
-    Utilities.debug("In ClusterAgent getClusterHead" );
+    Utilities.debug("In ClusterPeer getClusterHead" );
     return clusterHeadAddress;
   }
 
