@@ -67,7 +67,7 @@ public class FService extends Service
   Jazz.LocalArea.MessageHandler jazzHandler;
 
   /// Load factor decay thread
-  DecayThread		decayer_;
+  LFactorThread		lfactor_;
 
   /// Constructor
   /**
@@ -89,8 +89,8 @@ public class FService extends Service
     requests_ = new TreeMap();
 
     // Create the decay thread
-    decayer_ = new DecayThread();
-    decayer_.start();
+    lfactor_ = new LFactorThread();
+    lfactor_.start();
   }
 
   public FService(Layer layer,Jazz.LocalArea.MessageHandler msgHandler)
@@ -541,12 +541,8 @@ public class FService extends Service
 
       lfstate = res.getLoadFactor(Service.default_context);
       if (lfstate != null) {
-	timeval_now.getTimeOfDay();
-	now = timeval_now.toDouble();
-	load_factor = lfstate.update(now);
-
-	LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, Service.default_context, load_factor);
-	Instrumenter.message(timeval_now, "qload", "update|" + Double.toString(load_factor) + "|" + decomp_name.toString());
+	now = timeval.getTimeOfDayDouble();
+	lfstate.query_arrived(now);
       } else
 	res.addLoadFactor(Service.default_context);
       
@@ -974,17 +970,17 @@ public class FService extends Service
 
   //--------------------------------------------------------------------
 
-  void decay_load()
+  void update_load_factors()
   {
     timeval	timeval_now = new timeval();
 
     timeval_now.getTimeOfDay();
-    decay_load_xx(resources_, new NSpaceChain(), timeval_now, timeval_now.toDouble());
+    update_load_xx(resources_, new NSpaceChain(), timeval_now, timeval_now.toDouble());
   }
 
   /// Walk through resources_ map, decaying load factors as they are found
 
-  void decay_load_xx(TreeMap childmap, NSpaceChain decomp_name, timeval timeval_now, double now)
+  void update_load_xx(TreeMap childmap, NSpaceChain decomp_name, timeval timeval_now, double now)
   {
     Set				childnames = childmap.keySet();
     Iterator			iter;
@@ -1015,7 +1011,7 @@ public class FService extends Service
       decomp_name.add(component);
 
       if (res.children_ != null)
-	decay_load_xx(res.children_, decomp_name, timeval_now, now);
+	update_load_xx(res.children_, decomp_name, timeval_now, now);
 
       if (res.decay_contexts_ != null) {
 	synchronized(res.decay_contexts_) {
@@ -1023,15 +1019,21 @@ public class FService extends Service
 
 	  for (d_iter = res.decay_contexts_.iterator(); d_iter.hasNext(); /* empty */) {
 	    LoadFactorState	lfstate = (LoadFactorState) d_iter.next();
+	    double		old_load_factor, load_factor;
+	    String		event;
 
-	    if (lfstate.need_decay(now)) {
-	      double		load_factor;
+	    old_load_factor = lfstate.load_factor();
+	    load_factor = lfstate.compute_load(now);
 
-	      load_factor = lfstate.decay(now);
+	    LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, lfstate.context_, load_factor);
 
-	      LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, lfstate.context_, load_factor);
-	      Instrumenter.message(timeval_now, "qload", "decay|" + Double.toString(load_factor) + "|" + decomp_name.toString());
-	    }
+	    if (load_factor > old_load_factor)
+	      event = "update|";
+	    else
+	      event = "decay|";
+
+	    event = event + Double.toString(load_factor) + "|" + decomp_name.toString();
+	    Instrumenter.message(timeval_now, "qload", event);
 	  }
 	}
       }
@@ -1042,14 +1044,14 @@ public class FService extends Service
 
   //--------------------------------------------------------------------
 
-  class DecayThread
+  class LFactorThread
     extends Thread
   {
     /// Sleep time between scans
     static final long	sleep_time_ = 1000;	// ms
 
     /// Venerable constructor
-    public DecayThread()
+    public LFactorThread()
     {
     }
 
@@ -1059,7 +1061,7 @@ public class FService extends Service
       while (true) {
 	try {
 	  sleep(sleep_time_);
-	  decay_load();
+	  update_load_factors();
 	}
 
 	catch (InterruptedException irq) { /* ignored */ }
@@ -1158,9 +1160,10 @@ class ServiceResource
 class LoadFactorState
 {
   public String		context_;
-  public double		load_factor_;
-  public double		last_updated_;
-  public double		last_decay_;
+  int			n_queries;
+  double		load_factor_;
+  double		first_query_;
+  double		epoch_;
 
   /// EWMA multiplier (w[t] = (1-alpha) w[t-1] + alpha W)
   static final double 	alpha = 0.05;
@@ -1170,36 +1173,45 @@ class LoadFactorState
   public LoadFactorState(String context)
   {
     context_ = context;
+    n_queries = 0;
     load_factor_ = 0.0;
-    last_decay_ = last_updated_ = timeval.getTimeOfDayDouble();
+    first_query_ = 0.0;
+    epoch_ = timeval.getTimeOfDayDouble();
   }
 
-  public boolean need_decay(double now)
+  public synchronized void query_arrived(double now)
   {
-    return (load_factor_ > 0.0 && now - last_decay_ > 1.0);
+    if (++n_queries == 1)
+      first_query_ = now;
   }
 
-  public synchronized double update(double now)
+  public synchronized double compute_load(double now)
   {
-    load_factor_ = one_alpha*load_factor_ + alpha * (1.0 / (now - last_updated_)); 
-    last_decay_ = last_updated_ = now;
+    double		decay_time, query_time;
+
+    // Compute load factor decay first
+    decay_time =  now - epoch_ + first_query_;
+    if (decay_time > 0.0) {
+      load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
+      if (load_factor_ < 1.0e-4)
+	load_factor_ = 0.0;
+    }
+
+    // Add new queries to load factor
+    if (first_query_ > 0.0) {
+      query_time = n_queries / (now - first_query_);
+      load_factor_ = one_alpha*load_factor_ + alpha * query_time;
+    }
+
+    n_queries = 0;
+    first_query_ = 0.0;
+    epoch_ = now;
 
     return load_factor_;
   }
 
-  public synchronized double decay(double now)
+  public synchronized double load_factor()
   {
-    if (now - last_decay_ > 1.0) {
-      double		decay_factor;
-
-      decay_factor = Math.exp((now - last_decay_) * alpha_decay);
-      load_factor_ = decay_factor * load_factor_;
-      if (load_factor_ < 1.0e-6)
-	load_factor_ = 0.0;
-
-      last_decay_ = now;
-    }
-
     return load_factor_;
   }
 }
