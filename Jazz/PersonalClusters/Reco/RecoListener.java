@@ -46,4 +46,8 @@ public interface RecoListener {
   void handleRecoQuery(RRQuery query) 
     throws RecoHandlerException;
 
+
+  void handleClusterDetect() 
+    throws RecoHandlerException;
+
 }

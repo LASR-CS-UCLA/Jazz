@@ -352,6 +352,19 @@ public class RecoAgent {
   }
 
 
+
+  /**
+   * Notify the reco system that an external cluster has been
+   * detected.  This is usually called from the Jazz message handler
+   * thread.
+   *
+   */
+  public void externalClusterDetected() {
+    Utilities.status("RECO: External cluster detect!");
+    
+  }
+
+
   /**
    * Deliver a message from the Jazz layer to any RecoListeners.
    *
@@ -408,33 +421,57 @@ public class RecoAgent {
   private void sendMessageToListeners(Envelope en) {
     Utilities.status(":::Jazz->RecoAgent:::");
 
-    RRMessage msg = en.getRRMessage();
+    // 
+    // HACK-> need to figure out how to deal with this notification
+    // thing.
+    //    
+    if (!en.isNotification()) {
 
-    synchronized(_listenerlock) {
-      // First, tell all monitors
-      for(Iterator i = _monitors.iterator(); i.hasNext(); ) {          
-        try {
-          msg.notifyListener((RecoListener) i.next());
+      RRMessage msg = en.getRRMessage();
+
+      synchronized(_listenerlock) {
+        // First, tell all monitors
+        for(Iterator i = _monitors.iterator(); i.hasNext(); ) {          
+          try {
+            msg.notifyListener((RecoListener) i.next());
+          }
+          catch(Exception e) {
+            // TODO: Deal with errors better.
+            e.printStackTrace();
+          }
         }
-        catch(Exception e) {
-          // TODO: Deal with errors better.
-          e.printStackTrace();
+        
+        //
+        // Tell any interested domain people.
+        //
+        String dom = msg.getDomainID();
+        if (dom != null) {
+          ArrayList listeners = (ArrayList) _listeners.get(dom);
+          if (listeners != null) {
+            for(Iterator i = listeners.iterator(); i.hasNext(); ) {
+              try {
+                msg.notifyListener((RecoListener) i.next());
+              }
+              catch(Exception e) {
+                // TODO: Deal with errors better.
+              e.printStackTrace();
+              }
+            }
+          }
         }
       }
-      
-      //
-      // Tell any interested domain people.
-      //
-      String dom = msg.getDomainID();
-      if (dom != null) {
-        ArrayList listeners = (ArrayList) _listeners.get(dom);
-        if (listeners != null) {
-          for(Iterator i = listeners.iterator(); i.hasNext(); ) {
+    }
+    else {
+      /* HACK : Deal with notification Envelope */
+      synchronized(_listenerlock) {
+        for(Iterator i = _listeners.keySet().iterator(); i.hasNext(); ) {
+          String dom = (String) i.next();
+          ArrayList listeners = (ArrayList) _listeners.get(dom);
+          for(Iterator itr = listeners.iterator(); itr.hasNext(); ) {
             try {
-              msg.notifyListener((RecoListener) i.next());
+              ((RecoListener) itr.next()).handleClusterDetect();
             }
             catch(Exception e) {
-              // TODO: Deal with errors better.
               e.printStackTrace();
             }
           }

@@ -74,7 +74,7 @@ public class Mu implements MuController {
   /* begin MuController interface */
 
   public void performSendBroadcast() {    
-    MuEvent evt = new MuEventSendBcast(getText(_nymModel));
+    MuEvent evt = new MuEventSendBcast(_nym);
     _mach.fireEvent(evt);
   }
 

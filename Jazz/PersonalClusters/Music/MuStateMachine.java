@@ -420,6 +420,11 @@ public class MuStateMachine implements Runnable, RecoListener {
     }
   }
 
+  public void handleClusterDetect() throws RecoHandlerException {
+    MuEvent evt = new MuEventSendBcast(_nym);
+    fireEvent(evt);
+  }
+
   /* end RecoListener interface */
 
 

@@ -77,9 +77,10 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
         //        Utilities.debug("Got Jazz messages (len " + newMsg.length + 
         //                        ") for Reco...\n" + 
         //                        new String(jazzQuery.getPayload())); 
+
         Envelope env = null;
         if(jazzQuery.getType() == 0) {
-              Utilities.debug("Detected external cluster ..dooooo something");
+          _agent.deliver(Envelope.notificationEnvelope());
         } 
         if(jazzQuery.getType() == 3) {
             try {

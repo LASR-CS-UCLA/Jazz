@@ -70,7 +70,18 @@ public class Envelope {
   private RRMessage _rrmsg;
   private Message _jazzmsg;
 
+  private boolean _notificationHack = false;
 
+
+  public static Envelope notificationEnvelope() {
+    Envelope e = new Envelope();
+    e._notificationHack = true;  
+    return(e);
+  }
+
+  public boolean isNotification() {
+    return(_notificationHack);
+  }
   
 
   /**
@@ -185,6 +196,15 @@ public class Envelope {
     RRMessage msg = RRMessage.parse(n, source);
 
     _rrmsg = msg;
+  }
+
+
+
+  /**
+   * Notification hack.
+   */
+  private Envelope() {
+    init();
   }
 
 
