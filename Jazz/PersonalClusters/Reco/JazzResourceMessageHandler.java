@@ -38,6 +38,7 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
    * Locate a RecoAgent.
    */
   public void init() { 
+    setName("reco-MH");
     _agent = RecoAgent.getInstance();
   }
 

@@ -251,14 +251,14 @@ public class RecoAgent {
     _outputQueue = new LinkedList();
 
     _sender = new Sender();
-    _senderThread = new Thread(_sender);
+    _senderThread = new Thread(_sender, "reco-send");
     _senderThread.setDaemon(true);
     _senderThread.start();    
 
     _inputQueue = new LinkedList();
     
     _dispatcher = new Dispatcher();
-    _dispatchThread = new Thread(_dispatcher);
+    _dispatchThread = new Thread(_dispatcher, "reco-dispatch");
     _dispatchThread.setDaemon(true);
     _dispatchThread.start();
 
