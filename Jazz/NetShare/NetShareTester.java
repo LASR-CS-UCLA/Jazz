@@ -14,6 +14,7 @@ public class NetShareTester extends Thread implements Callback{
   NetShareService netShareService;
   int counter=0;
   String queryStrings[] = { 
+                            "200003",
                             "NOMADIC",
                             "led zeppelin",
                             "coltrane",
@@ -26,7 +27,7 @@ public class NetShareTester extends Thread implements Callback{
                             "vivaldi"};
   int MAX_QUERY_STRINGS = 5; //update if Query Strings added
   String contentType = "text";
-  String specialty = "Ubicomp Papers";
+  String specialty = "TechReports";
   String name = "NetShare";
  
   public void run() {
