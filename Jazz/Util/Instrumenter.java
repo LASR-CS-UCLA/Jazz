@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.3 2003/01/14 03:16:29 scottm Exp $
+ * $Id: Instrumenter.java,v 1.4 2003/01/14 04:00:26 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -74,7 +74,9 @@ public class Instrumenter
     log_msgs_ = new LinkedList();
     log_writer_ = new LogWriter();
     log_writer_.setName("--instrumentation log writing thread--");
-    log_writer_.setPriority(Thread.MIN_PRIORITY);
+    log_writer_.setPriority(Thread.MIN_PRIORITY + 1);
+
+    log_writer_.start();
   }
 
   //----------------------------------------------------------------------
@@ -121,10 +123,11 @@ public class Instrumenter
   
   void queueMessage(String type, String msg)
   {
+
     synchronized(log_msgs_) {
       boolean		notify_thread = (log_msgs_.size() == 0);
-
       log_msgs_.addLast(new LogMessage(type, msg));
+
       if (notify_thread)
 	log_msgs_.notify();	// Wakeup the log_writer_ thread
     }
