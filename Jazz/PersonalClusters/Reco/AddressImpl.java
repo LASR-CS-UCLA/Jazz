@@ -56,6 +56,9 @@ class AddressImpl implements RecoAddress {
 
 
   public byte[] getJazzAddress() { 
+
+    return(null);
+    /*
     if (_jazz == null) {
       return(null);
     }
@@ -64,6 +67,7 @@ class AddressImpl implements RecoAddress {
       System.arraycopy(_jazz, 0, tmp, 0, tmp.length);     
       return(tmp);
     }
+    */
   }
 
 
