@@ -15,20 +15,26 @@ public class QueryList{
   byte queryID[][];
   int currentPtr;
   private static Random rand=new Random();
+  int size=50;
 
   public QueryList(){
-      queryArray = new Message[50];
-      queryID = new byte[50][];
+      queryArray = new Message[size];
+      queryID = new byte[size][];
       currentPtr = 0;
   }
 
+  public QueryList(int size){
+      queryArray = new Message[size];
+      queryID = new byte[size][];
+      currentPtr = 0;
+  }
   public void add(byte []id, Message query) {
       queryArray[currentPtr] = query;
       int idLength = id.length;
       queryID[currentPtr] = new byte[idLength];
       System.arraycopy(id,0,queryID[currentPtr],0,id.length);
       currentPtr++;
-      if(currentPtr == 50)
+      if(currentPtr == size)
          currentPtr = 0; 
   }
 

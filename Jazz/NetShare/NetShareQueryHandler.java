@@ -46,7 +46,7 @@ public class NetShareQueryHandler extends Thread
      sourceAddress = clientChannel.getAddressBytes();
      isConnected = true;
      vcc = callback;
-     queryList = new QueryList();
+     queryList = new QueryList(3);
 
   }
 
