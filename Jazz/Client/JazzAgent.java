@@ -89,7 +89,7 @@ public class JazzAgent extends JazzLayer{
           }
           if(type == 3) { 
                Utilities.debug("\nForwarding Query \n");
-               query(recvMessage,1);
+               query(recvMessage,0);
           }
           if(type == 4) {
                Utilities.debug("\nForwarding Reply \n");
@@ -99,11 +99,11 @@ public class JazzAgent extends JazzLayer{
   }
  
   public void register(Message registration) {
-     //Utilities.debug("Adding registration to local registry....." + localRegistry);
+     Utilities.debug("Adding registration to local registry....." + localRegistry);
      localRegistry.addRegistration(new String(registration.getDescriptor()));
 
      String reg =  new String(registration.getDescriptor());
-     //Utilities.debug("Sending registration to resolver....." + reg);
+     Utilities.debug("Sending registration to resolver....." + reg);
 
      if (serverAddress != null) {
        registration.replaceDstAddress(serverAddress);
@@ -167,7 +167,7 @@ public class JazzAgent extends JazzLayer{
      clusterPeer = new ClusterPeer(clusterChannel,clusterHead,this);
      clusterPeer.detectPeers();
      clusterPeer.detectClusterHead(); 
-     serverAddress = clusterPeer.getClusterHead(); 
+     //serverAddress = clusterPeer.getClusterHead(); 
   }
 
   public void detectedExternalCluster() {
