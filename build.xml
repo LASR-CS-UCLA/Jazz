@@ -163,7 +163,7 @@
       <exclude name="Jazz/Overlay/**/*.java"/>
 
       <!-- Files that should be included for PersonalClusters -->
-      <exclude name="Jazz/PersonalClusters/**/*.java" />
+      <include name="Jazz/PersonalClusters/**/*.java" />
     </javac>
   </target>
 
