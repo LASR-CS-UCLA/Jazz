@@ -26,7 +26,9 @@ public abstract class ResourceAnnouncer extends Thread{
   /**
    * This default constructor does nothing.
    */
-  public ResourceAnnouncer() { }
+  public ResourceAnnouncer() { 
+        init();
+  }
 
 
 
