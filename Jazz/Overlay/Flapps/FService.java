@@ -1246,21 +1246,21 @@ class LoadFactorState
     if (now - epoch_ > 1.0) {
       double		decay_time, query_time;
 
-      // Compute load factor decay first
-      // w_n = ((1 - alpha)^(t)) w_{n-1}, where t is the time spent
-      // idle.
-      decay_time =  now - epoch_ + first_query_;
-      if (decay_time > 1.0) {
-	load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
-	if (load_factor_ < 1.0e-4)
-	  load_factor_ = 0.0;
-      }
-
       // Add new queries to load factor
       // w_n = (1 - alpha) w_{n-1} + w(t)
       if (n_queries > 0) {
 	query_time = n_queries / (now - first_query_);
 	load_factor_ = one_alpha*load_factor_ + alpha * query_time;
+      } else {
+	// Compute load factor decay first
+	// w_n = ((1 - alpha)^(t)) w_{n-1}, where t is the time spent
+	// idle.
+	decay_time =  now - epoch_ + first_query_;
+	if (decay_time > 1.0) {
+	  load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
+	  if (load_factor_ < 1.0e-4)
+	    load_factor_ = 0.0;
+	}
       }
 
       n_queries = 0;
