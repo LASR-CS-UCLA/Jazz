@@ -457,6 +457,7 @@ public class FService extends Service
   public void send_request(String res_name, byte []msg)
     throws forward_exception, missing_forw_behavior
   {
+    //++DEBUG++
     // Dump service's routing and forwarding store:
     dump();
 
@@ -562,6 +563,10 @@ public class FService extends Service
 	System.out.println("Caught unexpected null_appdata_object exception.");
       }
     } else {
+      //++ DEBUG ++
+      // Dump routing and forwarding store before we reforward:
+      dump();
+
       try {
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	// Reforward a resource that isn't the local peer's
