@@ -56,6 +56,10 @@ public class QueryList{
        return (queryID[id]);
   }
 
+
+  public byte[] getLatestQUID(int id) {
+       return (queryID[currentPtr]);
+  }
   /** Returns the bytes for a new QUID. */
   public static byte[] makeQuid() {
         // Random bytes
