@@ -26,6 +26,20 @@ public class MessageHandler extends Thread
   QueryHandler queryHandler;
 
 
+  /**
+   * This will create a new NetworkInterface key'd to
+   * "MessageHandler".
+   */
+  public MessageHandler(RegistryInterface registryInterface) {
+       // initialize all variables according to the configuration
+       Utilities.status("\nCreating MessageHandler.... \n");
+       registry = registryInterface;
+       messageChannel = NetworkInterface.create(myName);  // get announcement channel
+       queryHandler = new QueryHandler();
+       queryHandler.start();
+       start();
+  }
+
 
   /**
    * This will create a new NetworkInterface key'd to
