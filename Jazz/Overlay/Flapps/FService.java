@@ -1227,25 +1227,27 @@ class LoadFactorState
 
   public synchronized double compute_load(double now)
   {
-    double		decay_time, query_time;
+    if (epoch_ - now > 1.0) {
+      double		decay_time, query_time;
 
-    // Compute load factor decay first
-    decay_time =  now - epoch_ + first_query_;
-    if (decay_time > 0.0) {
-      load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
-      if (load_factor_ < 1.0e-4)
-	load_factor_ = 0.0;
+      // Compute load factor decay first
+      decay_time =  now - epoch_ + first_query_;
+      if (decay_time > 0.0) {
+	load_factor_ = Math.exp(decay_time * alpha_decay) * load_factor_;
+	if (load_factor_ < 1.0e-4)
+	  load_factor_ = 0.0;
+      }
+
+      // Add new queries to load factor
+      if (first_query_ > 0.0) {
+	query_time = n_queries / (now - first_query_);
+	load_factor_ = one_alpha*load_factor_ + alpha * query_time;
+      }
+
+      n_queries = 0;
+      first_query_ = 0.0;
+      epoch_ = now;
     }
-
-    // Add new queries to load factor
-    if (first_query_ > 0.0) {
-      query_time = n_queries / (now - first_query_);
-      load_factor_ = one_alpha*load_factor_ + alpha * query_time;
-    }
-
-    n_queries = 0;
-    first_query_ = 0.0;
-    epoch_ = now;
 
     return load_factor_;
   }
