@@ -21,6 +21,7 @@ public class NetShareService extends Thread
   byte queryID[];
   Callback vcc;
   FileManager fileManager;
+  int count=0;
 
   public NetShareService(Callback callback) {
      String home = System.getProperty("user.home");
@@ -63,6 +64,7 @@ public class NetShareService extends Thread
      NetShareQueryHandler queryHandler;
      queryHandler = new NetShareQueryHandler(vcc);
      queryHandler.triggerSearch(quid,title,contentType,name,specialty); 
+     queryHandler.setDaemon(true);
      queryHandler.start(); 
      //localQuery(title); 
   }
