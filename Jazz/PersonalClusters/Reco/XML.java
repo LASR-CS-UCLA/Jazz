@@ -189,8 +189,8 @@ public class XML {
    *
    * @param n an element node.
    * @param name the name of the tag to look for.
-   * @return the values of all the tags with the given name that are
-   * "below" n.
+   * @return the values (String's) of all the tags with the given name
+   * that are "below" n.
    */
   public static Iterator getTagValues(Element n, String name) {
     ArrayList list = new ArrayList();
@@ -248,6 +248,55 @@ public class XML {
   }
 
 
+  /**
+   * Given a node and the name of an attribute, return the value of
+   * the attribute.
+   *
+   * @param n a node
+   * @param name the name of an attribute
+   * @return the value of the attribute or null if there is no
+   * attribute with that name on the node.
+   */
+  public static String getAttribute(Node n, String name) {
+    if (!n.hasAttributes()) {
+      return(null);
+    }
+    Node attr = n.getAttributes().getNamedItem(name);
+    if (attr == null) {
+      return(null);
+    }
+    return(attr.getNodeValue());
+  }
+
+
+  /**
+   * Given a node and the name of an attribute, return the value of
+   * the attribute as an int.
+   *
+   * @param n a node
+   * @param name the name of an attribute
+   * @param def the value to use if the attribute is not found, or
+   * cannot be converted into an int.
+   *
+   * @return the value of the attribute or def.
+   */
+  public static int getAttributeAsInt(Node n, String name, int def) {
+    if (!n.hasAttributes()) {
+      return(def);
+    }
+    Node attr = n.getAttributes().getNamedItem(name);
+    if (attr == null) {
+      return(def);
+    }
+    try {      
+      return(Integer.parseInt(attr.getNodeValue().trim()));
+    }
+    catch(NumberFormatException e) {
+      ;
+    }
+    return(def);
+  }
+
 
   /**
    * Find a node searching level by level (breadth first).
@@ -275,25 +324,6 @@ public class XML {
   }
 
 
-  /**
-   * Given a node and the name of an attribute, return the value of
-   * the attribute.
-   *
-   * @param n a node
-   * @param name the name of an attribute
-   * @return the value of the attribute or null if there is no
-   * attribute with that name on the node.
-   */
-  private static String getAttribute(Node n, String name) {
-    if (!n.hasAttributes()) {
-      return(null);
-    }
-    Node attr = n.getAttributes().getNamedItem(name);
-    if (attr == null) {
-      return(null);
-    }
-    return(attr.getNodeValue());
-  }
 
 
 }//end class

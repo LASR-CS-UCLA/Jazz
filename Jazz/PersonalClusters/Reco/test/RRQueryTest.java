@@ -36,8 +36,6 @@ public class RRQueryTest extends TestCase {
       
       RRQuery query = (RRQuery) msg;
       
-      assertEquals(0, query.getStartIndex());
-      assertTrue(query.isStartIndexSpecified());
       assertEquals(5, query.getMaxResults());
       assertTrue(query.isMaxResultsSpecified());
       assertTrue
@@ -71,7 +69,6 @@ public class RRQueryTest extends TestCase {
       "<reco-query>\n" +
       "  <queryid>101011</queryid>\n" +
       "  <hello>julian</hello>\n" +
-      "  <index>0</index>\n" +
       "  <max>5</max>\n" +
       "  <preflevel>1</preflevel>\n" +
       "  <preflevel>2</preflevel>\n" +

@@ -149,4 +149,18 @@ public class XMLTest extends TestCase {
 
 
 
+  public void testGetAttributeAsInt() {
+    try {
+      Node n = XML.snippetToNode("<touch id=\"13\" mode=\"\">ew</touch>\n");
+
+      assertEquals(13, XML.getAttributeAsInt(n, "id", -1));
+      assertEquals(-1, XML.getAttributeAsInt(n, "mode", -1));
+    }
+    catch(Exception err) {
+      err.printStackTrace();
+      fail(err.toString());
+    }
+  }
+
+
 }//end class

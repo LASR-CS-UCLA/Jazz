@@ -23,11 +23,9 @@ public class RRQuery extends RRMessage {
   public static final int TYPE_AND = 1;
 
 
-  private static final int NO_INDEX = -1;
   private static final int NO_MAX = -1;
 
 
-  private int _startIndex;
   private int _maxResults;
 
   private List _includePrefLevels;
@@ -44,25 +42,6 @@ public class RRQuery extends RRMessage {
   private int _excludeType;
 
   
-  /**
-   * If a starting index is specified, return it here.
-   *
-   * @see #isStartIndexSpecified()
-   */
-  public int getStartIndex() {
-    return _startIndex;
-  }
-
-
-  /**
-   * Check if a starting index is specified.
-   *
-   * @return true if the start index is specified in the query.
-   */
-  public boolean isStartIndexSpecified() {
-    return(_startIndex != NO_INDEX);
-  }
-
 
   /**
    * If a max results is specified, return it here.
@@ -171,7 +150,6 @@ public class RRQuery extends RRMessage {
     RRQuery q = new RRQuery();
     try {
       q.parseCommon(xml);
-      q._startIndex = XML.getTagValueAsInt(xml, "index", NO_INDEX);
       q._maxResults = XML.getTagValueAsInt(xml, "max", NO_MAX);
 
       Iterator itr = XML.getTagValues((Element) xml, "preflevel");
@@ -248,12 +226,13 @@ public class RRQuery extends RRMessage {
 
 
   /**
-   * Convert an iterator back into a list.  Any type.
+   * Convert an iterator of Strings into a list of lower-case strings.
    */
   private static List toList(Iterator itr) {
     ArrayList list = new ArrayList();
     while(itr.hasNext()) {
-      list.add(itr.next());
+      String s = (String) itr.next();
+      list.add(s.toLowerCase());
     }
     return(list);
   }

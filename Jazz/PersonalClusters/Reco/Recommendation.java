@@ -10,8 +10,9 @@ public class Recommendation {
 
 
   private int _id;
-  private int _plevel;
-  private int _srcPlevel;
+  private String _type;
+  private RRMessage.PrefLevel _plevel;
+  private RRMessage.PrefLevel _srcPlevel;
   private String _who;
   private String _srcNym;
 
@@ -20,17 +21,21 @@ public class Recommendation {
    *
    * @param oid the object identifier that this recommendation object
    * describes.
+   * @param type some kind of domain type identifier.
    * @param who the pseudonym of the immediate recommender.
    * @param level the immeidiate receommendation level.
    * @param src the pseudonym of the one-step-removed recommender.
    * @param srcLevel the one-step-removed recommendation level.
    */
   public Recommendation(int oid, 
+                        String type,
                         String who,
-                        int level, 
+                        RRMessage.PrefLevel level, 
                         String src, 
-                        int srclevel) {
+                        RRMessage.PrefLevel srclevel) 
+  {
     _id = oid;
+    _type = type;
     _plevel = level;
     _srcPlevel = srclevel;
     _srcNym = src;
@@ -43,23 +48,22 @@ public class Recommendation {
   }
 
 
-  public String getRecommenderPseudonym() {
+  public String getPseudonym() {
     return(_who);
   }    
 
 
-  public int getPrefLevel() {
+  public RRMessage.PrefLevel getPrefLevel() {
     return _plevel;
-  }
-
-
-  public int getSourcePrefLevel() {
-    return _srcPlevel;
   }
 
 
   public String getSourcePseudonym() {
     return _srcNym;
+  }
+
+  public RRMessage.PrefLevel getSourcePrefLevel() {
+    return _srcPlevel;
   }
 
 }
