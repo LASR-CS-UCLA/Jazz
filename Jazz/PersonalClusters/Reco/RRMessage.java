@@ -196,6 +196,10 @@ public abstract class RRMessage {
     
     synchronized(_builder) {
       try {
+        System.err.println("\n\nBEGIN-------------------------------\n");
+        System.err.println(buf.toString());
+        System.err.println("\n-------------------------------END\n\n");
+
         Node n = XML.snippetToNode(buf.toString(), _builder);
         return(n);
       }

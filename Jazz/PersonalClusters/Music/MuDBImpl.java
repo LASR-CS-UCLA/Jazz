@@ -283,6 +283,25 @@ public class MuDBImpl implements MuDB, TableModel {
   }
 
 
+  public String getSelfName() {
+    return(SELF);
+  }
+
+
+  public List searchByRecommender(String reconame) {
+    ArrayList result = new ArrayList();
+    synchronized(_db) {
+      for(Iterator i = _db.entrySet().iterator(); i.hasNext(); ) {
+        Map.Entry ent = (Map.Entry) i.next();
+        Entry entry = (Entry) ent.getValue();
+        if (reconame.equals(entry.getRecommender())) {
+          result.add(entry);
+        }
+      }
+    }
+    return(result);
+  }
+
   /* end MuDB interface */
 
 

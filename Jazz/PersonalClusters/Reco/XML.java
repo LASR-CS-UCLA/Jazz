@@ -184,6 +184,21 @@ public class XML {
   }
 
 
+  public static String toHackedString(Node n) 
+    throws XMLException 
+  {
+    String s = toString(n);
+    int i = s.indexOf("\n");
+    if ((i > 0) && ((i+1) < s.length())) {
+      String hacked = s.substring(i+1);
+      return(hacked);
+    }
+    else {
+      return(s);
+    }
+  }
+
+
 
   /**
    * Convert a node to byte array form.  This will produce a valid XML

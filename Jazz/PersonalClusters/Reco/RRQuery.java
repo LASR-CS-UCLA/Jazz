@@ -148,6 +148,21 @@ public class RRQuery extends RRMessage {
       _excludeSourcePrefLevels.add(level);
     }
   }
+
+
+  /**
+   * Set the domain specific "include" xml block.
+   *
+   * @param block some XML in string form.
+   */
+  public void setIncludeXML(String block) throws RecoException {
+    try {
+      _includePayload = snippetToNode(block);
+    }
+    catch(XML.XMLException e) {
+      throw(new RecoException("XML parsing error", e));
+    }
+  }
   
 
   /**
@@ -322,34 +337,34 @@ public class RRQuery extends RRMessage {
   /**
    * Add RRQuery specific XML to the message.
    */
-  protected void subclassAddXML(StringBuffer partial) {
-    setIfNot(_maxResults, NO_MAX, partial, "max");
-    setEach(_includePrefLevels, partial, "preflevel");
-    setEach(_excludePrefLevels, partial, "xpreflevel");
-    setEach(_includeSourcePrefLevels, partial, "source-preflevel");
-    setEach(_excludeSourcePrefLevels, partial, "xsource-preflevel");
-    setEach(_includeSources, partial, "source");
-    setEach(_excludeSources, partial, "xsource");
+  protected void subclassAddXML(StringBuffer partial) throws RecoException {
+    try {
+      setIfNot(_maxResults, NO_MAX, partial, "max");
+      setEach(_includePrefLevels, partial, "preflevel");
+      setEach(_excludePrefLevels, partial, "xpreflevel");
+      setEach(_includeSourcePrefLevels, partial, "source-preflevel");
+      setEach(_excludeSourcePrefLevels, partial, "xsource-preflevel");
+      setEach(_includeSources, partial, "source");
+      setEach(_excludeSources, partial, "xsource");
 
-    // TODO: Figure out timeval
-    partial.append("<scope>1 week</scope>\n");
+      // TODO: Figure out timeval
+      partial.append("<scope>1 week</scope>\n");
     
-    if (_includePayload != null) {
-      partial.append("<include method=\"").append(typeToString(_includeType));
-      partial.append("\">\n");
+      if (_includePayload != null) {
+        partial.append("<include method=\"").append(typeToString(_includeType));
+        partial.append("\">\n");
+        //        partial.append(XML.toString(_includePayload));
+        partial.append(XML.toHackedString(_includePayload));
+        partial.append("</include>\n");
+      }
 
-      // TODO: convert this to string
-      partial.append(_includePayload.toString());
-      partial.append("</include>\n");
+      if (_excludePayload != null) {
+        throw(new RuntimeException("Exclude payload not yet implemented"));
+      }
     }
-
-    if (_excludePayload != null) {
-      partial.append("<exclude method=\"").append(typeToString(_excludeType));
-      partial.append("\">\n");
-      
-      // TODO: convert this to string
-      partial.append(_excludePayload.toString());
-      partial.append("</exclude>\n");
+    catch(XML.XMLException e) {
+      throw(new RecoException
+            ("Failed to convert domain payload to string form!", e));
     }
   }
 

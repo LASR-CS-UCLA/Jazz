@@ -18,4 +18,6 @@ public interface MuDBEntry {
   
   public String getGenre();
 
+  public String getRecommender();
+
 }

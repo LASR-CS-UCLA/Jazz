@@ -13,6 +13,7 @@ import Jazz.PersonalClusters.Reco.RRQuery;
 import Jazz.PersonalClusters.Reco.RecoException;
 import Jazz.PersonalClusters.Reco.RecoHandlerException;
 import Jazz.PersonalClusters.Reco.RecoListener;
+import Jazz.PersonalClusters.Reco.RecoAddress;
 import Jazz.PersonalClusters.Reco.XML;
 import Jazz.Resource.ResourceAgent;
 import org.w3c.dom.Node;
@@ -34,15 +35,29 @@ public class MuStateMachine implements Runnable, RecoListener {
    * can originate.
    */
   private class MuEventSendQuery extends MuEvent {
-    private String __nym;
-    public MuEventSendQuery(String nym) {
-      __nym = nym;
+    private String __mynym;
+    private String __targnym;
+    private RecoAddress __targ;
+
+    public MuEventSendQuery(String myNym, 
+                            String targetNym,
+                            RecoAddress targetAddress) 
+    {
+      __mynym = myNym;
+      __targnym = targetNym;
+      __targ = targetAddress;
     }
     public void dispatch(MuStateMachine mach) throws Exception {
       mach.handleSendQuery(this);
     }
-    public String getNym() {
-      return(__nym);
+    public String getMyNym() {
+      return(__mynym);
+    }
+    public String getTargetNym() {
+      return(__targnym);
+    }
+    public RecoAddress getTargetAddress() {
+      return(__targ);
     }
   }//end class "MuEventSendQuery"
 
@@ -65,6 +80,9 @@ public class MuStateMachine implements Runnable, RecoListener {
 
   // nyms we are known by
   private HashSet _nyms;
+  
+  // The nym that we think is ours.
+  private String _lastNym;
 
 
   // maps nyms to Longs (time of last query)
@@ -149,7 +167,61 @@ public class MuStateMachine implements Runnable, RecoListener {
     // Update query time in our contact list.  Or maybe we should
     // do that when we get a reply?
     //
-    debug("TODO: Send a query to " + e.getNym());
+    
+
+    // FIX: What is the proper way to know my nym?
+    RRQuery q = new RRQuery(e.getMyNym(), DOMAIN);
+    q.addPrefLevel(RRMessage.PrefLevel.LOVE_IT);
+
+
+    //
+    // Now we query the database for all album reviewed by 
+    // the SELF entity, and see what genre is popular.
+    //
+    String genre = null;
+    HashMap genres = new HashMap();
+    List results = 
+      getDatabase().searchByRecommender(getDatabase().getSelfName());
+    for(Iterator i = results.iterator(); i.hasNext(); ) {
+      MuDBEntry ent = (MuDBEntry) i.next();
+      genre = ent.getGenre();
+      if (genre == null) {
+        continue;
+      }
+      Integer count = (Integer) genres.get(ent.getGenre());
+      if (count == null) {
+        count = new Integer(0);
+      }
+      count = new Integer(count.intValue() + 1);
+      genres.put(genre, count);
+    }
+    
+    int max = 0;
+    genre = null;
+    for(Iterator itr = genres.keySet().iterator(); itr.hasNext(); ) {
+      String k = (String) itr.next();
+      if (genre == null) {
+        genre = k;
+        max = ((Integer) genres.get(k)).intValue();
+      }
+      else {
+        int i = ((Integer) genres.get(k)).intValue();
+        if (i > max) {
+          max = i;
+          genre = k;
+        }
+      }
+    }
+
+    debug("Determined most popular genre to be: " + genre);
+
+
+    // 
+    // Now configure the query
+    //
+    q.setIncludeXML("<music:genre>" + genre + "</music:genre>\n");
+    
+    _reco.sendQuery(q, e.getTargetAddress());
   }
 
 
@@ -183,7 +255,7 @@ public class MuStateMachine implements Runnable, RecoListener {
       debug("Can't send broadcast: no nym");
     }
     else {
-      _nyms.add(nym);
+      addKnownAs(nym);
       List pop = getDatabase().searchForPopular(5);
       debug("Got " + pop.size() + " items to broadcast from database");
 
@@ -266,7 +338,9 @@ public class MuStateMachine implements Runnable, RecoListener {
     }
 
     if (shouldQueryContact(nym)) {
-      MuEvent evt = new MuEventSendQuery(nym);
+      MuEvent evt = new MuEventSendQuery(_lastNym, 
+                                         nym, 
+                                         bcast.getSourceAddress());
       fireEvent(evt);
     }
   }
@@ -321,7 +395,17 @@ public class MuStateMachine implements Runnable, RecoListener {
     if (nym == null) {
       return(false);
     }
-    return(_nyms.contains(nym));
+    synchronized(_nyms) {
+      return(_nyms.contains(nym));
+    }
+  }
+
+
+  private void addKnownAs(String nym) {
+    synchronized(_nyms) {
+      _lastNym = nym;
+      _nyms.add(nym);
+    }
   }
 
 

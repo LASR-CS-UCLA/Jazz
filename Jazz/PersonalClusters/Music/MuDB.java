@@ -18,6 +18,12 @@ import java.util.List;
 public interface MuDB {
 
 
+  /**
+   * Get the name used to indicate that an entry is self-recommended.
+   */
+  public String getSelfName();
+
+
   /** 
    * Method to search database for for "genres".  
    *
@@ -32,6 +38,15 @@ public interface MuDB {
    * @return a list of MuDBEntry objects.
    */
   public List searchForPopular(int max);
+
+
+  /**
+   * Get a list of matching entries based on the passed in 
+   * recommender name.
+   *
+   * @return a list of MuDBEntry objects.
+   */
+  public List searchByRecommender(String reconame);
 
 
   /**
