@@ -43,6 +43,7 @@ import org.aero.JFLAPPS.PropLatencyForwDirective;
 import org.aero.JFLAPPS.PropLoadLatencyForwDirective;
 import org.aero.JFLAPPS.forward_exception;
 import org.aero.JFLAPPS.LFactorProtoCustom;
+import org.aero.JFLAPPS.timeval;
 
 import Jazz.LocalArea.MessageHandler;
 import Jazz.Util.Utilities;
@@ -358,13 +359,26 @@ public class FlappsInterface extends FrameInetLayer
       // fService.dump();
       //++DEBUG++
 
-      Instrumenter.message("service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
-      forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
-      Instrumenter.message("service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+      timeval	svc_prop_start, svc_prop_end;
+      timeval	svc_app_start, svc_app_end;
 
-      Instrumenter.message("service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+      svc_prop_start = new timeval();
+      svc_prop_end = new timeval();
+      svc_app_start = new timeval();
+      svc_app_end = new timeval();
+
+      svc_prop_start.getTimeOfDay();
+      forw_token = fService.get_forwardtoken(decomp_name, Service.default_context, directive);
+      svc_prop_end.getTimeOfDay();
+
+      svc_app_start.getTimeOfDay();
       forw_token.send_appdata(fService, message, ForwardToken.APP_REQUEST);
-      Instrumenter.message("service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+      svc_app_end.getTimeOfDay();
+
+      Instrumenter.message(svc_prop_start, "service", "propogate_query|get_forwardtoken|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+      Instrumenter.message(svc_prop_end, "service", "propogate_query|get_forwardtoken|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+      Instrumenter.message(svc_app_start, "service", "propogate_query|send_appdata|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+      Instrumenter.message(svc_app_end, "service", "propogate_query|send_appdata|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
     }
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

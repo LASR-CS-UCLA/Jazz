@@ -36,6 +36,7 @@ import org.aero.JFLAPPS.null_service_object;
 import org.aero.JFLAPPS.null_appdata_object;
 import org.aero.JFLAPPS.LFactorProtoCustom;
 import org.aero.JFLAPPS.ForwDirective;
+import org.aero.JFLAPPS.timeval;
 
 import Jazz.LocalArea.MessageHandler;
 
@@ -569,9 +570,17 @@ public class FService extends Service
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
       try {
-	Instrumenter.message("service", "send_reply|send_appdata|call|" + req_id_str);
+	timeval		ev_start, ev_done;
+
+	ev_start = new timeval();
+	ev_done = new timeval();
+
+	ev_start.getTimeOfDay();
 	reply_token.send_appdata(this, app_data, ForwardToken.REPLY_HEADER);
-	Instrumenter.message("service", "send_reply|send_appdata|return|" + req_id_str);
+	ev_done.getTimeOfDay();
+
+	Instrumenter.message(ev_start, "service", "send_reply|send_appdata|call|" + req_id_str);
+	Instrumenter.message(ev_done, "service", "send_reply|send_appdata|return|" + req_id_str);
 
 	/*
 	  DemoReqId		req_id = app_data.getRequestId();
@@ -602,14 +611,25 @@ public class FService extends Service
 	AbsForwardToken	forw_token;
 	ForwDirective	directive = ((FlappsInterface) layer()).getForwardingDirective();
 	String		directive_name = ((FlappsInterface) layer()).getForwardingDirectiveName();
+	timeval		reforward_start, reforward_done, sendapp_start, sendapp_done;
 
-	Instrumenter.message("service", "reforward|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	reforward_start = new timeval();
+	reforward_done = new timeval();
+	sendapp_start = new timeval();
+	sendapp_done = new timeval();
+
+	reforward_start.getTimeOfDay();
 	forw_token = reforward(decomp_name, in_token, Service.default_context, directive);
-	Instrumenter.message("service", "reforward|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	reforward_done.getTimeOfDay();
 
-	Instrumenter.message("service", "reforward|send_appdata|call|" + req_id_str + "|" + decomp_name.toString());
+	sendapp_start.getTimeOfDay();
 	forw_token.send_appdata(this, app_data, ForwardToken.APP_REQUEST);
-	Instrumenter.message("service", "reforward|send_appdata|return|" + req_id_str + "|" + decomp_name.toString());
+	sendapp_done.getTimeOfDay();
+
+	Instrumenter.message(reforward_start, "service", "reforward|call|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	Instrumenter.message(reforward_done, "service", "reforward|return|" + directive_name + "|" + req_id_str + "|" + decomp_name.toString());
+	Instrumenter.message(sendapp_start, "service", "reforward|send_appdata|call|" + req_id_str + "|" + decomp_name.toString());
+	Instrumenter.message(sendapp_done, "service", "reforward|send_appdata|return|" + req_id_str + "|" + decomp_name.toString());
 
 	if (logger_ != null) {
 	  logger_.continue_line("Not a local peer resource, reforwarding");
@@ -660,9 +680,17 @@ public class FService extends Service
 	DemoErrorData	err_data = new DemoErrorData(forw_exc.reasonCode(), app_data.getRequestId());
 
 	try {
-	  Instrumenter.message("service", "error|send_appdata|call|" + req_id_str);
+	  timeval	ev_start, ev_done;
+
+	  ev_start = new timeval();
+	  ev_done = new timeval();
+
+	  ev_start.getTimeOfDay();
 	  err_token.send_appdata(this, err_data, ForwardToken.ERROR_HEADER);
-	  Instrumenter.message("service", "error|send_appdata|return|" + req_id_str);
+	  ev_done.getTimeOfDay();
+
+	  Instrumenter.message(ev_start, "service", "error|send_appdata|call|" + req_id_str);
+	  Instrumenter.message(ev_done, "service", "error|send_appdata|return|" + req_id_str);
 	}
 
 	catch (null_service_object svc_exc) {

@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.10 2003/01/17 19:21:40 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.11 2003/01/19 23:53:59 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -40,6 +40,7 @@ import org.aero.JFLAPPS.Inet.InetNetIntf;
 import org.aero.JFLAPPS.Inet.XApplicationForwToken;
 
 import org.aero.JFLAPPS.util.IPDotQuad;
+import org.aero.JFLAPPS.timeval;
 
 import Jazz.Util.Instrumenter;
 
@@ -84,21 +85,36 @@ public class FInetNetIntf
   /// Instrument when a routing update was received
   public synchronized void recv_routechunk(PeerAddress addr, byte[] chunk)
   {
-    String	desthost = getDestHostDotQuad() + "/" + Integer.toString(getRoutePort());
-    Instrumenter.message("intf_route", "recv|call|" + chunk.length + "|" + desthost);
+    timeval	ev_start, ev_done;
+
+    ev_start = new timeval();
+    ev_done = new timeval();
+
+    ev_start.getTimeOfDay();
     super.recv_routechunk(addr, chunk);
-    Instrumenter.message("intf_route", "recv|return|" + chunk.length + "|" + desthost);
+    ev_done.getTimeOfDay();
+
+    String	desthost = getDestHostDotQuad() + "/" + Integer.toString(getRoutePort());
+    Instrumenter.message(ev_start, "intf_route", "recv|call|" + chunk.length + "|" + desthost);
+    Instrumenter.message(ev_done, "intf_route", "recv|return|" + chunk.length + "|" + desthost);
   }
 
   /// Instrument when application data was sent
   public synchronized void send_appdata(Service service, ForwardToken out_token, app_data_tag app_data, int hdr_type)
   {
+    timeval	ev_start, ev_done;
+
+    ev_start = new timeval();
+    ev_done = new timeval();
+
+    ev_start.getTimeOfDay();
+    super.send_appdata(service, out_token, app_data, hdr_type);
+    ev_done.getTimeOfDay();
+
     String	req_id_str = ((DemoAppData) app_data).getRequestId().toString();
     String	desthost = getDestHostDotQuad() + "/" + Integer.toString(getForwPort());
-
-    Instrumenter.message("intf_appdata", "send|call|" + req_id_str + "|" + desthost);
-    super.send_appdata(service, out_token, app_data, hdr_type);
-    Instrumenter.message("intf_appdata", "send|return|" + req_id_str + "|" + desthost);
+    Instrumenter.message(ev_start, "intf_appdata", "send|call|" + req_id_str + "|" + desthost);
+    Instrumenter.message(ev_done, "intf_appdata", "send|return|" + req_id_str + "|" + desthost);
   }
 
   /// Receive application data, demux to appropriate Service object

@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.8 2003/01/19 04:28:05 scottm Exp $
+ * $Id: Instrumenter.java,v 1.9 2003/01/19 23:53:59 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -188,6 +188,29 @@ public class Instrumenter
   }
 
   //----------------------------------------------------------------------
+  /// Queue an instrumentation message, static context
+  public static void message(timeval time, String type, String msg)
+  {
+    if (instrumenter_ != null) {
+      instrumenter_.queueMessage(time, type, msg);
+    }
+  }
+
+  //----------------------------------------------------------------------
+  
+  void queueMessage(timeval time, String type, String msg)
+  {
+
+    synchronized(log_msgs_) {
+      boolean		notify_thread = (log_msgs_.size() == 0);
+      log_msgs_.addLast(new LogMessage(time, type, msg));
+
+      if (notify_thread)
+	log_msgs_.notify();	// Wakeup the log_writer_ thread
+    }
+  }
+
+  //----------------------------------------------------------------------
   
   void queueMessage(String type, String msg)
   {
@@ -256,6 +279,14 @@ public class Instrumenter
     {
       queue_time_ = new timeval();
       queue_time_.getTimeOfDay();
+      msg_type_ = type;
+      msg_ = msg;
+    }
+
+    /// Constructor
+    public LogMessage(timeval time, String type, String msg)
+    {
+      queue_time_ = time;
       msg_type_ = type;
       msg_ = msg;
     }
