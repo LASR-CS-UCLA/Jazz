@@ -35,7 +35,7 @@ public class NetShareTester extends Thread implements Callback{
      while(true){
           triggerSearch();
           try {
-             sleep(10000);
+             sleep(100);
           }
           catch (Exception e) {
           }
