@@ -11,6 +11,20 @@ import java.io.*;
 import java.net.*;
 import Jazz.Util.*;
 
+
+/**
+ * A Jazz message.
+ *
+ * <p>
+ *
+ * Properties used by this class
+ * <ul>
+ * <li><tt>My.port</tt> Source port (optional?)
+ * <li><tt>Server</tt> Jazz server target address (what server?)
+ * <li><tt>Server.port</tt> Jazz server target port 
+ * </ul>
+ *
+ */
 public class Message {
    byte header; 
                                      // header - Version(4 bits)
@@ -31,9 +45,12 @@ public class Message {
 
    int defaultPortValue = 0;
 
-   // Generic constructor used to debug - fill in the message
-  public Message(){
-  } 
+
+  /**
+   * Default constructor, does nothing.
+   */
+  public Message(){ } 
+
 
   public Message(byte messageType,byte []src, byte []dst,byte []desc, byte []data) {
         writeHeader(messageType);
@@ -270,29 +287,63 @@ public class Message {
      return messagePacket;  
    }
   
-    //Have to rewrite  
-   public String toString(){
-     String message = new String(messagePacket);
-     return message;
-   }
+
+  /**
+   * Get a handy string representation of this object.
+   */
+  public String toString(){
+    StringBuffer buf = new StringBuffer();
+    buf.append(getClass().getName()).append(" {");
+    buf.append("src: ").append(Utilities.byteAddrToString(getSrcIP()));
+    buf.append(", dest: ").append(Utilities.byteAddrToString(getDstIP()));
+    buf.append(" }");
+    return(buf.toString());
+  }
   
-   public void debugMessage(){
-     try{
-        byte srcaddr[] = getSrcAddress();
-        InetAddress srcAddress = Utilities.byteToInetAddress(srcaddr,0);
-        int srcPtr = Utilities.byteToInt(srcaddr[16],srcaddr[17]);
-        Utilities.debug("srcAddress = " + srcAddress + ":" + srcPtr);
 
-        byte dstaddr[] = getDstAddress();
-        InetAddress dstAddress = Utilities.byteToInetAddress(dstaddr,0);
-        int dstPtr = Utilities.byteToInt(dstaddr[16],dstaddr[17]);
-        Utilities.debug("dstAddress = " + dstAddress + ":" + dstPtr);
-     }
-     catch(Exception e) {
-        Utilities.error("Error in debugMessage: " + e);
-     }
+  public void debugMessage(){
+    try{
+      byte srcaddr[] = getSrcAddress();
+      InetAddress srcAddress = Utilities.byteToInetAddress(srcaddr,0);
+      int srcPtr = Utilities.byteToInt(srcaddr[16],srcaddr[17]);
+      Utilities.debug("srcAddress = " + srcAddress + ":" + srcPtr);
+      
+      byte dstaddr[] = getDstAddress();
+      InetAddress dstAddress = Utilities.byteToInetAddress(dstaddr,0);
+      int dstPtr = Utilities.byteToInt(dstaddr[16],dstaddr[17]);
+      Utilities.debug("dstAddress = " + dstAddress + ":" + dstPtr);
+    }
+    catch(Exception e) {
+      Utilities.error("Error in debugMessage: " + e);
+    }
+  } 
 
-   } 
+
+  /*
+   * Helper method to extract the source IP address.
+   */
+  private byte[] getSrcIP() {
+    byte[] addr = getSrcAddress();
+    byte[] ip = new byte[]{0, 0, 0, 0};
+    for(int i=0; i < ip.length; ++i) {
+      ip[i] = addr[i];
+    }
+    return(ip);
+  }
+
+
+  /*
+   * Helper method to extrace the dest IP address.
+   */
+  private byte[] getDstIP() {
+    byte[] addr = getDstAddress();
+    byte[] ip = new byte[]{0, 0, 0, 0};
+    for(int i=0; i < ip.length; ++i) {
+      ip[i] = addr[i];
+    }
+    return(ip);
+  }
+  
 
 }
 
