@@ -114,9 +114,13 @@ public class JazzAgent extends JazzLayer{
   }
 
   public void query(Message query,int mode) {
+     Vector resultsVector;
      if(mode==0)
      {
-        queryLocalRegistry(new String(query.getDescriptor()));
+        resultsVector = queryLocalRegistry(new String(query.getDescriptor()));
+        if(resultsVector.size() != 0 ) {
+           sendReply(query,resultsVector);
+        }
         //queryLocalCache(query);
      }
      
@@ -130,11 +134,9 @@ public class JazzAgent extends JazzLayer{
   }
 
   public void receiveReply(Message reply) {
-     //Utilities.debug("Received reply ....." + new String(reply.getPayload()));
   }
 
-
-  public void queryLocalRegistry(String query) {
+  public Vector queryLocalRegistry(String query) {
      Utilities.debug("Querying LocalRegistry...... = " + query);
      //Caching TBD -- registry.addRegistration(query);
      Vector results = localRegistry.Query(query);
@@ -142,7 +144,17 @@ public class JazzAgent extends JazzLayer{
      Vector tags = new Vector();
      tags.addElement("ADDRESS");
      results = localRegistry.Query(query,tags);
-     Utilities.debug("Results from LocalRegistry for tag = " + results.toString()); 
+     Utilities.debug("Results from LocalRegistry for tag = " + results.toString());
+     return results; 
+  }
+
+  public void sendReply(Message queryMsg,Vector resultsVector){
+     String results = resultsVector.toString();
+     results = results.substring(0,results.indexOf("/RESOURCE") + 10);
+     results = results.concat("]");
+     //Utilities.status("Sending Results .... \n" + resultsVector.toString());
+     Message replyMsg= new Reply(queryMsg,results);
+     agentChannel.sendMessage(replyMsg);
   }
 
   public void queryLocalCache(String query) {
@@ -151,7 +163,11 @@ public class JazzAgent extends JazzLayer{
   // Main function - for testing purposes only.
   // The class will be invoked by the Jazz Main class in practice
   public static void main(String[] args) {
+<<<<<<< JazzAgent.java
+      JazzAgent agent = new JazzAgent();
+=======
     new JazzAgent();
+>>>>>>> 1.5
   }
 
   public void cluster() {
