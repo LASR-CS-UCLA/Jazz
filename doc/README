@@ -1,33 +1,71 @@
 README
 
+
 DOWNLOAD
+--------
+
+
 
 COMPILE
+-------
+
+Required:
+
+  * Java 1.4.1 or greater
+  * Ant 1.5.3 or greater
+
+
+In the main directory, the one with "build.xml" in it, type:
+
+  $ unset CLASSPATH
+  $ ant
+
+
+
+
 
 ARCHITECTURE AND COMPONENTS
+---------------------------
 [Coming soon]
 
+
+
 EXECUTION
-Now that you have downloaded and compiled the Jazz package, lets look at how to run 
-the separate components. Also, make sure you have the jazz.jar in the classpath. 
-This is a 2-step process.
-1. Create configuration files.
-2. Run the individual scripts associated with each component.
+---------
+
+Now that you have downloaded and compiled the Jazz package, lets look
+at how to run the separate components. Also, make sure you have the
+jazz.jar in the classpath.
+
+This is a 2-step process:
+
+  1. Create configuration files.
+
+  2. Run the individual scripts associated with each component.
  
-Configuration files.
-Create a directory in the home directory of the user and name it .jazz-HOSTNAME. 
-HOSTNAME is the hostname of the node on which the package is installed. 
-For example on lever.cs.ucla.edu the directory will be called ".jazz-lever"
 
-The configuration file for each component should be created in this configuration 
-directory. Each component has an associated ".properties" file where you could 
-specify the individual configuration parameters for the component. 
-[more to come]
+* Configuration files.
 
-Scripts.
-Each component has associated scripts.
-For example 
-1. In Jazz/Jazz/LocalArea the script runLocalResolver executes the LocalResolver.
-2. In Jazz/Jazz/ClientAgent the script runClientAgent executes the ClientAgent.
+Create a directory in the home directory of the user and name it
+.jazz-HOSTNAME. HOSTNAME is the hostname of the node on which the
+package is installed. For example on lever.cs.ucla.edu the directory
+will be called ".jazz-lever"
+
+The configuration file for each component should be created in this
+configuration directory. Each component has an associated
+".properties" file where you could specify the individual
+configuration parameters for the component. [more to come]
+
+
+* Scripts.
+
+Each component has associated scripts.  
+For example:
+
+  1. In Jazz/Jazz/LocalArea the script runLocalResolver executes the
+     LocalResolver.
+
+  2. In Jazz/Jazz/ClientAgent the script runClientAgent executes the
+     ClientAgent.
 
 
