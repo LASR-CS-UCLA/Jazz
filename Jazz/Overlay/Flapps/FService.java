@@ -1162,7 +1162,7 @@ class LoadFactorState
   public double		last_updated_;
 
   /// EWMA multiplier (w[t] = (1-alpha) w[t-1] + alpha W)
-  static final double 	alpha = 0.5;
+  static final double 	alpha = 0.05;
   static final double	one_alpha = (1.0 - alpha);
   static final double	alpha_decay = Math.log(one_alpha);
 
