@@ -47,7 +47,7 @@ import java.io.*;
  * as the defaults for that properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.1.1.1 $
  */
 
 public class PropsLoader {

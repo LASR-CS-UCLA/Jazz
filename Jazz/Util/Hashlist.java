@@ -43,7 +43,7 @@ import java.util.Enumeration;
  * <code>hashCode</code> and <code>equals</code> methods.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.1.1.1 $
  */
 
 public class Hashlist {
