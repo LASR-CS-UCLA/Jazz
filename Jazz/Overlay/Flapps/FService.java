@@ -96,6 +96,7 @@ public class FService extends Service
 
     // Create the decay thread
     decayer_ = new DecayThread();
+    decayer_.start();
   }
 
   public FService(Layer layer,Jazz.LocalArea.MessageHandler msgHandler)
@@ -558,10 +559,10 @@ public class FService extends Service
       timeval		timeval_now = new timeval();
       double		now;
 
+      lfstate = res.getLoadFactor(Service.default_context);
+
       timeval_now.getTimeOfDay();
       now = timeval_now.toDouble();
-
-      lfstate = res.getLoadFactor(Service.default_context);
       load_factor = lfstate.update(now);
 
       LFactorProtoCustom.update_load_factor(layer(), this , decomp_name, Service.default_context, load_factor);
@@ -1169,13 +1170,6 @@ class LoadFactorState
     context_ = context;
     load_factor_ = 0.0;
     last_updated_ = timeval.getTimeOfDayDouble();
-  }
-
-  public LoadFactorState(String context, double load_factor, double last_updated)
-  {
-    context_ = context;
-    load_factor_ = load_factor;
-    last_updated_ = last_updated;
   }
 
   public double update(double now)
