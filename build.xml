@@ -147,6 +147,7 @@
         <pathelement path="needed-jars/QTJava.zip" />
         <pathelement path="needed-jars/jl011.jar" />
         <pathelement path="needed-jars/j2me-cldc-104.zip" />
+        <pathelement path="needed-jars/jbluez.jar" />
       </classpath>
       <include name="Jazz/Client/**/*.java"/>
       <include name="Jazz/LocalArea/**/*.java"/>
