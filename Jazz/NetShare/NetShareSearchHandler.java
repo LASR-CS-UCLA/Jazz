@@ -5,6 +5,7 @@ import java.io.*;
 import java.net.*;
 import Jazz.Util.*;
 import Jazz.Network.*;
+import Jazz.Network.NetworkInterface;
 import Jazz.Message.*;
 
 
