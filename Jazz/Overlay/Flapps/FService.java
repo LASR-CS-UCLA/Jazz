@@ -1227,7 +1227,7 @@ class LoadFactorState
 
   public synchronized double compute_load(double now)
   {
-    if (epoch_ - now > 1.0) {
+    if (now - epoch_ > 1.0) {
       double		decay_time, query_time;
 
       // Compute load factor decay first
