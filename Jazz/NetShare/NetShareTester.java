@@ -9,10 +9,14 @@ import Jazz.Message.*;
 import com.sun.java.util.collections.*;
 import com.sun.java.util.collections.List;
 
-public class NetShareTester extends Thread implements Callback{
-
+public class NetShareTester
+  extends Thread
+  implements Callback
+{
   NetShareService netShareService;
   int counter=0;
+  long delay_time = 5000;
+
   String queryStrings[] = { 
                             "200003",
                             "NOMADIC",
@@ -29,13 +33,18 @@ public class NetShareTester extends Thread implements Callback{
   String contentType = "text";
   String specialty = "TechReports";
   String name = "NetShare";
+
+  public NetShareTester(long delay)
+  {
+    delay_time = delay;
+  }
  
   public void run() {
      Utilities.debug("Starting loop");
      while(true){
           triggerSearch();
           try {
-             sleep(100);
+             sleep(delay_time);
           }
           catch (Exception e) {
           }
@@ -76,11 +85,24 @@ public class NetShareTester extends Thread implements Callback{
     System.out.println(result);
  }
 
- public static void main(String args[]) {
-     NetShareTester tester = new NetShareTester();
-     tester.initialize();
- }
+  public static void main(String args[])
+  {
+    long	delay_time = 750;
 
+    if (args.length != 0) {
+      try {
+	delay_time = Integer.parseInt(args[0]);
+      }
+
+      catch (NumberFormatException exc) {
+	System.out.println("Want a delay time in a valid numeric format");
+	System.exit(1);
+      }
+    }
+
+    NetShareTester tester = new NetShareTester(delay_time);
+    tester.initialize();
+  }
 } 
 
 
