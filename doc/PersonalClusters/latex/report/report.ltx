@@ -1,0 +1,175 @@
+% -*- latex -*-
+
+\documentclass[twocolumn]{article}
+\pagestyle{empty}
+\textheight=9.0in
+\textwidth=7.0in
+\setlength{\oddsidemargin}{-0.25in}
+\setlength{\evensidemargin}{0in}
+
+
+%
+%
+%
+%  To generate postscript output of the document
+%  run these commands:
+% 
+%    latex proposal.ltx
+%    bibtex proposal
+%    latex proposal.ltx
+%    latex proposal.ltx
+%    dvips -o proposal.ps proposal.dvi
+%
+%
+%
+
+
+\usepackage{graphics}
+%\usepackage{amssymb,amsmath,amsthm,amsfonts}
+
+% Make everything wider
+%\oddsidemargin0cm
+%\topmargin-2cm     %I recommend adding these three lines to increase the 
+%\textwidth16.5cm   %amount of usable space on the page (and save trees)
+%\textheight23.5cm  
+
+%\newtheorem{theorem}{Theorem}[section]
+%\newtheorem{definition}[theorem]{Definition}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newtheorem{corollary}[theorem]{Corollary}
+%\newtheorem{conjecture}[theorem]{Conjecture}
+
+% you can do definition*, equation, equation*, proof
+
+% section subsection
+
+
+\begin{document}
+
+\title{Personal Clusters\\
+\small CS239 Project Report, Spring 2003}
+
+\author{Jaideep Dharap \small jaideep@cs.ucla.edu \and Mathias Kolehmainen \small mathiask@cs.ucla.edu}
+
+% \date{\small \today}
+\date{\small June 6, 2003}
+
+\maketitle
+
+\begin{abstract}
+
+There could be an abstract here.
+
+\end{abstract}
+
+
+% --------------------------------------------------------
+% intro
+% --------------------------------------------------------
+\section{Introduction}\label{intro}
+
+
+
+
+% --------------------------------------------------------
+% Scenario
+% --------------------------------------------------------
+\section{Scenario}
+
+Sonja leaves work early in order to make it to the bait store before
+it closes.  As she leaves her office, the little music repro unit on
+her bookcase fades into silence[1].  Sonja glances at the battery
+indicator on her personal file server (Sony model UB1 with the belt
+mount), and comfortable with the level, she continues on her way out
+the door.
+
+Sonja decides to go meet Bjorn at her favorite cafe.  As she drives
+across town her car stereo starts playing some of her favorite driving
+music.[2] Every couple of songs, the stereo plays something that Sonja
+has not heard before.[3] She hums along to the tune that the radio
+indicates was reco'd from Igor[4], but quickly aborts playback on a
+horribly whiny tune that Anna reco'd while, Sonja quickly surmises,
+Sonja had been chatting with her in the company weight room that
+morning.[5] She makes a mental note to touch the ``nej'' button on the
+UB1 the next time she is near Anna.[6]
+
+Sonja meets Bjorn in line at Starbucks, they order caffeinated
+beverages and head for the one table that is not occupied. ... During
+a lull in the conversation, Sonja casts a discreet glance at the UB1
+and sees its little LED array flickering.  She recalls that just last
+week the intern at the office had installed a series of sentries in
+her PAN to protect her from the notorious Starbucks marketing
+automation.[7] The data running through her PAN now could only be reco
+exchanges.  Sonja takes in the carefully dressed hipsters around her:
+tan faces, physically fit bodies, well matched accessories.
+
+Bjorn decides to join Sonja for some ice fishing, so they both drive
+to the bait store together in Sonja's car.  Inside the car, the stereo
+makes musical selections based on information available from both
+Bjorn and Sonja.[8] Bjorn and Sonja have very different musical
+tastes, yet the car is able to find selections that have elements that
+they both find appealing.[9] Humming contentedly, occasionally
+pointing out a remarkable feature of the landscape, Bjorn and Sonja
+speed out of town towards the bait shop, the Scandinavian day falling
+into night.
+
+\vspace{1cm}
+\noindent{\textit{Scenario notes}}:
+
+[1] Sonja's PAN ``detaching'' from the bookshelf stereo.
+
+[2] Sonja's PAN ``attaches'' to the car audio.
+
+[3] Sonja's PAN has retrieved songs recommended ``subconsciously'' by
+others (reco'd).
+
+[4] Sonja's PAN keeps track of who reco's what.  Also, the ``humming
+along'' could trigger some mechanism of the PAN that notices that Sonja
+actually likes a song it is playing.
+
+[5] Sonja is aware of how the PAN works-- that it exchanges music
+preferences when exposed to other pans for some amount of time.
+
+[6] Well, the idea here is that Sonja can tell the PAN not to interact
+with Anna by discreetly touching a special ``no'' (``nej'' = ``no'' in
+Swedish) button on the device when in the presence of Anna.
+
+[7] Sonja had let some computer expert intern person install some
+security software on her PAN.  There is some sort of security
+awareness in the PAN user.
+
+[8] Sonja and Bjorn are in the car together, and the car interacts
+with the union of their PAN's when making music selections.  The car
+can make sure to play tunes that they both like.
+
+[9] Besides just the raw music on the collective PAN, some other
+meta-information is available to the car.  It can find out information
+about the music that they each like and then make inferences about
+other music that they might like.  At this point the car may be
+pulling in music from the Internet or something, so the music it is
+playing may not be on either of their PAN's.  The inferencing engine
+is an application level ability and is a major selling point of this
+particular car stereo.
+
+
+% --------------------------------------------------------
+% Implementation
+% --------------------------------------------------------
+\section{Implementation}
+
+
+
+% --------------------------------------------------------
+% Conclusion
+% --------------------------------------------------------
+\section{Conclusion}
+
+
+%
+%  This includes the bibliography
+% 
+\bibliographystyle{alpha}
+\bibliography{report}
+
+
+\end{document}

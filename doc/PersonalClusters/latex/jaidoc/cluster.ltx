@@ -1,0 +1,493 @@
+% -*- latex -*-
+
+\documentclass[twocolumn]{article}
+\pagestyle{empty}
+\textheight=9.0in
+\textwidth=7.0in
+\setlength{\oddsidemargin}{-0.25in}
+\setlength{\evensidemargin}{0in}
+
+
+%
+%
+%
+%  To generate postscript output of the document
+%  run these commands:
+% 
+%    latex proposal.ltx
+%    bibtex proposal
+%    latex proposal.ltx
+%    latex proposal.ltx
+%    dvips -o proposal.ps proposal.dvi
+%
+%
+%
+
+
+\usepackage{graphics}
+%\usepackage{amssymb,amsmath,amsthm,amsfonts}
+
+% Make everything wider
+%\oddsidemargin0cm
+%\topmargin-2cm     %I recommend adding these three lines to increase the 
+%\textwidth16.5cm   %amount of usable space on the page (and save trees)
+%\textheight23.5cm  
+
+%\newtheorem{theorem}{Theorem}[section]
+%\newtheorem{definition}[theorem]{Definition}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newtheorem{corollary}[theorem]{Corollary}
+%\newtheorem{conjecture}[theorem]{Conjecture}
+
+% you can do definition*, equation, equation*, proof
+
+% section subsection
+
+
+\begin{document}
+
+\title{Personal Clusters}
+
+
+\author{Jaideep Dharap \small jaideep@cs.ucla.edu \and Mathias Kolehmainen \small mathiask@cs.ucla.edu}
+
+% \date{\small \today}
+\date{\small \today}
+
+\maketitle
+
+\begin{abstract}
+
+There could be an abstract here.
+
+\end{abstract}
+
+
+% --------------------------------------------------------
+% intro
+% --------------------------------------------------------
+\section{Introduction}\label{intro}
+
+1. Introduction
+In the future we will each have a set of network aware devices on or near our bodies.  This set of devices has been labeled a "personal area network" or PAN in the literature.  We prefer the term, "personal cluster".  We define a cluster as any grouping of devices for any purpose whatsoever.  A personal cluster is a group of devices that is in ones "personal space".  We propose to examine how a personal cluster might interact in a meaningful way with clusters on other people or in infrastructure.
+
+In most research on PAN's the focus is on clustering of devices based on physical properties: the devices are close together, the devices have the same owner, the devices all share a key (eg, ugly duckling). We imagine that clusters might also be formed based on semantic properties: devices will cluster because their owners all have indicated a preference for Indian food, another set will cluster because the owners are all computer science graduate students at UCLA. This is semantic clustering.
+
+Given a networking framework that supports adaptive, ad-hoc clustering of devices, we propose:
+1.  To come up with a simple framework and protocol to enable the quick and easy establishment of semantic clusters.
+2.  To present an interesting application that will use the semantic clustering behavior to do something neat.
+
+This paper will describe the general approach and the relevant applications for Personal Clusters. Section 2 will give a broad design overview of our approach and the various layers involved in the framework. We will also discuss various relevant issues and research problems relevant to each of the individual layer. 
+Section 3 describes a couple of interesting applications for personal clusters - Collective DigitalConsciousness and the Existential InformationStore.  In Section 4 we describe two scenarios that demonstrate the use of personal clusters and their applications to user settings. The second scenario is an in-depth exploration of the application of personal clusters as well as some relevant issues such as user interfaces and control. 
+
+
+
+% --------------------------------------------------------
+% design overview
+% --------------------------------------------------------
+\section{Design Overview}\label{intro}
+
+\subsection{Short-ranged wireless networking}
+The Bluetooth technologies - piconets and scattenets - offer short-range wireless communication that can be used to cluster personal devices forming personal area networks [PANs - insert reference].  Wi-fi or 802.11 technologies can offer networking across greater distances. We will be mainly focusing on bluetooth technologies. 
+
+Problems
+ Configuration and setting up a network.
+ Figure out the details of the protocol and higher-level framework can control the protocol and communication between nodes. 
+ Security concerns: how much information does bluetooth leak?  Are there any protocol peculiarities, ie the local election of a master node, that could impact security?
+
+\subsection{Personal Clustering}
+Personal mobile devices that a user carries: a laptop, a cell-phone, a PDA, a watch and personal mobile disk form a mobile personal cluster that shares resources. While these devices can communicate at the network layer using the wireless networking protocols described above, clustering provides systems level support. This support includes effective sharing of resources such as network bandwidth, processor power, storage, content and would consider factors such as load balancing, power considerations. In addition a personal cluster will interact with the external environment where these environments may be trusted and un-trusted foreign environments. These interactions will include integrating resources offered by the environment into the cluster, exporting resources from the personal cluster to the environment and merely interacting and using resources from the environment.  
+The cluster could use an ugly duckling model [insert ref] to disable devices if devices are separated from the cluster when possibly lost or misplaced. This will deny the misuse of lost or stolen devices. The cluster could also be used to authenticate the cluster as a collective entity and distribute keys over devices in the cluster.
+Problems:
+ How will device join and leave the cluster?  Will this require user mediation or will it be automatic?
+
+ How do we adapt the personal cluster to devices being added or removed from the cluster? What are the various factors on which these additions or deletions are done? Initial candidates: proximity, ownership etc.
+ How do we adapt the personal cluster to the environment ? 
+ How will a user set and monitor security in their cluster?  What language or protocol will different security domains use for interaction?
+ How do devices in a personal cluster share information?  For example, how do other devices in a personal cluster find out that a boombox device can play audio?
+ Does all interaction between devices occur in the context of a cluster or is there a broadcast or some other communications medium that does have membership semantics?
+
+\subsection{Semantic inter-personal clusters}
+
+We imagine that clusters might also be formed based on various semantic properties. For example, devices will cluster because their owners all have indicated a preference for Indian food, another set will cluster because the owners are all computer science graduate students at UCLA. This is semantic clustering. These clusters are formed on various axes, where each node/device can participate in various p2p networks and manage each connection in each P2P network. For example, a PDA that is carried around by a person can participate in his/her personal cluster, a cluster of networking devices that can provide networking services, a cluster of display devices etc. 
+Problems:
+ How will personal clusters discover each other?
+ What are the various axes to be considered for clustering ?
+  How do we ensure that the framework is extensible and allows for integrating other axes?
+  How will security be maintained in an environment where devices within one possibly secure cluster are also participating in ad-hoc networks that cross the cluster boundry?
+ What is the base level protocol that personal clusters must use to communicate?
+
+\subsection{Routing}
+Working on top of existing wireless network protocols, intelligent routing techniques can be used to route information, advertisements and queries. Our solution is based on a self-organizing architecture that constructs and uses the underlying p2p network (cluster) to propagate advertisements. The architecture uses these resource advertisements to cluster together resources based on various axes. To keep information dissemination scalable, the advertisements and updates generated by resources are propagated towards relevant nodes. This information includes individual or an aggregation of resource descriptors, reachability information, a distance metric, and the network address. The distance metric could indicate actual geographic location or network proximity. As this information propagates via routing updates from peer to peer, each peer decides which routing updates to forward. Further optimization of forwarding of updates is possible. This would include summarization and adaptive filtering. 
+Based on the resource being requested, queries are then routed to the appropriate resources or to the appropriate cluster. This avoids the flooding-based routing algorithms that are usually in peer-to-peer networks. Queries are routed through only those nodes that have a route to the requested resource. Informed query routing will yield lower response time from the clients perspective as well as less overhead for intermediate nodes that do not have to route queries that are irrelevant. This query routing is done in a context-aware fashion. Routing is refined over time as more information is collected about past behavior and usage, changing environment and security considerations etc. Probabilistic techniques can be used to route queries where only partial information about the environment is known.
+Clustering also can be used to scope queries so as to route queries within trusted domains or only accept queries from trusted nodes.
+Problems: 
+ What is the routing infrastructure needed to route information, advertisements and queries?
+ What are the different metrics that will be needed to route packets? Initial metrics: geographical distance, network proximity, usability based on past behavior ?
+ How do we taken into account factors such as probabilistic or random routing
+ How do we use and adapt to behavior, usability, profile information etc?
+ Can scoping of packets help significantly to establish boundaries for trusted or scoped domains?
+
+
+% --------------------------------------------------------
+% applications
+% --------------------------------------------------------
+\section{Applications}
+
+\subsection{Collective DigitalConsciousness}
+Collective consciousness: Carl Jung proposed the theory that the human species builds up a collective sub-consciousness of information over time. This information is built-up in real time as well as passed over generations. 
+Digital counterpart: The idea is to build a collective digital consciousness. Each personal cluster is a source of information. Through a day as people interact and even pass each other, these clusters will interact and exchange information. Of course each user can decide how this information is shared: publicly available, only friends or colleagues etc. This is assisted by relevant contextual information like the environment, past interaction, nature, time and frequency of interaction etc. The information that is propagated could be opinions/information about movies, music, books, restaurants and other relevant and random things. We also think that this application has interesting applications in media/culture fields and are currently exploring these.
+
+\subsection{Existential InformationStore}
+With ubiquitous connectivity and network connection as well as the advent of wearable computing, personal computing could assist in users to filter and record personal, contextual, sensory information and even thoughts throughout the day.
+
+% --------------------------------------------------------
+% scenarios
+% --------------------------------------------------------
+\section{Scenarios}
+
+\subsection{Personal Clusters}
+T0: Jason is heading for office and he picks up a few things - his PDA, his wallet, puts on his electronic vest, an ad hoc cluster of devices is formed - cluster J.
+
+T1: As Jason gets into his car, his personal cluster detects the various resources in the car - C.
+
+T2: Cluster J says "Hello" to the resources in the car.
+
+T3: Initially, Cluster J has merely a passing curiosity for resources offered by C.  Not all devices in cluster J cluster are aware of resources offered by the car, and J does not forward any requests or information to C.  
+
+T4: After some amount of time, the cluster "decides" that C is going to be around for a while so it starts to integrate it in its cluster.
+
+* We can make up any number of reasons to add a device to the cluster. The act of adding C to the cluster may mean that J sends C a group key.
+
+  * While we consider proximity here, it could be other things.  For example, a common interest, information from Jason's calendar indicating that Jason is driving the car to his office at the specified time etc.
+
+T5: J integrates resources offered by C into the cluster and at this point cluster J can use resources offered by C - network, storage, provide contextual information to C so that C can adapt to the preferences of J. Advertisements and queries messages heard by C are also forwarded to J. 
+
+At this point C is a full member of the little P2P network that encompasses J and the rest of the entities that J knows about.
+
+T6: As he picks up Carrie on his way to work, their clusters interact and shape themselves to redistribute the resources offered by C. (Of course this is only a superficial look at this reconfiguration, since there will be a lot happening under the cover here).
+
+T7: Through the day, Jason meets friends and colleagues. He attends meetings and presentations. Throughout these interactions, his clusters adapts to the changing environment, sharing resources and exchanging content.  His cluster forms temporary or semi-permanent peering relationships with other personal clusters as he moves around. Various applications will be discussed in the Section 5.
+
+\subsection{Digital Subconsciousness}
+
+Sonja leaves work early in order to make it to the bait store before it closes.  As she leaves her office, the little music repro unit on her bookcase fades into silence[1].  Sonja glances at the battery indicator on her personal file server (Sony model UB1 with the belt mount), and comfortable with the level, she continues on her way out the door.
+
+Sonja decides to go meet Bjorn at her favorite cafe.  As she drives across town her car stereo starts playing some of her favorite driving music.[2] Every couple of songs, the stereo plays something that Sonja has not heard before.[3] She hums along to the tune that the radio indicates was reco'd from Igor[4], but quickly aborts playback on a horribly whiny tune that Anna reco'd while, Sonja quickly surmises, Sonja had been chatting with her in the company weight room that morning.[5] She makes a mental note to touch the "nej" button on the UB1 the next time she is near Anna.[6]
+
+Sonja finally arrives at Solaryen, one of the hipper cafes in her town.  Sonja meets Bjorn in line, they order caf feinated beverages and head for the one table that is not occupied. ... During a lull in the conversation, Sonja casts a discreet glance at the UB1 and sees its little LED array flickering.  She recalls that just last week the intern at the office had installed a series of sentries in her PAN to protect her from the notorious solaryen marketing automation.[7] The data running through her PAN now could only be from other customers. Sonja takes in the carefully dressed hipsters around her: tan faces, physically fit bodies, well matched accessories.  Sonja could barely contain her desire to get back in the car and listen to what her PAN had found out.
+
+\subsubsection{Notes}
+
+[1] Sonja's PAN "detaching" from the bookshelf stereo.
+
+[2] Sonja's PAN "attaches" to the car audio.
+
+[3] Sonja's PAN has retrieved songs recommended "subconsciously" by others (reco'd).
+
+[4] Sonja's PAN keeps track of who reco's what.  Also, the "humming along" could trigger some mechanism of the PAN that notices that Sonjaactually likes a song it is playing.
+
+[5] Sonja is aware of how the PAN works-- that it exchanges musicpreferences when exposed to other pans for some amount of time.
+
+[6] Well, the idea here is that Sonja can tell the PAN not to interact with Anna by discreetly touching a special "no" ("nej" = "no" in Swedish) button on the device when in the presence of Anna.
+
+Maybe this is too much.  Maybe just by aborting the song in the car, the PAN gets the message.  
+
+Also: is the no button really enough of a user interface, given that the PAN could be exchanging all sorts of information-- not just music?  I mean, how would Sonja indicate that she was no longer interested in music reco's from Anna, but was still interested in  places to ice fish?
+
+[7] Sonja had let some computer expert intern person install some security software on her PAN.  There is some sort of security awareness in the PAN user.
+
+\subsubsection{Behind the Scenes}
+
+The PAN application that we are showing here, the ability to exchange music preferences between PAN's is only one possible use of a general framework that would allow for inter-PAN information sharing.  Beneath the covers what is happening is:
+
+The music application is probably best thought of (and implemented) as a series of cooperating applications. One deals with exchanging preference data and seeking out suitable people to exchange with. Another deals with playback and user feedback, another deals with downloading, etc. 
+
+Monikers for the parts: 
+
+reco - Exchanges music recommendations with other entities based on derived user preferences and preferences from other entities. Also accepts explicit feedback. 
+fetcher - Given mp3 meta data, locate the actual mp3 and download it. 
+player - Something that can play audio data, ie: make it come out of speakers. 
+controller - Some widget that can control audio data (could be combined with the player). 
+more? ... 
+
+We certainly have to build the reco part. The other parts may just be thin interface layers between existing apps and "the system". For example, the we might want to use XMMS for the player, but we just add some glue so that it will work with the files retrived by the fetcher (the fetcher itself may just be a simple script that uses ncftpget or whatever). 
+
+\subsubsection{User Interface in General}
+
+Here we consider the UI issues for the entire suite of applications that make the music system work. We want to work towards the inivisible computer ideal, so we will try to keep any interface elements simple and non-agressive. We want to avoid as much user mediation as possible. Some places where mediation might be unavoidable are: 
+
+User wants to explicitly disable sharing music preferences with some PAN. 
+User wants to modify music preferences. 
+User wants to start/stop playback [ on a specific device ] [ of a specific tune ]. 
+User wants to find out where a particular recommendation comes from. 
+System requirements - in general 
+Ideally, the stories (use cases) we come up with should drive the system requirements, but since we have no stories yet, here is a guess: 
+Some language with which to communicate at the application layer. 
+This might be the same language used at the PAN layer. 
+Local PAN communication includes: 
+Some way to notify the local PAN that it wishes to advertise a service. 
+Some way to notify the local PAN that it wishes to seek out services. 
+Some way to know when the PAN has located a "compatible" PAN. 
+Some way to know when the PAN has located a SPEAKER type device. (For audio playback). 
+Some way to know when the PAN has located a music cache or the Internet. 
+Some way to offer a control interface 
+Some way to get feedback. 
+
+
+% --------------------------------------------------------
+% Reco
+% --------------------------------------------------------
+\section{reco: The Recommendation Exchanger Service }
+
+Reco's job is to locate music that the owner might like by interrogating other reco-like devices. To get the job done, reco needs to first discover (or be be told, which is less desireable) what the music preferences of the owner are. Reco must also be given access to other owners preferences and music metadata when they are available. 
+
+In our system, we want reco to exchange information with owners that are nearby. When an owner comes into range, some sort of PAN interaction takes place, and through some bit of magic, the reco service in at least one of the PAN's comes to know that another owner is present. Interactions ensue. Data is exchanges. Reco is happy. 
+
+\subsubsection{User Interface for reco}
+
+Installation. In a fully realized PAN environment, the application should be able to get all configuration data that it needs from the PAN itself. The minimum data we need is: 
+
+Music preferences - Instead of asking, we can just gleen this from ID3 tags in the users existing MP3 files (if she has any!) 
+
+Location of the local music cache - Again, we can figure this out by looking around for the MP3 files. 
+
+Normal operation. Under normal operation, the reco program is exchanging data with other PAN's (actually, for the first version anyway, with other copies of the same program). The user interface should be something like an "activity" light that blinks at a rate proportional to the amount of exchange that is going on. 
+
+The "Nej" Button / Feedback Mode. In the scenario this button is used to tell the program that the user does not wish to exchange data with the adjacant PAN. I'm not sure if we should implement this in our version. But if we do, we can just use a button. And, maybe it will make some sound or give other positive feedback to show that it is understood. Though sound is not really appropriate since the user may not want to call attention to the fact that she pushed the button. 
+
+Explicit preference control It is much more attractive to imagine user preference feedback occuring in an invisible way via automatic comprehension of user behavior. For example, the system infers that the user hates a song becuase she always skips past it when it starts playing. However, for this version we may want to implement some sort of "control panel" by which the user can tweak the preferences as determined by reco. Of course, it will always be possible for the user to effect changes in the preference algorithm by simply altering the types of mp3 files available for analysis. 
+
+
+\subsection{Lower Level Design}
+
+Networking Layer
+1.Get hardware/devices from Dr Guy.
+2.Set up bluetooth - scatternet and piconets.
+
+Clustering Layer
+Intra-Pan issues:
+1.Cluster-head election
+2.Identification/Configuration issues - How do we identify a node? Do we have some sort of configuration file or do we do automatic binding by "touching" the device to another.
+Perform Clustering on two axes:
+1.Proximity ( theoretically should be easy with the use of bluetooth)
+2.Ownership
+Provide one good service to application layer.
+1.Discovery/ wake-up service. This is designed to wake up relevant applications when a personal cluster bumps into another one and discovers relevant peer applications or content that relevant applications within the cluster might be interested in. 
+2.Data abstraction service to provide an abstract data layer that can be used by applications to store and exchange content.
+3.Distributed white board : Working off the previous abstraction layer. In addition, could provide a space for leaving async messages for applications that might be sleeping for power efficiency reasons for example.  Both Push/Pull model can be employed to retrieve messages. 
+4.Replication/Fault tolerance designed into the infrastructure. For example have backup clusterhead chosen from a limited set of devices. Maybe we can use Device Profile Ranking (called JME ???)
+5."Context Aware Cache"
+6.Energy-aware support
+7.Costless info dissemination using the "hello" packets used at network layer.
+8.Readaptation/Reconfiguration. Services
+
+
+Application Layer (Digital Consciousness)
+The domain that we are going to use for the class is Music. The various factors that could be used to exchange information about music with other personal clusters:
+1.Similar to music that I already like.
+2.Confidence in person that suggested a song.
+3.Sampling to determine popularity.
+4.Random sampling.
+5.Consider the place and context within which the personal cluster currently is. For example at the opera, coffee shop, art movie etc?
+6.Consider mood. This is obviously much harder to do. But there are a couple of projects that have at the least mentioned it. Example. Personal DJ.
+
+Things to do list:
+1.Look up possibly open-source mp3 players that might be gleaning information about a person's music preferences from the play-list, the music collection, frequency at which each song is played etc. ( jai) 
+2.Look up device-profile work from Java. (possibly called JME) ( jai )
+3.Write up a description as to how this fits with existing Jazz Codebase ( jai) 
+4.Lookup protocol details of Bluetooth / Scatternets/Piconets ( mat) 
+5.Lookup research on distributed white boards (mat)
+
+
+
+Further details
+What are the attributes of a cluster?
+Type of cluster - personal,semantic etc. 
+Number of members.
+Cluster head (if any..semantic clusters might not have any or might have 
+super-peers).
+Axis on which the cluster is formed.
+Shared key.
+
+What kinds of behaviors do clusters have? 
+Integrating other nodes into the cluster. 
+Kick off cluster members out of cluster. 
+Build sub-clusters?? (not thought this one through) 
+The example of this one might be - Cluster of nodes sharing music files.  
+Sub-clusters sharing Alternative music. 
+Disseminate information, advertisements and events. 
+  
+
+In what way is a cluster proactive? 
+We have talked about the ability for the cluster to "tell a member" when something that "might" be interesting happens.  
+Information dissemination when the cluster finds an interesting network connection - an Internet connection for example. 
+We have talked about a shared blackboard type model, is that an attribute of a cluster? 
+I think its an service offered by the cluster. Not sure if that is exactly an attribute.  
+Maybe a generic class that each individual service can inherit from: ClusterService? 
+I will relist the different services that we have talked about before: 
+1. Discovery/ wake-up service. This is designed to wake up relevant applications when a personal cluster bumps into another one and discovers relevant peer applications or content that relevant applications within the cluster might be interested in.  
+2. Data abstraction service to provide an abstract data layer that can be used by applications to store and exchange content. 
+3. Distributed/Shared  white board: Working off the previous abstraction layer. In addition, could provide a space for leaving async messages for applications that might be sleeping for power efficiency reasons for example.  Both Push/Pull model can be employed to retrieve messages.  
+4. Replication/Fault tolerance designed into the infrastructure. For example have backup clusterhead chosen from a limited set of devices. Maybe we can use Device Profile Ranking (called JME ???) 
+5. "Context Aware Cache" : This can pull in information about specific contexts or  environments. For e.g when User A moves into his office, the "Context Aware Cache" for his office is loaded.  
+6. Energy-aware support 
+7. Costless info dissemination using the "hello" packets used at network layer. 
+8. Readaptation/Reconfiguration Services
+
+
+High-level description of the algorithm
+At a very high level the algorithm is as follows. Individual steps are described below.
+1. Boot-up.
+2. Participate in a clustering algorithm and form the personal cluster.
+3. Sense external environment
+4. Running mode.
+5. Interaction mode
+
+1. Boot-up.
+A given node boots up. It loads various pieces of information from a configuration file. This information would include:
+Network Interface to be used ( IP, Bluetooth etc)
+Ownership
+Shared Key
+Persistent information from last session
+2. Participate in a clustering algorithm
+Using the underlying network, detect network neighbors
+Determine personal cluster based on shared key / ownership
+Elect cluster-head 
+This could be a simply algorithm using a set of pre-defined configuration. For example, only a fixed set of devices volunteer to be cluster-head and the first one wins. Alternatively, in the long run we could support more sophisticated algorithms based on device profiles and states (look at computational power, available network bandwidth within the cluster and to the outside world, energy etc)
+3. Sense external environment
+ At this point the personal cluster is set up and ready to go. The cluster head senses the external environment. We could potentially do various useful things here.
+Load context-aware cache.
+Discover resources in the environment for applications within the cluster.
+Determine if any external resources should be pulled into the cluster.
+Export resources from within the personal cluster to the environment.
+Perform any async communication that needs to be done. For example, any check-pointing or message delivery that was postponed from the last session
+       
+4.  Running mode
+At this point the personal cluster has been set up. It has been integrated into the external environment (the degree of this might of course vary). In the running mode the personal cluster performs various functions that allow the cluster to react to changes in the environment within and external to the cluster.
+Run cluster-management protocol: This will keep track of members within the cluster and initiate action if new members volunteer to be added or existing members drop out.
+Adapt to changes in cluster environment. For example, the cluster-head gets low on power. Or the content storage element runs out of space. 
+Adapt to changes in external environment.
+
+5. Interaction mode
+This is the mode where the personal cluster interacts with the external environment. In our case, we are very much interested in interactions with other personal clusters.
+ This will include the following steps:
+Detect personal clusters in the vicinity.
+Exchange information about resources and applications being offered by each peer. (A protocol here)
+Inform relevant applications that there is a peer application that it might be interested in communicating with. In our case - the recommendation service for the music domain.
+
+Below are the components with their description and how they fit in from the existing Jazz code.
+
+1. Network Interface 
+The NetworkInterface is the interface that abstracts the network protocol away from the Jazz Layer. The idea is that the Jazz layer should be able to interface with different networking protocols using a fixed API. Currently there is an InetNetworkInterface that implements the NetworkInterface for TCP/IP. We will have to write up a similar interface implementation for bluetooth. 
+Methods to be implemented:
+  
+// Send message method - using Class Jazz.Message.Message
+public abstract void sendMessage(byte []msg, String netAddr, String secondAddr);
+public abstract void sendMessage(Message m);
+
+// Generic receive message method
+public abstract byte[] receiveMessage();
+
+// Get network address in bytes. Used by higher layers to set reply-to style fields. 
+public abstract byte[] getAddressBytes(String addressString);
+public abstract byte[] getAddressBytes();
+public abstract String getAddressString();
+
+// Allows userClass to initialize the network connection. 
+// The userClass string is used to read in configuration file. 
+// Use: set port number relevant to application for example.
+public abstract void init(String userClass);
+
+2. Jazz layer.
+This is the meta-layer at each node that acts as a common layer and interface to applications executing at each node. 
+Use ResourceAgent class from Jazz code. Currently only provides a local registry for registering resources and applications at each node. We could use this as a starting point as the Resource-Agent layer on each individual node within the cluster. 
+
+2.1 Act as a single node registry for resources on the node.
+This code already exists.
+
+2.2 Clustering component
+Participate in a clustering algorithm: Using the underlying network, detect network neighbors and determine personal cluster based on shared key / ownership
+Elect cluster-head: I think for the class project this could be a simply algorithm using a set of pre-defined configuration. For example, only a fixed set of devices volunteer to be cluster-head and the first one wins.
+[Need more discussion on this.]
+
+2.3 Routing Component
+[Need more thought on this.]
+
+
+3. Gateway Node. 
+The cluster head of each personal cluster would run the gateway node to register, resolve and arbitrate requests within the cluster. Use LocalAreaResolver from Jazz code. 
+Each sub-functionality described below can be written as individual Class and be spawned off as a thread at run-time. 
+3.1 Discovery.
+The gateway node will register advertisements and resolve requests for resources discovery within the cluster. Existing code already does this.
+
+3.2 Cluster management protocol.
+This will keep track of members within the cluster and initiate action if new members volunteer to be added or existing members drop out. Use techniques such as heart-beat.
+
+3.3 Interaction protocol.
+Continously sense for other personal clusters. We can use the underlying network for this. 
+Exchange information about applications, resources, and content the other personal cluster shares
+Query Discovery component to find  applications within the cluster that may be interested.
+
+4. Netshare
+We could use the NetShare for a couple of things directly for the class project. 
+To exchange (download and/or upload) reputation profiles from other personal clusters.
+To download mp3s
+
+
+% --------------------------------------------------------
+% Application Layer
+% --------------------------------------------------------
+\section{Application layer}
+
+CollectionAgent: This is the component that collects information about user preferences. This could be a simple script that scrapes information from the playlist or from the directory that holds the mp3s. 
+ConnectionAgent
+This is the component that is responsible for interaction with the Jazz Layer. The component performs the following functions:
+Register with the Jazz layer (using the XML descriptor) 
+ Message example: "I am the reco service, function: recommend and music information".
+Register the applications (peer applications), the information and events it is interested in.
+  Message example: " I am interested in other reco services, music related information and events such as music being played or other reco service appearing in the vicinity".
+Wait for notification from the Jazz layer that another personal cluster and/or peer application or relevant information is in the vicinity.
+Notify other components when the notification above is received.
+Message example: "There is another Personal Cluster B with network address N and reco service C" in the vicinity".
+
+ExchangeAgent
+This is the component that is responsible for information exchange and dissemination and performs the following functions
+Identify the peer that it is interacting with: Can classify it as anonymous, previously known user, or new user that can be classified in some other way.
+Example: "This is user A, I liked his previous recommendations" 
+                        " I do not know anything about this user"
+                        " I do not know this user specifically, but he is member of the "Jazz Lovers group or I am interacting with him at a Jazz concert"
+Decide the level of interaction depending on classification of peer, available bandwidth and network bandwidth etc.
+Example: "I know this user, pull all available information". 
+                " It is an anonymous user, pull only 5 top recommendations"
+                " I am low on power, exchange only the top one recommendation".
+Actually exchange information  (this is where the xml data formats need to be defined?ontologies, xml dtds etc.
+
+UserAgent
+This is the component that:
+Interfaces with the application (audio-application) and suggests songs (sampling in various different ways) 
+Example: "These songs were recommended by atleast 10 other people today"
+Downloads the songs (using NetShare)??
+Example: Search and download "Spring: Four seasons"
+
+Cluster Management Protocol
+Once the cluster is formed, the cluster needs to be maintained. This is especially important in personal clusters because of the following reasons:
+The devices in personal clusters are mobile and/or wearable devices that might be switched off, lose power, get lost or misplaced etc.
+Wireless communications that is unpredictable and unreliable.
+These are following techniques to be used:
+Heartbeat messages: Devices within the cluster periodically send heartbeat messages to the cluster-head (gateway node).
+Detection of failure: A failure is detected primarily through the absence of heartbeat messages or the failure of communication by individual applications.
+Fail-over: If a device loses the cluster-head, the cluster chooses a new cluster-head to take over the responsibility. This can be done dynamically or in a fault-tolerant design, where a back-up cluster-head is constantly backing up information from an existing cluster-head so that it can take over in case of failure with the least amount of information loss. 
+
+
+
+
+
+%
+%  This includes the bibliography
+% 
+\bibliographystyle{alpha}
+\bibliography{cluster}
+
+
+\end{document}
