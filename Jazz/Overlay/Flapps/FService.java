@@ -488,7 +488,7 @@ public class FService extends Service
       // remote outstanding requests are disambiguated by a null
       // vs. non-null forwarding token.
 
-      requests_.put(req_id, new OutstandingRequest(request, null));
+      //requests_.put(req_id, new OutstandingRequest(request, null));
 
       /*
 	System.out.println("Sent request ID:");
@@ -782,7 +782,7 @@ public class FService extends Service
       }
     } else {
       if (logger_ != null) {
-	logger_.logmsg("Reply received, but not found in oustanding request map.");
+	//logger_.logmsg("Reply received, but not found in oustanding request map.");
       }
     }
   }
