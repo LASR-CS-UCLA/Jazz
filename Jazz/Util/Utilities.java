@@ -111,6 +111,26 @@ public class Utilities
       System.out.println(msg);
    }
 
+   // Create Instrumenter Messages
+   public static void createLogger(){
+    if (Instrumenter.instrumenter() == null) {
+      String            instrument_file = Utilities.getProperty("InstrumentLog");
+      try {
+        Instrumenter.newInstrumenter(instrument_file);
+      }
+      catch (FileNotFoundException fnf_exc) {
+        System.out.println("Could not open instrumentation file");
+        System.out.println(fnf_exc);
+      }
+    }
+
+   }
+
+   public static void logMessage(String sender,String msg){
+    if (Instrumenter.instrumenter() != null) 
+        Instrumenter.message(sender,msg);
+   }
+
 
    // Bit conversion and short <-> byte methods
 
