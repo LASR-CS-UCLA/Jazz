@@ -18,8 +18,9 @@ public class Mu implements MuController {
 
   private MuGui _gui;
   private MuDBImpl _db;
-  private Document _nymModel;
+  private String _nym;
   private Document _statusModel;
+  private Document _nymModel; // not used.
   private MuStateMachine _mach;
 
 
@@ -28,13 +29,13 @@ public class Mu implements MuController {
    * a file that holds a list of album names, one per line.
    */
   public static final void main(String[] args) {
-    if (args.length < 2) {
-      System.err.println("Usage: java Mu <rsrcName> <filename>");
+    if (args.length < 3) {
+      System.err.println("Usage: java Mu <nym> <rsrcName> <filename>");
       System.exit(1);
     }
     try {
-      Mu m = new Mu(args[0]);
-      m.init(args[1]);
+      Mu m = new Mu(args[0], args[1]);
+      m.init(args[2]);
     }
     catch(Exception e) {
       e.printStackTrace();
@@ -42,11 +43,12 @@ public class Mu implements MuController {
   }
 
 
-  public Mu(String rsrcName) {   
-    _mach = new MuStateMachine(rsrcName);
+  public Mu(String nym, String rsrcName) {   
+    _mach = new MuStateMachine(rsrcName, nym);
     Thread t = new Thread(_mach, "MuStateMachine");
     t.setDaemon(true);
     t.start();    
+    _nym = nym;
   }
 
 

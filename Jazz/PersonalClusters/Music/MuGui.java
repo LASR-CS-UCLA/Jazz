@@ -58,7 +58,7 @@ public class MuGui extends JFrame {
   private JPanel createControlPanel(Document nymModel) {
     JPanel panel = new JPanel();
     panel.setLayout(new BorderLayout());
-    panel.add(new JLabel(" Nym: "), BorderLayout.WEST);
+    //    panel.add(new JLabel(" Nym: "), BorderLayout.WEST);
     JButton b = new JButton("Broadcast");
     b.addActionListener
       (new ActionListener() {
@@ -68,7 +68,7 @@ public class MuGui extends JFrame {
         });
         
     panel.add(b, BorderLayout.EAST);    
-    panel.add(new JTextField(nymModel, "", 25), BorderLayout.CENTER);
+    //    panel.add(new JTextField(nymModel, "", 25), BorderLayout.CENTER);
     return(panel);
   }
 

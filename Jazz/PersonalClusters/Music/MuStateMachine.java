@@ -35,23 +35,17 @@ public class MuStateMachine implements Runnable, RecoListener {
    * can originate.
    */
   private class MuEventSendQuery extends MuEvent {
-    private String __mynym;
     private String __targnym;
     private RecoAddress __targ;
 
-    public MuEventSendQuery(String myNym, 
-                            String targetNym,
+    public MuEventSendQuery(String targetNym,
                             RecoAddress targetAddress) 
     {
-      __mynym = myNym;
       __targnym = targetNym;
       __targ = targetAddress;
     }
     public void dispatch(MuStateMachine mach) throws Exception {
       mach.handleSendQuery(this);
-    }
-    public String getMyNym() {
-      return(__mynym);
     }
     public String getTargetNym() {
       return(__targnym);
@@ -76,14 +70,7 @@ public class MuStateMachine implements Runnable, RecoListener {
   private LinkedList _eventQ;
   private RecoAgent _reco;
   private MuDB _db;
-
-
-  // nyms we are known by
-  private HashSet _nyms;
-  
-  // The nym that we think is ours.
-  private String _lastNym;
-
+  private String _nym;
 
   // maps nyms to Longs (time of last query)
   private HashMap _contacts;
@@ -91,9 +78,9 @@ public class MuStateMachine implements Runnable, RecoListener {
 
 
 
-  public MuStateMachine(String resourceName) {
+  public MuStateMachine(String resourceName, String nym) {
     _eventQ = new LinkedList();
-    _nyms = new HashSet();
+    _nym = nym;
     _contacts = new HashMap();
     _reco = RecoAgent.getInstance();
 
@@ -170,7 +157,7 @@ public class MuStateMachine implements Runnable, RecoListener {
     
 
     // FIX: What is the proper way to know my nym?
-    RRQuery q = new RRQuery(e.getMyNym(), DOMAIN);
+    RRQuery q = new RRQuery(_nym, DOMAIN);
     q.addPrefLevel(RRMessage.PrefLevel.LOVE_IT);
 
 
@@ -250,30 +237,24 @@ public class MuStateMachine implements Runnable, RecoListener {
     // Extract data to send from database
     // Ask RecoAgent to send it.
     //
-    String nym = e.getNym();    
-    if ((nym == null) || (nym.length() < 1)) {
-      debug("Can't send broadcast: no nym");
-    }
-    else {
-      addKnownAs(nym);
-      List pop = getDatabase().searchForPopular(5);
-      debug("Got " + pop.size() + " items to broadcast from database");
 
-      //
-      // Due to limit in UDP packet length (we think to 1024 bytes)
-      // I'll just send each item one by one.
-      //
-      for(Iterator i = pop.iterator(); i.hasNext(); ) {
-        RRData bcast = new RRData(nym, DOMAIN);
-        MuDBEntry ent = (MuDBEntry) i.next();
-        StringBuffer xml = new StringBuffer();
-        xml.append("<album>\n");
-        xml.append("<name>").append(ent.getAlbumName()).append("</name>\n");
-        xml.append("<genre>").append(ent.getGenre()).append("</genre>\n");
-        xml.append("</album>");
-        bcast.addRecommendation(ent.getPrefLevel(), TYPE_ID, xml.toString());
-        _reco.sendBroadcast(bcast);
-      }
+    List pop = getDatabase().searchForPopular(5);
+    debug("Got " + pop.size() + " items to broadcast from database");
+
+    //
+    // Due to limit in UDP packet length (we think to 1024 bytes)
+    // I'll just send each item one by one.
+    //
+    for(Iterator i = pop.iterator(); i.hasNext(); ) {
+      RRData bcast = new RRData(_nym, DOMAIN);
+      MuDBEntry ent = (MuDBEntry) i.next();
+      StringBuffer xml = new StringBuffer();
+      xml.append("<album>\n");
+      xml.append("<name>").append(ent.getAlbumName()).append("</name>\n");
+      xml.append("<genre>").append(ent.getGenre()).append("</genre>\n");
+      xml.append("</album>");
+      bcast.addRecommendation(ent.getPrefLevel(), TYPE_ID, xml.toString());
+      _reco.sendBroadcast(bcast);
     }
   }
 
@@ -338,8 +319,7 @@ public class MuStateMachine implements Runnable, RecoListener {
     }
 
     if (shouldQueryContact(nym)) {
-      MuEvent evt = new MuEventSendQuery(_lastNym, 
-                                         nym, 
+      MuEvent evt = new MuEventSendQuery(nym, 
                                          bcast.getSourceAddress());
       fireEvent(evt);
     }
@@ -392,21 +372,10 @@ public class MuStateMachine implements Runnable, RecoListener {
 
 
   private boolean isMyNym(String nym) {
-    if (nym == null) {
-      return(false);
-    }
-    synchronized(_nyms) {
-      return(_nyms.contains(nym));
-    }
+    return(_nym.equals(nym));
   }
 
 
-  private void addKnownAs(String nym) {
-    synchronized(_nyms) {
-      _lastNym = nym;
-      _nyms.add(nym);
-    }
-  }
 
 
   private void debug(String msg) {
