@@ -1,11 +1,5 @@
-SUBDIRS = `find . -type d ! -name "." ! -name "CVS" -print -prune`
-
-JAZZ_DIRS = LocalArea Message Network  Registry  Util \
-            Client NetShare Resource  
-
-
-all:jazz  
-	javac -g *.java
+all:
+	ant -emacs -f build.xml
 
 jazz:
 	for i in $(JAZZ_DIRS) ; do cd $$i ; $(MAKE) ; cd .. ; done

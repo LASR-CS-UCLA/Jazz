@@ -1,0 +1,60 @@
+<project name="FLAPPS-jni" default="all" basedir=".">
+  <description>
+    Jazz builder
+  </description>
+
+  <!-- Allow overridden variables by user files -->
+  <property file=".ant.properties"/>
+  <property file="${user.home}/.ant.properties"/>
+
+  <!-- src: This is a nasty hack (see the javac task below) because
+  otherwise ant won't see the java files where they correspond to in
+  the resulting package and the whole thing gets rebuilt each
+  time... -->
+ <property name="src" location=".."/>
+ <property name="build" location="build"/>
+
+  <!-- Jikes Java compiler flags (if used) -->
+  <property name="build.compiler.emacs" value="true"/>
+  <property name="build.compiler.fulldepend" value="true"/>
+
+  <target name="init">
+    <!-- Create the timestamp -->
+    <tstamp/>
+  </target>
+
+  <target name="compile" depends="init">
+    <!-- Java compiler flags
+    java.debug		{on|off}, defaults to "on"
+    java.compiler	Anything that ANT support, defaults to jikes
+    -->
+
+    <condition property="java.debug" value="on">
+      <not>
+        <isset property="java.debug"/>
+      </not>
+    </condition>
+
+    <javac srcdir="${src}"
+	   destdir="${build}"
+	   deprecation="off"
+	   depend="on"
+	   debug="${java.debug}">
+      <include name="Jazz/Client/**/*.java"/>
+      <include name="Jazz/LocalArea/**/*.java"/>
+      <include name="Jazz/Message/**/*.java"/>
+      <include name="Jazz/NetShare/**/*.java"/>
+      <exclude name="Jazz/NetShare/Chat/*.java"/>
+      <include name="Jazz/Network/**/*.java"/>
+      <include name="Jazz/Overlay/**/*.java"/>
+      <include name="Jazz/Registry/**/*.java"/>
+      <include name="Jazz/Resource/**/*.java"/>
+      <include name="Jazz/Util/**/*.java"/>
+    </javac>
+  </target>
+
+  <target name="all" depends="compile"/>
+
+  <target name="clean">
+  </target>
+</project>

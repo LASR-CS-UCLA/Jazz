@@ -1,7 +1,7 @@
 package Jazz.UserInterface.Chat;
 
 import com.sun.java.util.collections.*;
-mport com.limegroup.gnutella.chat.*;
+import com.limegroup.gnutella.chat.*;
 import Jazz.UserInterface.*;
 
 /**
