@@ -15,66 +15,126 @@ import Jazz.Util.*;
 import Jazz.Network.*;
 import Jazz.Network.NetworkInterface;
 
+
+
+/**
+ * This class defines a framework for loading ResourceAgent subclasses
+ * by specifing their name.
+ *
+ *
+ */
 public class ResourceAgent{
 
-private ResourceMessageHandler messageHandler= null;
-private ResourceAnnouncer announcer = null;
+  private ResourceMessageHandler messageHandler= null;
+  private ResourceAnnouncer announcer = null;
 
-public ResourceAgent() {
+
+
+
+  /**
+   * The default constructor just calls the create methods on
+   * ResourceAnnouncer and ResourceMessageHandler.  This constructor
+   * is the one used by the create() method when a new ResourceAgent
+   * subclass is instantiated.
+   */
+  public ResourceAgent() {
   
-  //Utilities.debug("\nCreating ResourceAnnouncer.....");
-  announcer = ResourceAnnouncer.create();
+    //Utilities.debug("\nCreating ResourceAnnouncer.....");
+    announcer = ResourceAnnouncer.create();
 
-  //Utilities.debug("\nCreating ResourceMessageHandler.....");
-  messageHandler = ResourceMessageHandler.create();
-
-}
-
-public static void main(String []args) {
-   ResourceAgent resourceAgent = ResourceAgent.create(args[0]);
-} 
-
-  public void init(){
+    //Utilities.debug("\nCreating ResourceMessageHandler.....");
+    messageHandler = ResourceMessageHandler.create();
 
   }
 
+
+
+  /**
+   * Expects a single argument which is passed to the create() method
+   * of this class.
+   */
+  public static void main(String []args) {
+    ResourceAgent resourceAgent = ResourceAgent.create(args[0]);
+  } 
+
+
+  /**
+   * The default implentation of this does nothing.  However this
+   * method is called just after the ResourceAgent subclass is
+   * instantiated by the create() method.
+   */
+  public void init(){ }
+
+
+
+  /**
+   * Create a new ResourceAgent given a resource name.  The resource
+   * name must map to the name of a properties file.  A ResourceAgent
+   * subclass specified in the properties file is instantiated via the
+   * default no-arg constructor, init() is called on the new class,
+   * and the class is returned to the caller.
+   *
+   * <p>
+   *
+   * The properties are loaded into the Utilities object from a file
+   * whose name is based on the passed in resourceName.  These
+   * properties are then used in many places in the Jazz system.
+   *
+   * <p>
+   *
+   * The properties file is expected to be called:
+   * <tt>~/.jazz-HOSTNAME-resourceName.properties</tt>
+   * 
+   * <p>
+   *
+   * The only property that this particular method requires is
+   * <code>Agent</code>.  And this must be set to the class name of 
+   * a subclass of ResourceAgent.  This is the class that is returned
+   * by this method.
+   *
+   *
+   * @param resourceName a java class name.
+   * @return a new ResourceAgent subclass, or null.
+   */
   public static ResourceAgent create(String resourceName) {
 
-      String home = System.getProperty("user.home");
-      String host = null;
+    String home = System.getProperty("user.home");
+    String host = null;
+    try {
+      host = (InetAddress.getLocalHost()).getHostName();
+      int index =  host.indexOf(".");
+      if (index != -1)
+        host = host.substring(0,index);
+    }
+    catch(Exception e) {
+      Utilities.error("Localresolver error: " + e);
+    }
+
+    String fileName = home + "/.jazz-" + host + "/" + 
+      resourceName + ".properties"; 
+
+    Utilities.status("Reading Resource properties...." + fileName);
+    Utilities.readPropertiesFile(fileName);  
+
+    String agentName = Utilities.getProperty("Agent");
+    Utilities.status("\nCreating ResourceAgent = " + agentName);
+    ResourceAgent agent = null;
+
+    if (agentName == null) {
+      Utilities.error("ResourceAgent.CreateAndStart Error:Agent set to null");
+      return null;
+    } else {
       try {
-         host = (InetAddress.getLocalHost()).getHostName();
-         int index =  host.indexOf(".");
-         if (index != -1)
-            host = host.substring(0,index);
-      }
-      catch(Exception e) {
-         Utilities.error("Localresolver error: " + e);
-      }
-      String fileName = new String(home + "/.jazz-" + host + "/" + resourceName + ".properties"); 
-      Utilities.status("Reading Resource properties...." + fileName);
-      Utilities.readPropertiesFile(fileName);  
-
-
-      String agentName = Utilities.getProperty("Agent");
-      Utilities.status("\nCreating ResourceAgent = " + agentName);
-      ResourceAgent agent = null;
-
-      if (agentName == null) {
-        Utilities.error("ResourceAgent.CreateAndStart Error:Agent set to null");
+        Class agentClass = Class.forName(agentName);
+        agent = (ResourceAgent) agentClass.newInstance();
+      } catch (Exception e) {
+        Utilities.error("Failure loading class: " + agentName);
         return null;
-      } else {
-         try {
-            Class agentClass = Class.forName(agentName);
-            agent = (ResourceAgent) agentClass.newInstance();
-         } catch (Exception e) {
-            Utilities.error("Failure loading class: " + agentName);
-            return null;
-         }
       }
-      agent.init();
-      return agent;
-   }
+    }
+    agent.init();
+    return agent;
+  }
 
 }
 
