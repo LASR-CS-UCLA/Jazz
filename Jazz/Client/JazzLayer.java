@@ -17,7 +17,7 @@ public abstract class JazzLayer extends Thread {
   RegistryInterface localRegistry = null;
   RegistryInterface cache = null;
   NetworkInterface agentChannel = null;
-  ClusterAgent clusterPeer = null;
+  ClusterPeer clusterPeer = null;
 
      // Initialize all variables according to the configuration
      // *** Steps are :-
