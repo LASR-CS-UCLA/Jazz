@@ -4,6 +4,7 @@ import java.util.*;
 import java.io.*;
 import java.net.*;
 import Jazz.Util.*;
+import Jazz.Util.Instrumenter;
 import Jazz.Network.*;
 import Jazz.Network.NetworkInterface;
 import Jazz.Message.*;
@@ -80,6 +81,7 @@ public class NetShareQueryHandler extends Thread{
   }
 
   public void query() {
+     Instrumenter.message("Jazz.NetShareClient","Query|" + queryList.getQUID(0));
      clientChannel.sendMessage(jazzQuery);     
   }
 
@@ -88,11 +90,11 @@ public class NetShareQueryHandler extends Thread{
      Message reply = new Message(msgBytes);
      String xmlReply = new String(reply.getPayload());
      xmlReply = xmlReply.substring(1,xmlReply.length()-1);
-     //Utilities.debug("Received reply ....." + xmlReply);
      String resourceHost = XMLHelper.getAttribute(xmlReply,"ADDRESS");
      String resourcePort = XMLHelper.getAttribute(xmlReply,"PORT");
-     //Utilities.debug("Sending request to resource at : " + resourceHost + ":" + resourcePort + "\n" + payload);
      Utilities.status("Sending request to resource at : " + resourceHost + ":" + resourcePort + "\n");
+     Instrumenter.message("Jazz.NetShareClient","Reply|" + queryList.getQUID(0) +
+                           "HostName=" + resourceHost + ":" + resourcePort);
      Query q = new Query(query,sourceAddress,null);
      q.addPayload(payload.getBytes());
      clientChannel.sendMessage(q.getBytes(),resourceHost,resourcePort);     
@@ -103,6 +105,8 @@ public class NetShareQueryHandler extends Thread{
      QueryResponse response = new QueryResponse(responseBytes);
      response.setQUID(queryList.getQUID(0));
      String responseStr = new String(response.getPayload());
+     Instrumenter.message("Jazz.NetShareClient","Reply|" + queryList.getQUID(0)
+			   + "Result=" + responseStr);
      vcc.handleQueryReply(response);
      //Utilities.debug(responseStr);
   }
