@@ -28,7 +28,7 @@ public class BluezNetworkInterface extends Jazz.Network.NetworkInterface {
     // Bluez classes
     BlueZ bluez = new BlueZ();
     InquiryInfo inquiryInfo;
-    Vector networkPeers;
+    Vector networkPeers,externalNetworkPeers;
 
 
   // Initializer function 
@@ -125,7 +125,20 @@ public class BluezNetworkInterface extends Jazz.Network.NetworkInterface {
   }
 
   public boolean detectExternalNetworkPeers(){
-    return true;
+    Utilities.debug(userName + ": Detecting External Clusters");
+     try{
+         inquiryInfo = bluez.hciInquiry(0);
+         externalNetworkPeers = inquiryInfo.devices();
+         if(!externalNetworkPeers.isEmpty()) {
+             System.out.println("Network peers = " + ((InquiryInfoDevice)externalNetworkPeers.elementAt(0)).toString());
+             return true;
+         }
+     }
+     catch(BlueZException e) {
+         Utilities.error(userName + ": Error Detecting Bluetooth Network Peers" + e);
+         return false;
+     }
+    return false; 
   }
 
   public void detectClusterHead(){
