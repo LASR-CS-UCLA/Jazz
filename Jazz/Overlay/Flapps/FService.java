@@ -61,13 +61,18 @@ public class FService extends Service
 
   // Jazz Handler
   Jazz.LocalArea.MessageHandler jazzHandler;
+
+  double lastQueryTime=0;
+  double newQueryTime;
+  double alpha=0.5;
+  double load_factor=1;
+
   /// Constructor
   /**
    * The constructor initializes the default delimeter, used for
    * tokenizing names via StringTokenizer, to ".", and the default
    * wildcard to "*".
    */
-
   public FService(Layer layer)
   {
     super(layer, NAMESPACE);
@@ -96,6 +101,9 @@ public class FService extends Service
     requests_ = new TreeMap();
    
     jazzHandler = msgHandler;
+    
+    lastQueryTime = (double) System.currentTimeMillis() / 1000;
+
   }
 
   /// Add resources from DemoProperties
@@ -535,8 +543,13 @@ public class FService extends Service
 
       jazzHandler.overlayUpCall(app_data.getMessage());
       System.out.println("Returned from UPCALL");
-      LFactorProtoCustom.update_each_load_factor(layer(),this,decomp_name,Service.default_context,0.9);
+    
+      newQueryTime = (long ) System.currentTimeMillis() /1000;
+      load_factor = ( 1 - alpha) * load_factor + alpha * ( 1 / (lastQueryTime - newQueryTime)); 
+      lastQueryTime = newQueryTime;
+      LFactorProtoCustom.update_load_factor(layer(),this,decomp_name,Service.default_context,load_factor);
 
+      
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
       // Clone the input (recv-side) token, convert it to a reply token:
       //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
