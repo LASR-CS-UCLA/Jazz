@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: FInetNetIntf.java,v 1.3 2003/01/14 01:21:50 scottm Exp $
+ * $Id: FInetNetIntf.java,v 1.4 2003/01/14 03:04:21 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Overlay/Flapps/FInetNetIntf.java
@@ -84,6 +84,7 @@ public class FInetNetIntf
   public synchronized void recv_routechunk(PeerAddress addr, byte[] chunk)
   {
     Instrumenter.message("intf_route", "recv " + getDestHostDotQuad() + "/" + Integer.toString(getRoutePort()));
+
     super.recv_routechunk(addr, chunk);
   }
 

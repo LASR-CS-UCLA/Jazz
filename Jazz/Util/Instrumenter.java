@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.1 2003/01/10 05:34:53 scottm Exp $
+ * $Id: Instrumenter.java,v 1.2 2003/01/14 03:04:21 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -74,7 +74,7 @@ public class Instrumenter
     log_msgs_ = new LinkedList();
     log_writer_ = new LogWriter();
     log_writer_.setName("--instrumentation log writing thread--");
-    log_writer_.setPriority(Thread.MIN_PRIORITY);
+    log_writer_.setPriority(Thread.MIN_PRIORITY + 2);
   }
 
   //----------------------------------------------------------------------

@@ -79,14 +79,17 @@ public class FlappsInterface extends FrameInetLayer
   // Jazz Resolver using this FLapps class
   Jazz.LocalArea.MessageHandler jazzHandler;
 
-  //Forwarding behaviours
-    final int           USE_DEFAULT_DIRECTIVE = 0;
-    final int           USE_LEAST_LOAD = 1;
-    final int           USE_PROP_LOAD = 2;
-    final int           USE_LEAST_LATENCY = 3;
-    final int           USE_PROP_LATENCY = 4;
-    final int           USE_PROP_LOADLAT = 5;
-    int selected_directive = 0;
+  // Forwarding behaviours
+  public final int	USE_DEFAULT_DIRECTIVE = 0;
+  public final int	USE_LEAST_LOAD = 1;
+  public final int	USE_PROP_LOAD = 2;
+  public final int	USE_LEAST_LATENCY = 3;
+  public final int	USE_PROP_LATENCY = 4;
+  public final int	USE_PROP_LOADLAT = 5;
+
+  /// Currently selected forwarding and reforwarding directive
+  int 			selected_directive = 0;
+
   /// The constructor
   public FlappsInterface(Jazz.LocalArea.MessageHandler msgHandler)
     throws already_attached, UnsupportedEncodingException
@@ -389,51 +392,54 @@ public class FlappsInterface extends FrameInetLayer
 
   public ForwDirective getForwardingDirective()
   {  
-        ForwDirective	directive = null;
-        String		directive_name = null;
+    ForwDirective	directive = null;
+    String		directive_name = null;
 
-        switch (selected_directive) {
-        case USE_DEFAULT_DIRECTIVE:
-          directive = new DefForwDirective();
-          directive_name = "USE_DEFAULT_DIRECTIVE";
-          break;
-        case USE_LEAST_LOAD:
-          directive = new LeastLoadForwDirective(Service.default_context);
-          directive_name = "USE_LEAST_LOAD";
-          break;
+    switch (selected_directive) {
+    case USE_DEFAULT_DIRECTIVE:
+      directive = new DefForwDirective();
+      directive_name = "USE_DEFAULT_DIRECTIVE";
+      break;
+    case USE_LEAST_LOAD:
+      directive = new LeastLoadForwDirective(Service.default_context);
+      directive_name = "USE_LEAST_LOAD";
+      break;
 
-        case USE_PROP_LOAD:
-          directive = new PropLoadForwDirective(Service.default_context);
-          directive_name = "USE_PROP_LOAD";
-          break;
+    case USE_PROP_LOAD:
+      directive = new PropLoadForwDirective(Service.default_context);
+      directive_name = "USE_PROP_LOAD";
+      break;
 
-        case USE_LEAST_LATENCY:
-          directive = new LeastLatencyForwDirective(Service.default_context);
-          directive_name = "USE_LEAST_LATENCY";
-          break;
+    case USE_LEAST_LATENCY:
+      directive = new LeastLatencyForwDirective(Service.default_context);
+      directive_name = "USE_LEAST_LATENCY";
+      break;
 
-        case USE_PROP_LATENCY:
-          directive = new PropLatencyForwDirective(Service.default_context);
-          directive_name = "USE_PROP_LATENCY";
-          break;
+    case USE_PROP_LATENCY:
+      directive = new PropLatencyForwDirective(Service.default_context);
+      directive_name = "USE_PROP_LATENCY";
+      break;
 
-        case USE_PROP_LOADLAT:
-          directive = new PropLoadLatencyForwDirective(Service.default_context);
-          directive_name = "USE_PROP_LOADLAT";
-          break;
-        }
+    case USE_PROP_LOADLAT:
+      directive = new PropLoadLatencyForwDirective(Service.default_context);
+      directive_name = "USE_PROP_LOADLAT";
+      break;
+    }
 
-	System.out.println("Using forwarding directive: " + directive_name);
-        return directive;
+    System.out.println("Using forwarding directive: " + directive_name);
+    return directive;
   }
 
-  public void setForwardingDirective(int type){
+  public void setForwardingDirective(int type)
+  {
         selected_directive = type;
   }
+
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
   // Passive cluster topology construction
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-  private void enablePassiveClustering() { 
+  private void enablePassiveClustering()
+  { 
     Utilities.debug("Enablng Passive Clustering Topology Construction");
     try {
 	pasvcluster_topo_ = enablePassiveClusterTopoCon("__jazz__", PasvClusterTopoCon.DEF_TOPO_GROUP, logger_, intf_factory_,fService);

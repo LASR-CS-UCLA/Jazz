@@ -35,6 +35,7 @@ import org.aero.JFLAPPS.missing_forw_behavior;
 import org.aero.JFLAPPS.null_service_object;
 import org.aero.JFLAPPS.null_appdata_object;
 import org.aero.JFLAPPS.LFactorProtoCustom;
+import org.aero.JFLAPPS.ForwDirective;
 
 import Jazz.LocalArea.MessageHandler;
 
@@ -459,7 +460,7 @@ public class FService extends Service
   {
     //++DEBUG++
     // Dump service's routing and forwarding store:
-    dump();
+    // dump();
 
     // Decompose the resource name
     NSpaceChain		decomp_name = decompose(res_name);
@@ -574,7 +575,7 @@ public class FService extends Service
 
 	AbsForwardToken	forw_token;
 
-	forw_token = reforward(decomp_name, in_token, Service.default_context, new DefForwDirective());
+	forw_token = reforward(decomp_name, in_token, Service.default_context, ((FlappsInterface) layer()).getForwardingDirective());
 	forw_token.send_appdata(this, app_data, ForwardToken.APP_REQUEST);
 
 	if (logger_ != null) {
