@@ -23,6 +23,7 @@ public class JazzResourceMessageHandler extends ResourceMessageHandler {
     "<?xml version=\"1.0\"?>\n" +
     "<RESOURCE>\n" +
     "<TYPE>reco</TYPE>\n" +
+    "<OWNER>" + JazzResourceAnnouncer.getOwner() +"</OWNER>\n" +
     "</RESOURCE>";
 
 

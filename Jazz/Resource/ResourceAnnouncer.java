@@ -22,7 +22,6 @@ public abstract class ResourceAnnouncer extends Thread{
   protected String myName = "Announcer";
   protected byte[] sourceAddress, destinationAddress;
 
-
   /**
    * This default constructor does nothing.
    */
@@ -205,6 +204,15 @@ public abstract class ResourceAnnouncer extends Thread{
     else
       return "*";
   }
+
+  public static String getOwner() {
+    String specialty = Utilities.getProperty("Xml.OWNER");
+    if ( specialty != null)
+      return specialty;
+    else
+      return "*";
+  }
+
 
 } 
 

@@ -119,6 +119,7 @@ public class JazzAgent extends JazzLayer{
      String query = new String(queryMessage.getDescriptor());
      String queryOwner = XMLHelper.getAttribute(
                             query,"OWNER");
+     Utilities.debug("---------------Query owner = " + queryOwner );
      //if(mode==0)
      if(queryOwner.equals(clusterOwner)){
          propagateQuery(queryMessage); 
