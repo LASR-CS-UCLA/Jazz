@@ -50,7 +50,7 @@ public LocalResolver() {
 
   messageHandler = new MessageHandler(registry,overlayConnect);
   
-  Utilities.status("-------------- Jazz : Initialition Complete !! ----------------\n\n");
+  Utilities.status("-------------- Jazz : Initialization Complete !! ----------------\n\n");
 
 }
 public static void main(String []args) {
