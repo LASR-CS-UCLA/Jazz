@@ -16,6 +16,7 @@ import javax.swing.SwingUtilities;
 
 import org.aero.JFLAPPS.MsgLogger;
 import Jazz.Util.Utilities;
+import Jazz.Util.Instrumenter;
 
 /// Swing text pane logger
 /**
@@ -41,5 +42,11 @@ public class MessageLogger extends MsgLogger
   public void continue_line(String msg)
   {
      Utilities.debug(msg);
+  }
+
+  /// Instrumenter/annotator spew
+  public void annotate(String ev_type, String ev_data)
+  {
+    Instrumenter.message(ev_type, ev_data);
   }
 }
