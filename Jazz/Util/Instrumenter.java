@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------
- * $Id: Instrumenter.java,v 1.7 2003/01/15 05:47:15 scottm Exp $
+ * $Id: Instrumenter.java,v 1.8 2003/01/19 04:28:05 scottm Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   Util/Instrument.java
@@ -23,6 +23,7 @@ import java.io.FileFilter;
 import java.util.LinkedList;
 
 import org.aero.JFLAPPS.util.IPDotQuad;
+import org.aero.JFLAPPS.timeval;
 
 /// Instrumentation logging class
 /**
@@ -233,13 +234,7 @@ public class Instrumenter
 	    lmsg = (LogMessage) log_msgs_.removeFirst();
 	  }
 
-	  String	qtime_seconds = Long.toString(lmsg.queue_time_ / 1000);
-	  String	qtime_millis = Long.toString(lmsg.queue_time_ % 1000);
-
-	  while (qtime_millis.length() < 3)
-	    qtime_millis = "0" + qtime_millis;
-
-	  log_printer_.println(host_name_ + " " + qtime_seconds + "." + qtime_millis + " [" +
+	  log_printer_.println(host_name_ + " " + lmsg.queue_time_ + " [" +
 			       lmsg.msg_type_ + "] " + lmsg.msg_);
 	}
       }
@@ -250,7 +245,7 @@ public class Instrumenter
   class LogMessage
   {
     /// The system time when the message was queued
-    public long		queue_time_;
+    public timeval	queue_time_;
     /// The message type
     public String	msg_type_;
     /// The actual message
@@ -259,7 +254,8 @@ public class Instrumenter
     /// Constructor
     public LogMessage(String type, String msg)
     {
-      queue_time_ = System.currentTimeMillis();
+      queue_time_ = new timeval();
+      queue_time_.getTimeOfDay();
       msg_type_ = type;
       msg_ = msg;
     }
