@@ -1,0 +1,40 @@
+package Jazz.Client;
+
+import java.util.*;
+import java.io.*;
+import java.net.*;
+import Jazz.Util.Utilities;
+import Jazz.Network.*;
+import Jazz.Network.NetworkInterface;
+import Jazz.Registry.*;
+import Jazz.Message.*;
+
+public class ClusterHead extends Thread{
+  byte [] address;
+  NetworkInterface netIntf;  
+  JazzAgent myJazzAgent;
+  public ClusterHead(NetworkInterface netInterface, JazzAgent jazzAgent){
+    Utilities.debug("In ClusterHead constructor" );
+    netIntf = netInterface;
+    myJazzAgent = jazzAgent;
+  }
+
+  public boolean detectExternalClusters(){
+    Utilities.debug("In ClusterAgent detectPeers" );
+    return netIntf.detectExternalNetworkPeers();
+  }
+
+  public byte []address(){
+    return address;
+  }
+  
+  public void run(){
+    while(true) {
+      boolean found = detectExternalClusters();
+      if(found) {
+           myJazzAgent.detectedExternalCluster();
+      }
+    }
+  }
+} 
+
