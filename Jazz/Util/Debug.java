@@ -49,14 +49,14 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public final class Debug {
    /**
     * Is debugging enabled (is it compiled in)?
     */
-   public static final boolean on = true;
+   public static final boolean on = false;
 
    /**
     * The current global debug level of the system.
