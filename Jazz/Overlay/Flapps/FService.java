@@ -66,12 +66,6 @@ public class FService extends Service
   // Jazz Handler
   Jazz.LocalArea.MessageHandler jazzHandler;
 
-  /// Last query time (secs.usecs from timeval)
-  double 		lastQueryTime = 0.0;
-
-  /// Time a new query arrived (secs.usecs from timeval)
-  double 		newQueryTime = 0.0;
-
   /// Load factor decay thread
   DecayThread		decayer_;
 
